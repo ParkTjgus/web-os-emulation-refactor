@@ -9,6 +9,5 @@
 		"prettier": "^3.6.2"
 	},
 	"dependencies": {
-		"react-router-dom": "^7.9.5"
 	}
 }
