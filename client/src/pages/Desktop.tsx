@@ -3,6 +3,8 @@ import { Terminal, FileText, Folder } from 'lucide-react';
 import { Icon } from '@/components/commonComponents/Icon';
 import  { DesktopBar }   from '@/components/DesktopBar';
 import { IconData } from '@/types/desktop';
+// import { WindowManager } from '@components/windowManager/WindowManager';
+// import { useWindowStore } from '@/store/windowStore';
 
 const INITIAL_ICONS: IconData[] = [
   { id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },
@@ -11,6 +13,9 @@ const INITIAL_ICONS: IconData[] = [
 ];
 
 export function Desktop() {
+
+  // const createWindow = useWindowStore((state) => state.createWindow);
+
   const [icons] = useState<IconData[]>(INITIAL_ICONS);
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
 
@@ -22,9 +27,24 @@ export function Desktop() {
     setSelectedIcon(id);
   };
 
-  const handleIconDoubleClick = (name: string) => {
-    console.log(`Opening ${name}...`);
-    // 나중에 창 열기 로직 추가
+  const handleIconDoubleClick = (iconType: string) => {
+    console.log(`Opening ${iconType}...`);
+
+    // // 아이콘 타입별로 다른 컴포넌트 생성
+    // const appComponents = {
+    //   terminal: <Terminal />,
+    //   notepad: <Notepad />,
+    //   // ..
+    // };
+
+    // createWindow(
+    //   iconType,                    // 제목
+    //   100 + Math.random() * 100,   // x (랜덤)
+    //   100 + Math.random() * 100,   // y (랜덤)
+    //   appComponents[iconType],     // 내용
+    //   800,                         // 너비
+    //   600                          // 높이
+    // );
   };
 
   return (
@@ -46,6 +66,9 @@ export function Desktop() {
           onDoubleClick={() => handleIconDoubleClick(icon.name)}
         />
       ))}
+
+      {/* 모든 창 렌더링 */}
+      {/* <WindowManager /> */}
 
       {/* DesktopBar */}
       <DesktopBar />
