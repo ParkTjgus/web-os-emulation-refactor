@@ -2,14 +2,7 @@ import { useState } from 'react';
 import { Terminal, FileText, Folder } from 'lucide-react';
 import { Icon } from '@/components/commonComponents/Icon';
 import  { DesktopBar }   from '@/components/DesktopBar';
-
-interface IconData {
-  id: string;
-  name: string;
-  icon: any;
-  x: number;
-  y: number;
-}
+import { IconData } from '@/types/desktop';
 
 const INITIAL_ICONS: IconData[] = [
   { id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },

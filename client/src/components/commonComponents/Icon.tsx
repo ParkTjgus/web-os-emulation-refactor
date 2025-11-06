@@ -1,16 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { LucideIcon } from 'lucide-react';
-
-interface IconProps {
-  id: string;
-  name: string;
-  icon: LucideIcon;
-  x: number;
-  y: number;
-  isSelected: boolean;
-  onSelect: (id: string) => void;
-  onDoubleClick?: () => void;
-}
+import { IconProps } from '@/types/desktop';
 
 export function Icon({ 
   id, 
