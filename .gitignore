@@ -1,2 +1,9 @@
 .vscode/*
 node_modules
+package-lock.json
+
+# Yarn
+.yarn/*
+.yarnrc.yml
+**/.yarn/*
+**/.yarnrc.yml
