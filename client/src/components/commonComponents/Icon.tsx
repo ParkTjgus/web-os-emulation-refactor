@@ -15,11 +15,18 @@ export function Icon({
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [position, setPosition] = useState({ x, y });
+  const lastUpdateTime = useRef(0);
 
   useEffect(() => {
     if (!isDragging) return;
 
     const handleMouseMove = (e: MouseEvent) => {
+
+      const now = Date.now();
+      // 16ms마다 업데이트 (약 60fps)
+      if (now - lastUpdateTime.current < 16) return;
+
+      lastUpdateTime.current = now;
       const newX = e.clientX - dragOffset.x;
       const newY = e.clientY - dragOffset.y;
       setPosition({
