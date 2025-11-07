@@ -90,7 +90,8 @@ cd server
 yarn start:dev
 ```
 
-서버는 `http://localhost:3000`에서 실행됩니다.
+> [!NOTE]
+> 서버는 **추후** 배포 시 `http://localhost:3000`에서 실행될 예정입니다.
 
 **터미널 2 - 클라이언트 실행:**
 
