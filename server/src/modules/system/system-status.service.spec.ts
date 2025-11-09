@@ -1,5 +1,3 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
 import { SystemStatusService } from '@modules/system/system-status.service';
 import { SystemStatus } from '@entities/system-status.entity';
 
@@ -26,22 +24,10 @@ describe('SystemStatusService 테스트', () => {
 		updatedAt: new Date(),
 	};
 
-	beforeAll(async () => {
-		const module: TestingModule = await Test.createTestingModule({
-			providers: [
-				SystemStatusService,
-				{
-					provide: getRepositoryToken(SystemStatus),
-					useValue: mockRepository,
-				},
-			],
-		}).compile();
-
-		service = module.get<SystemStatusService>(SystemStatusService);
-	});
-
 	beforeEach(() => {
 		jest.clearAllMocks();
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+		service = new SystemStatusService(mockRepository as any);
 	});
 
 	test('SystemStatusService가 정의되어 있어야 한다.', () => {
