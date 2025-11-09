@@ -1,4 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { File } from '@entities/file.entity';
+import { Window } from '@entities/window.entity';
+import { Process } from '@entities/process.entity';
 
 @Entity('users')
 export class User {
@@ -16,4 +19,16 @@ export class User {
 
 	@CreateDateColumn()
 	createdAt: Date;
+
+	@UpdateDateColumn()
+	updatedAt: Date;
+
+	@OneToMany(() => File, (file) => file.owner)
+	files: File[];
+
+	@OneToMany(() => Process, (process) => process.owner)
+	processes: Process[];
+
+	@OneToMany(() => Window, (window) => window.owner)
+	windows: Window[];
 }

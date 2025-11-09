@@ -7,10 +7,10 @@ export class Process {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
+	@ManyToOne(() => User, (user: User) => user.processes, { onDelete: 'CASCADE' })
 	owner: User;
 
-	@ManyToOne(() => Application, { onDelete: 'CASCADE' })
+	@ManyToOne(() => Application, (application) => application.processes, { onDelete: 'CASCADE' })
 	application: Application;
 
 	@Column({ default: 'running' })
