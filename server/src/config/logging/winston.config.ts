@@ -5,8 +5,8 @@ type LogFormatterOptions = {
 	useColors?: boolean;
 };
 
-const { combine, timestamp, errors, splat, colorize, printf } = format;
-const DEFAULT_TIMESTAMP_FORMAT = 'YYYY-MM-DDTHH:mm:ss.SSSZ';
+const { combine, timestamp, errors, splat, printf } = format;
+const DEFAULT_TIMESTAMP_FORMAT = 'YYYY-MM-DDTHH:mm:ss';
 
 const LOG_LEVEL_COLORS: Record<string, string> = {
 	error: 'red bold',
@@ -19,6 +19,7 @@ const LOG_LEVEL_COLORS: Record<string, string> = {
 };
 
 addColors(LOG_LEVEL_COLORS);
+const levelColorizer = format.colorize();
 
 /**
  * winston 포맷 구성을 생성한다.
@@ -30,38 +31,24 @@ addColors(LOG_LEVEL_COLORS);
 export const createLogFormat = (options: LogFormatterOptions = {}) => {
 	const { useColors = false } = options;
 
-	const segments = [
+	return combine(
 		timestamp({ format: DEFAULT_TIMESTAMP_FORMAT }),
 		errors({ stack: true }),
 		splat() /* 추가 인수를 배열로 포맷팅 (...args) */,
-		printf(formatLogLine),
-	];
+		printf((info: TransformableInfo & { context?: unknown; stack?: string }) => {
+			const { level, message, timestamp: time, stack, context, ...rest } = info;
 
-	if (useColors) {
-		segments.unshift(colorize({ all: true }));
-	}
+			const levelLabel = formatLevelLabel(level, useColors);
+			const timeLabel = resolveTimestamp(time);
+			const base = `[${levelLabel}] ${timeLabel}`;
 
-	return combine(...segments);
-};
+			const contextLabel = stringifyContext(context);
+			const payload = resolvePayload(message, stack);
+			const metadata = stringifyMetadata(rest as Record<string, unknown>);
 
-/**
- * 로그 라인 문자열을 생성한다.
- *
- * @param info 로그 정보 객체
- * @returns 로그 라인 문자열
- */
-const formatLogLine = (info: TransformableInfo & { context?: unknown; stack?: string }): string => {
-	const { level, message, timestamp, stack, context, ...rest } = info;
-
-	const upperCaseLevel = String(level).toUpperCase();
-	const timeLabel = resolveTimestamp(timestamp);
-	const base = `[${upperCaseLevel}] ${timeLabel}`;
-
-	const contextLabel = stringifyContext(context);
-	const payload = resolvePayload(message, stack);
-	const metadata = stringifyMetadata(rest as Record<string, unknown>);
-
-	return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}`;
+			return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}`;
+		}),
+	);
 };
 
 /**
@@ -103,12 +90,48 @@ const stringifyMetadata = (metadata: Record<string, unknown>): string => {
 	return ` ${JSON.stringify(Object.fromEntries(entries))}`;
 };
 
+const formatLevelLabel = (level: unknown, useColors: boolean): string => {
+	const baseLevel = normalizeLevel(level);
+	const normalized = baseLevel.toUpperCase();
+
+	if (!useColors) {
+		return normalized;
+	}
+
+	return levelColorizer.colorize(baseLevel, normalized);
+};
+
+/**
+ * 로그 레벨을 정규화한다.
+ *
+ * @param level 로그 레벨
+ * @returns 정규화된 로그 레벨
+ */
+const normalizeLevel = (level: unknown): string => {
+	if (typeof level === 'string' && level.length > 0) {
+		return level;
+	}
+
+	if (level === null || level === undefined) {
+		return 'UNKNOWN';
+	}
+
+	if (typeof level === 'object' && 'toString' in level) {
+		const value = (level as { toString: () => unknown }).toString();
+		if (typeof value === 'string' && value.length > 0) {
+			return value;
+		}
+	}
+
+	return 'UNKNOWN';
+};
+
 const resolveTimestamp = (time?: unknown): string => {
 	if (typeof time === 'string' && time.length > 0) {
 		return time;
 	}
 
-	return new Date().toISOString();
+	return new Date().toISOString().slice(0, 19);
 };
 
 const resolvePayload = (message: unknown, stack?: string): string => {

@@ -7,6 +7,7 @@ import { createLogFormat } from './winston.config';
 
 type TransportFactoryOptions = {
 	level: string;
+	consoleLevel?: string;
 	logDirectory?: string;
 	enableFileTransport?: boolean;
 	fileNamePattern?: string;
@@ -80,7 +81,8 @@ const createDailyRotateFileTransport = ({
  * @returns 트랜스포트 배열
  */
 export const createTransports = (options: TransportFactoryOptions): Transport[] => {
-	const transportsList: Transport[] = [createConsole(options.level)];
+	const consoleLevel = options.consoleLevel ?? options.level;
+	const transportsList: Transport[] = [createConsole(consoleLevel)];
 
 	if (options.enableFileTransport ?? true) {
 		transportsList.push(createDailyRotateFileTransport(options));

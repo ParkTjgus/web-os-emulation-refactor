@@ -4,6 +4,7 @@ import { resolveLogLevel } from './winston.config';
 
 type CreateLoggerOptions = {
 	level?: string /* 로그 레벨 */;
+	consoleLevel?: string /* 콘솔 전용 로그 레벨 (기본값: 개발 모드 debug, 운영 모드 level과 동일) */;
 	enableFileTransport?: boolean /* 로그 파일 전송 여부 (false면 콘솔만 작성) */;
 	logDirectory?: string /* 로그 디렉토리 */;
 	fileNamePattern?: string /* 로그 파일 이름 패턴 */;
@@ -20,11 +21,13 @@ type CreateLoggerOptions = {
  */
 export const createLoggerOptions = (options: CreateLoggerOptions = {}): LoggerOptions => {
 	const level = options.level ?? resolveLogLevel();
+	const consoleLevel = options.consoleLevel ?? (process.env.NODE_ENV === 'production' ? level : 'debug');
 
 	return {
 		level,
 		transports: createTransports({
 			level,
+			consoleLevel,
 			enableFileTransport: options.enableFileTransport,
 			logDirectory: options.logDirectory,
 			fileNamePattern: options.fileNamePattern,
