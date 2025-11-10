@@ -9,5 +9,7 @@
 		"prettier": "^3.6.2"
 	},
 	"dependencies": {
+		"winston": "^3.18.3",
+		"winston-daily-rotate-file": "^5.0.0"
 	}
 }
