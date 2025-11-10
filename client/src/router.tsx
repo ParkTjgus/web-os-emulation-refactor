@@ -1,10 +1,10 @@
+import MainPage from '@/pages/MainPage';
 import { createBrowserRouter } from 'react-router-dom';
-import { Desktop } from '@/pages/Desktop';
 
 const router = createBrowserRouter([
 	{
 		path: '/',
-		element: <Desktop />,
+		element: <MainPage />,
 	},
 	{
 		path: '*',
