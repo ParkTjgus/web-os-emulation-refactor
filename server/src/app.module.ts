@@ -3,9 +3,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from '@modules/database/database.module';
 import { SystemModule } from '@/modules/system/system.module';
+import { LoggingModule } from '@/modules/common/logging';
 
 @Module({
-	imports: [DatabaseModule, SystemModule],
+	imports: [LoggingModule, DatabaseModule, SystemModule],
 	controllers: [AppController],
 	providers: [AppService],
 })
