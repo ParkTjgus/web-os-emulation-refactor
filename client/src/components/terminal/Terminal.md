@@ -95,3 +95,29 @@ ANSI Escape Sequences는 텍스트 터미널에서 텍스트의 색상, 스타�
 `ResizeObserver`는 요소의 콘텐츠 또는 테두리 상자의 크기 변경을 감지할 수 있는 Web API입니다. `window` 객체의 `resize` 이벤트와 달리, `ResizeObserver`는 특정 요소의 크기 변경만을 관찰하며, `iframe` 내부의 요소나 CSS `transform`에 의한 크기 변경도 감지할 수 있습니다. 이를 통해 요소의 크기가 동적으로 변경될 때마다 특정 작업을 수행할 수 있습니다.
 
 https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
+
+## 📌 PR 내용
+
+---
+
+- 바탕화면, 터미널, 윈도우매니저 연결
+
+## 📝 코드 요약
+
+---
+
+- `pages/MainPage.tsx` : Desktop에서 기존 설계대로 pages 디렉토리 내부에서는 필요 컴포넌트를 불러와서 페이지UI를 그리는 역할만 하도록 변경
+- `components/desktop/Desktop.tsx` : 기존에 pages 디렉토리에 있던 Desktop 컴포넌트를 desktop 디렉토리로 이동 + handleIconDoubleClick에 createWindow 함수 연결
+- `components/terminal/TerminalApp.tsx` : Desktop 컴포넌트에서 Terminal이라는 lucide-react icon을 import하는 코드로 인해서 Terminal.tsx import 불가로 인해 TerminalApp.tsx로 파일 및 함수명 변경 + 반환하는 요소에 style코드 내부에 width, height을 windows 객체 내부에 존재하는 width,height 값을 받아서 크기를 동적으로 할당하도록 props 추가
+- `store/windowStore.ts` : 기존 전역으로 관리하던 windows 객체를 배열로 변경
+- `components/WindowManager.tsx` : windows 배열에 있는 window 객체들을 .map으로 화면에 출력, 출력 시 x,y값을 이용한 위치 할당/ width, height값을 이용한 크기 할당, zIndex값을 이용해 z-index 할당
+
+## 💌 해결 이슈
+
+---
+
+- Resolved : #65
+
+## 📸 스크린샷 (선택)
+
+---

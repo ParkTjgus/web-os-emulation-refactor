@@ -12,6 +12,7 @@ export interface Window {
 export interface WindowApplication {
 	width?: number;
 	height?: number;
+	windowId?: number | undefined;
 }
 
 export interface WindowStore {
@@ -27,7 +28,7 @@ export interface WindowStore {
 		width: number,
 		height: number,
 	) => number;
-	closeWindow: (id: number) => void;
-	focusWindow: (id: number) => void;
-	moveWindow: (id: number, x: number, y: number) => void;
+	closeWindow: (id: number | undefined) => void;
+	focusWindow: (id: number | undefined) => void;
+	moveWindow: (id: number | undefined, x: number, y: number) => void;
 }
