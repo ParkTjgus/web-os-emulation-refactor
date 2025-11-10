@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Terminal, FileText, Folder } from 'lucide-react';
 import { Icon } from '@/components/commonComponents/Icon';
-import { DesktopBar } from '@/components/desktop/DesktopBar';
 import { IconData } from '@/types/desktop';
 import { WindowManager } from '@/components/windowManager/WindowManager';
 import { useWindowStore } from '@/store/windowStore';
@@ -34,7 +33,7 @@ export function Desktop() {
 			createWindow(
 				'Terminal', // 제목
 				100 + Math.random() * 100, // x (랜덤)
-				100 + Math.random() * 100, // y (랜덤)
+				10 + Math.random() * 100, // y (랜덤)
 				<TerminalApp />, // 내용
 				800, // 너비
 				600, // 높이
@@ -44,7 +43,8 @@ export function Desktop() {
 
 	return (
 		<div
-			className="relative w-screen h-screen bg-gradient-to-br from-gray-900 via-zinc-900 to-black overflow-hidden"
+			className="relative w-full bg-gradient-to-br from-gray-900 via-zinc-900 to-black overflow-hidden"
+			style={{ height: 'calc(100vh - 48px)' }}
 			onClick={handleDesktopClick}
 		>
 			{/* Desktop Icons */}
@@ -64,9 +64,6 @@ export function Desktop() {
 
 			{/* 모든 창 렌더링 */}
 			<WindowManager />
-
-			{/* DesktopBar */}
-			<DesktopBar />
 		</div>
 	);
 }

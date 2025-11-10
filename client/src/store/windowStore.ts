@@ -43,7 +43,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
 	focusWindow: (id) => {
 		set((state) => {
-			const window = state.windows[id];
+			const window = state.windows.find((w) => w.id === id);
 			if (!window) return state;
 
 			const newMaxZIndex = state.maxZIndex + 1;
