@@ -7,10 +7,10 @@ export class Window {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
+	@ManyToOne(() => User, (user) => user.windows, { onDelete: 'CASCADE' })
 	owner: User;
 
-	@ManyToOne(() => Application, { onDelete: 'CASCADE' })
+	@ManyToOne(() => Application, (application) => application.windows, { onDelete: 'CASCADE' })
 	application: Application;
 
 	@Column({ type: 'text', nullable: true })
