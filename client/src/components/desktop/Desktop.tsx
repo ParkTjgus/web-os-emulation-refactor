@@ -34,7 +34,7 @@ export function Desktop() {
 				'Terminal', // 제목
 				100 + Math.random() * 100, // x (랜덤)
 				10 + Math.random() * 100, // y (랜덤)
-				<TerminalApp />, // 내용
+				TerminalApp, // 내용
 				800, // 너비
 				600, // 높이
 			);
