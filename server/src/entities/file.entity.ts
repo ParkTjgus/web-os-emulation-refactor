@@ -21,7 +21,7 @@ export class File {
 	@Column({ default: false })
 	isSystem: boolean;
 
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
+	@ManyToOne(() => User, (user: User) => user.files, { onDelete: 'CASCADE' })
 	owner: User;
 
 	@CreateDateColumn()
