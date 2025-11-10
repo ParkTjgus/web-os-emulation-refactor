@@ -1,3 +1,11 @@
+import { ComponentType } from 'react';
+
+export interface WindowApplication {
+	width: number;
+	height: number;
+	windowId: number | undefined;
+}
+
 export interface Window {
 	id: number;
 	x: number;
@@ -5,12 +13,11 @@ export interface Window {
 	width: number;
 	height: number;
 	title: string;
-	content: React.ReactNode;
+	content: ComponentType<WindowApplication>;
 	zIndex: number;
 }
-
 export interface WindowStore {
-	windows: Record<number, Window>;
+	windows: Window[];
 	nextWindowId: number;
 	maxZIndex: number;
 
@@ -18,11 +25,11 @@ export interface WindowStore {
 		title: string,
 		x: number,
 		y: number,
-		content: React.ReactNode,
+		content: ComponentType<WindowApplication>,
 		width: number,
 		height: number,
 	) => number;
-	closeWindow: (id: number) => void;
-	focusWindow: (id: number) => void;
-	moveWindow: (id: number, x: number, y: number) => void;
+	closeWindow: (id: number | undefined) => void;
+	focusWindow: (id: number | undefined) => void;
+	moveWindow: (id: number | undefined, x: number, y: number) => void;
 }
