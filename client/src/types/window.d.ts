@@ -1,3 +1,11 @@
+import { ComponentType } from 'react';
+
+export interface WindowApplication {
+	width: number;
+	height: number;
+	windowId: number | undefined;
+}
+
 export interface Window {
 	id: number;
 	x: number;
@@ -5,16 +13,9 @@ export interface Window {
 	width: number;
 	height: number;
 	title: string;
-	content: React.ReactNode;
+	content: ComponentType<WindowApplication>;
 	zIndex: number;
 }
-
-export interface WindowApplication {
-	width?: number;
-	height?: number;
-	windowId?: number | undefined;
-}
-
 export interface WindowStore {
 	windows: Window[];
 	nextWindowId: number;
@@ -24,7 +25,7 @@ export interface WindowStore {
 		title: string,
 		x: number,
 		y: number,
-		content: React.ReactNode,
+		content: ComponentType<WindowApplication>,
 		width: number,
 		height: number,
 	) => number;

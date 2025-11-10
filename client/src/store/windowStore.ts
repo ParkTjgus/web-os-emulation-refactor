@@ -28,9 +28,6 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 			maxZIndex: zIndex,
 		}));
 
-		console.log('Created window:', newWindow);
-		console.log(get().windows);
-
 		return id;
 	},
 
