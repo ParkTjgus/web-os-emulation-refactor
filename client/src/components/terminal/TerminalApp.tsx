@@ -3,9 +3,10 @@ import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
+import { WindowApplication } from '@/types/window';
 //import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
 
-export function Terminal() {
+export function TerminalApp({ width, height }: WindowApplication) {
 	const terminalRef = useRef<HTMLDivElement>(null);
 	const xtermRef = useRef<XTerm | null>(null);
 	const fitAddonRef = useRef<FitAddon | null>(null);
@@ -222,5 +223,5 @@ export function Terminal() {
 		writePrompt(term);
 	};
 
-	return <div ref={terminalRef} className="w-full h-full" style={{ padding: '4px' }} />;
+	return <div ref={terminalRef} style={{ padding: '4px', width: `${width}px`, height: `${height}px` }} />;
 }

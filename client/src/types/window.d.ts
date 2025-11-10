@@ -9,8 +9,13 @@ export interface Window {
 	zIndex: number;
 }
 
+export interface WindowApplication {
+	width?: number;
+	height?: number;
+}
+
 export interface WindowStore {
-	windows: Record<number, Window>;
+	windows: Window[];
 	nextWindowId: number;
 	maxZIndex: number;
 
