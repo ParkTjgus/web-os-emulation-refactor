@@ -1,22 +1,27 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { User } from '@entities/user.entity';
-import { Application } from '@entities/application.entity';
+import type { User } from '@entities/user.entity';
+import type { Application } from '@entities/application.entity';
+import * as UserEntity from '@entities/user.entity';
+import * as ApplicationEntity from '@entities/application.entity';
+import type { Relation } from 'typeorm';
 
 @Entity('windows')
 export class Window {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
-	@ManyToOne(() => User, (user) => user.windows, { onDelete: 'CASCADE' })
-	owner: User;
+	@ManyToOne(() => UserEntity.User, (user: User) => user.windows, { onDelete: 'CASCADE' })
+	owner: Relation<User>;
 
-	@ManyToOne(() => Application, (application) => application.windows, { onDelete: 'CASCADE' })
-	application: Application;
+	@ManyToOne(() => ApplicationEntity.Application, (application: Application) => application.windows, {
+		onDelete: 'CASCADE',
+	})
+	application: Relation<Application>;
 
 	@Column({ type: 'text', nullable: true })
 	title?: string;
 
-	@Column('json') // TODO: service layer에서 기본값 주입 window.geometry = data.geometry || { x: 100, y: 100, width: 800, height: 600 };
+	@Column('json')
 	geometry: { x: number; y: number; width: number; height: number };
 
 	@Column({ default: false })

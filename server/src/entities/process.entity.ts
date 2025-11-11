@@ -1,17 +1,22 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { User } from '@entities/user.entity';
-import { Application } from '@entities/application.entity';
+import type { User } from '@entities/user.entity';
+import type { Application } from '@entities/application.entity';
+import * as UserEntity from '@entities/user.entity';
+import * as ApplicationEntity from '@entities/application.entity';
+import type { Relation } from 'typeorm';
 
 @Entity('processes')
 export class Process {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
-	@ManyToOne(() => User, (user: User) => user.processes, { onDelete: 'CASCADE' })
-	owner: User;
+	@ManyToOne(() => UserEntity.User, (user: User) => user.processes, { onDelete: 'CASCADE' })
+	owner: Relation<User>;
 
-	@ManyToOne(() => Application, (application) => application.processes, { onDelete: 'CASCADE' })
-	application: Application;
+	@ManyToOne(() => ApplicationEntity.Application, (application: Application) => application.processes, {
+		onDelete: 'CASCADE',
+	})
+	application: Relation<Application>;
 
 	@Column({ default: 'running' })
 	status: 'running' | 'stopped' | 'sleeping' | 'zombie';
