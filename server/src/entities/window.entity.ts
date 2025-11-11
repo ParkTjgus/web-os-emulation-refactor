@@ -16,7 +16,7 @@ export class Window {
 	@Column({ type: 'text', nullable: true })
 	title?: string;
 
-	@Column('json', { default: { x: 100, y: 100, width: 800, height: 600 } })
+	@Column('json') // TODO: service layer에서 기본값 주입 window.geometry = data.geometry || { x: 100, y: 100, width: 800, height: 600 };
 	geometry: { x: number; y: number; width: number; height: number };
 
 	@Column({ default: false })

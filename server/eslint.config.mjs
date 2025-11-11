@@ -30,6 +30,15 @@ export default tseslint.config(
 			'@typescript-eslint/no-floating-promises': 'warn',
 			'@typescript-eslint/no-unsafe-argument': 'warn',
 			'prettier/prettier': ['error', { endOfLine: 'auto' }],
+			'no-unused-vars': 'off', // 기본 ESLint 규칙 비활성화
+			'@typescript-eslint/no-unused-vars': [
+				'error', // 또는 "warn"
+				{
+					varsIgnorePattern: '^_',
+					argsIgnorePattern: '^_',
+					caughtErrorsIgnorePattern: '^_', // try-catch 문의 에러 변수 무시
+				},
+			],
 		},
 	},
 );
