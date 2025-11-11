@@ -22,6 +22,7 @@
 	},
 	"dependencies": {
 		"@nestjs/common": "^11.0.1",
+		"@nestjs/config": "^4.0.2",
 		"@nestjs/core": "^11.0.1",
 		"@nestjs/platform-express": "^11.0.1",
 		"@nestjs/typeorm": "^11.0.0",
@@ -72,7 +73,7 @@
 			"^@modules/(.*)$": "<rootDir>/modules/$1",
 			"^@system/(.*)$": "<rootDir>/system/$1"
 		},
-		"testRegex": ".*\\.spec\\.ts$",
+		"testRegex": ".*\\.(spec|test)\\.ts$",
 		"transform": {
 			"^.+\\.(t|j)s$": [
 				"@swc/jest",
