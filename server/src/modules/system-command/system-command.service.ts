@@ -1,0 +1,87 @@
+// src/modules/system/system.service.ts
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { SystemStatus } from '@/entities/system-status.entity';
+import { Process } from '@entities/process.entity';
+import { User } from '@entities/user.entity';
+
+@Injectable()
+export class SystemCommandService {
+	constructor(
+		@InjectRepository(SystemStatus)
+		private readonly systemStatusRepo: Repository<SystemStatus>,
+		@InjectRepository(Process)
+		private readonly processRepo: Repository<Process>,
+		@InjectRepository(User)
+		private readonly userRepo: Repository<User>,
+	) {}
+	// TODO: 사용자별 systemStatus 지원
+	async bootSystem() {
+		let status = await this.systemStatusRepo.findOne({ where: {} });
+
+		if (!status) {
+			status = this.systemStatusRepo.create();
+		}
+
+		status.isBooted = true;
+		status.isFileSystemMounted = true;
+		status.isNetworkOnline = true;
+		status.isUserSessionActive = true;
+		status.lastEvent = 'boot';
+		status.kernelInfo = {
+			version: '0.1.0-sim',
+			uptime: 0,
+			loadAvg: [0, 0, 0],
+		};
+
+		// init 프로세스 생성 생략
+
+		await this.systemStatusRepo.save(status);
+
+		return {
+			status: 200,
+			message: 'System booted successfully.',
+			timestamp: new Date(),
+		};
+	}
+
+	async shutdownSystem(username?: string) {
+		const system = await this.systemStatusRepo.findOne({ where: {} });
+		if (!system || !system.isBooted) throw new HttpException('System not booted', HttpStatus.BAD_REQUEST);
+
+		// 유저 프로세스 종료 + 삭제
+		if (username) {
+			const user = await this.userRepo.findOne({ where: { username } });
+			if (user) await this.terminateProcesses(user.id);
+		}
+
+		system.isBooted = false;
+		system.isFileSystemMounted = false;
+		system.isNetworkOnline = false;
+		system.isUserSessionActive = false;
+		system.activeProcesses = 0;
+		system.activeWindows = 0;
+		system.lastEvent = 'shutdown';
+
+		await this.systemStatusRepo.save(system);
+
+		return {
+			status: 200,
+			message: 'System shutdown successfully.',
+			timestamp: new Date(),
+		};
+	}
+
+	private async terminateProcesses(userId: string) {
+		const processes = await this.processRepo.find({
+			where: { owner: { id: userId } },
+		});
+
+		for (const proc of processes) {
+			proc.status = 'stopped';
+			await this.processRepo.save(proc);
+			await this.processRepo.remove(proc);
+		}
+	}
+}
