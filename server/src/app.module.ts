@@ -1,12 +1,22 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from '@modules/database/database.module';
 import { SystemModule } from '@/modules/system/system.module';
 import { LoggingModule } from '@/modules/common/logging';
+import { SystemCommandModule } from '@/modules/system-command/system-command.module';
 
 @Module({
-	imports: [LoggingModule, DatabaseModule, SystemModule],
+	imports: [
+		ConfigModule.forRoot({
+			isGlobal: true,
+		}),
+		LoggingModule,
+		DatabaseModule,
+		SystemModule,
+		SystemCommandModule,
+	],
 	controllers: [AppController],
 	providers: [AppService],
 })
