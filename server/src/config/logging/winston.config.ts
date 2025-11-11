@@ -1,3 +1,4 @@
+import os from 'node:os';
 import type { TransformableInfo } from 'logform';
 import { format, addColors } from 'winston';
 
@@ -46,7 +47,7 @@ export const createLogFormat = (options: LogFormatterOptions = {}) => {
 			const payload = resolvePayload(message, stack);
 			const metadata = stringifyMetadata(rest as Record<string, unknown>);
 
-			return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}`;
+			return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}${os.EOL}${os.EOL}`;
 		}),
 	);
 };
