@@ -21,7 +21,7 @@ export class Window {
 	@Column({ type: 'text', nullable: true })
 	title?: string;
 
-	@Column('json')
+	@Column('json') // TODO: 기본값 컬럼 오류로 service계층에서 기본값 주입하기로
 	geometry: { x: number; y: number; width: number; height: number };
 
 	@Column({ default: false })
