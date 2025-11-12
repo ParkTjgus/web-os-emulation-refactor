@@ -1,6 +1,9 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Process } from '@entities/process.entity';
-import { Window } from '@entities/window.entity';
+import type { Process } from '@entities/process.entity';
+import type { Window } from '@entities/window.entity';
+import * as ProcessEntity from '@entities/process.entity';
+import * as WindowEntity from '@entities/window.entity';
+import type { Relation } from 'typeorm';
 
 @Entity('applications')
 export class Application {
@@ -16,9 +19,9 @@ export class Application {
 	@Column({ default: false })
 	isSystemApp: boolean;
 
-	@OneToMany(() => Process, (process) => process.application)
-	processes: Process[];
+	@OneToMany(() => ProcessEntity.Process, (process: Process) => process.application)
+	processes: Relation<Process>[];
 
-	@OneToMany(() => Window, (window) => window.application)
-	windows: Window[];
+	@OneToMany(() => WindowEntity.Window, (window: Window) => window.application)
+	windows: Relation<Window>[];
 }
