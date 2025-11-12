@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import { WindowApplication } from '@/types/window';
-import { test2API, testAPI } from '@/apis/api';
 import { useFetch } from '@/hooks/common/useFetch';
+import { createCommandHandlers } from '@/utils/terminalCommands';
+import { ExecuteFn } from '@/types/fetch';
 //import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
 
 export function TerminalApp({ width, height }: WindowApplication) {
@@ -16,8 +17,6 @@ export function TerminalApp({ width, height }: WindowApplication) {
 	const cursorPositionRef = useRef<number>(0);
 	const commandHistoryRef = useRef<string[]>([]);
 	const historyIndexRef = useRef<number>(-1);
-
-	const { execute } = useFetch<StatusResponse, string>();
 
 	useEffect(() => {
 		if (!terminalRef.current || xtermRef.current) return;
@@ -203,19 +202,25 @@ export function TerminalApp({ width, height }: WindowApplication) {
 		}
 	};
 
-	const executeCommand = async (term: XTerm, command: string) => {
+	const { execute } = useFetch();
+	const commandHandlers = useMemo(() => createCommandHandlers(execute as ExecuteFn), [execute]);
+
+	const executeCommand = async (term: XTerm, input: string) => {
 		try {
-			console.log(command);
+			const [command, ...args] = input.split(' ');
+
+			if (!command) return;
+
+			const handler = commandHandlers[command];
+
+			if (handler) {
+				await handler(term, args);
+			}
+
 			if (command === 'clear') {
 				term.clear();
 				writePrompt(term);
 				return;
-			} else if (command === '/system/status') {
-				const result = await execute(testAPI);
-				console.log(result);
-			} else if (command === 'help') {
-				const result = await execute(test2API, 'help');
-				console.log(result);
 			}
 
 			// TODO: api 구현시 주석 해제
