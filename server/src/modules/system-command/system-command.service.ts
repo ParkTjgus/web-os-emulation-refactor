@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { SystemStatus } from '@/entities/system-status.entity';
 import { Process } from '@entities/process.entity';
 import { User } from '@entities/user.entity';
-import delay from '@/common/utils/delay';
+//import delay from '@/common/utils/delay';
 
 @Injectable()
 export class SystemCommandService {
@@ -40,7 +40,8 @@ export class SystemCommandService {
 
 		await this.systemStatusRepo.save(status);
 
-		await delay(1000); // 부팅에 1초 걸리는 시뮬레이션
+		//await delay(1000); // 부팅에 1초 걸리는 시뮬레이션
+		// TODO: 테스트 중엔 필요없음, 팀원끼리 상의해서 폴링에 필요한 적정 대기시간 주기
 
 		return {
 			status: 200,
@@ -69,7 +70,8 @@ export class SystemCommandService {
 
 		await this.systemStatusRepo.save(system);
 
-		await delay(1000); // 종료에 1초 걸리는 시뮬레이션
+		//await delay(1000); // 종료에 1초 걸리는 시뮬레이션
+		// TODO: 테스트 중엔 필요없음, 팀원끼리 상의해서 폴링에 필요한 적정 대기시간 주기
 
 		return {
 			status: 200,

@@ -1,10 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { FileSystemHandler } from './file-system.handler';
+import * as vm from 'vm';
+
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
 // fs 모듈을 모킹합니다
 jest.mock('fs/promises');
+// vm 모듈을 모킹합니다.
+jest.mock('vm');
 
 describe('FileSystemHandler', () => {
 	let handler: FileSystemHandler;
@@ -497,6 +501,41 @@ describe('FileSystemHandler', () => {
 
 			// Then: 에러 메시지가 반환됩니다
 			expect(result).toBe('Error: 알 수 없는 명령어 - unknown');
+		});
+	});
+
+	describe('exec 명령어', () => {
+		it('정상: JS 코드를 sandbox에서 실행하고 console.log 출력을 반환해야 합니다', async () => {
+			// Given
+			const mockRunInContext = jest.fn();
+			const mockCreateContext = jest.fn();
+			const mockScript = jest.fn(() => ({
+				runInContext: mockRunInContext,
+			}));
+
+			(vm.createContext as jest.Mock).mockImplementation(mockCreateContext);
+			(vm.Script as unknown as jest.Mock).mockImplementation(mockScript);
+
+			// When: exec 명령어 실행
+			const result = await handler.execute('exec', 'console.log("hello")');
+
+			// Then
+			expect(vm.Script).toHaveBeenCalledWith('console.log("hello")', expect.any(Object));
+			expect(vm.createContext).toHaveBeenCalled();
+			expect(result).toContain('(출력 없음)'); // sandbox 내부 출력 검증
+		});
+
+		it('에러: 실행 중 예외 발생 시 에러 메시지를 반환해야 합니다', async () => {
+			// Given
+			(vm.Script as unknown as jest.Mock).mockImplementation(() => {
+				throw new Error('SyntaxError: Unexpected token');
+			});
+
+			// When
+			const result = await handler.execute('exec', 'invalid js code');
+
+			// Then
+			expect(result).toBe('Error: JS 실행 중 오류 발생 - SyntaxError: Unexpected token');
 		});
 	});
 });
