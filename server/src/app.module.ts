@@ -6,6 +6,7 @@ import { DatabaseModule } from '@modules/database/database.module';
 import { SystemModule } from '@/modules/system/system.module';
 import { LoggingModule } from '@/modules/common/logging';
 import { SystemCommandModule } from '@/modules/system-command/system-command.module';
+import { SyscallModule } from '@/modules/syscall/syscall.module';
 
 @Module({
 	imports: [
@@ -16,6 +17,7 @@ import { SystemCommandModule } from '@/modules/system-command/system-command.mod
 		DatabaseModule,
 		SystemModule,
 		SystemCommandModule,
+		SyscallModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],
