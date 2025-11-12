@@ -1,3 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { FileSystemHandler } from './file-system.handler';
 import * as vm from 'vm';
@@ -486,6 +491,171 @@ describe('FileSystemHandler', () => {
 		});
 	});
 
+	describe('exec 명령어', () => {
+		it('정상: JS 코드를 sandbox에서 실행하고 출력이 없다면 출력 없음을 반환해야 합니다', async () => {
+			// Given
+			const scriptContent = 'const a = 1 + 2;';
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock)
+				.mockResolvedValueOnce(JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' })) // currentDir
+				.mockResolvedValueOnce(scriptContent); // JS 파일 내용
+
+			// fs.stat 모킹 추가 - 파일이 존재하고 파일 타입임을 확인
+			(fs.stat as jest.Mock).mockResolvedValue({
+				isFile: () => true,
+				isDirectory: () => false,
+			});
+
+			// vm 모킹
+			const mockRunInContext = jest.fn().mockReturnValue(undefined);
+			const mockScript = {
+				runInContext: mockRunInContext,
+			};
+			jest.spyOn(vm, 'Script').mockImplementation(() => mockScript as any);
+
+			const mockContext = {
+				console: { log: jest.fn() },
+				output: [],
+				result: null,
+				Promise,
+			};
+			jest.spyOn(vm, 'createContext').mockReturnValue(mockContext as any);
+
+			// When
+			const result = await handler.execute('exec', 'test.js');
+
+			// Then
+			expect(vm.Script).toHaveBeenCalledWith(scriptContent, expect.any(Object));
+			expect(vm.createContext).toHaveBeenCalled();
+			expect(mockRunInContext).toHaveBeenCalled();
+			expect(result).toBe('(출력 없음)');
+		});
+
+		it('정상: console.log 출력이 있는 경우 출력을 반환해야 합니다', async () => {
+			// Given
+			const scriptContent = 'console.log("hello world")';
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock)
+				.mockResolvedValueOnce(JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' }))
+				.mockResolvedValueOnce(scriptContent);
+
+			(fs.stat as jest.Mock).mockResolvedValue({
+				isFile: () => true,
+				isDirectory: () => false,
+			});
+
+			// vm.createContext가 원본 sandbox 객체를 그대로 반환하도록 모킹
+			jest.spyOn(vm, 'createContext').mockImplementation((sandbox: any) => sandbox);
+
+			// runInContext가 실제로 sandbox의 console.log를 호출하도록 모킹
+			const mockRunInContext = jest.fn(function (this: any, context: any) {
+				// scriptContent에 있는 console.log("hello world")를 실행하는 것을 시뮬레이션
+				context.console.log('hello world');
+				return undefined;
+			});
+
+			jest.spyOn(vm, 'Script').mockImplementation(() => ({ runInContext: mockRunInContext }) as any);
+
+			// When
+			const result = await handler.execute('exec', 'test.js');
+
+			// Then
+			expect(result).toBe('hello world');
+		});
+
+		it('에러: 파일 경로가 제공되지 않으면 에러를 반환해야 합니다', async () => {
+			// Given
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock).mockResolvedValue(
+				JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' }),
+			);
+
+			// When
+			const result = await handler.execute('exec', '');
+
+			// Then
+			expect(result).toBe('Error: exec 명령어는 실행할 .js 또는 .ejs 파일 경로가 필요합니다.');
+		});
+
+		it('에러: 파일이 존재하지 않으면 에러를 반환해야 합니다', async () => {
+			// Given
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock).mockResolvedValue(
+				JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' }),
+			);
+			(fs.stat as jest.Mock).mockRejectedValue({ code: 'ENOENT' });
+
+			// When
+			const result = await handler.execute('exec', 'nonexistent.js');
+
+			// Then
+			expect(result).toBe("Error: 'nonexistent.js' 파일을 찾을 수 없습니다.");
+		});
+
+		it('에러: 디렉토리를 실행하려고 하면 에러를 반환해야 합니다', async () => {
+			// Given
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock).mockResolvedValue(
+				JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' }),
+			);
+			(fs.stat as jest.Mock).mockResolvedValue({
+				isFile: () => false,
+				isDirectory: () => true,
+			});
+
+			// When
+			const result = await handler.execute('exec', 'folder');
+
+			// Then
+			expect(result).toBe("Error: 'folder'는 실행 가능한 파일이 아닙니다.");
+		});
+
+		it('에러: require/import 문이 있는 코드는 보안상 실행 거부해야 합니다', async () => {
+			// Given
+			const scriptContent = 'const fs = require("fs");';
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock)
+				.mockResolvedValueOnce(JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' }))
+				.mockResolvedValueOnce(scriptContent);
+
+			(fs.stat as jest.Mock).mockResolvedValue({
+				isFile: () => true,
+				isDirectory: () => false,
+			});
+
+			// When
+			const result = await handler.execute('exec', 'malicious.js');
+
+			// Then
+			expect(result).toBe('ERROR: 해당 코드는 보안상 실행할 수 없습니다.');
+		});
+
+		it('에러: 실행 중 예외 발생 시 에러 메시지를 반환해야 합니다', async () => {
+			// Given
+			const invalidJs = 'throw new Error("Runtime error")';
+			(fs.access as jest.Mock).mockResolvedValue(undefined);
+			(fs.readFile as jest.Mock)
+				.mockResolvedValueOnce(JSON.stringify({ '550e8400-e29b-41d4-a716-446655440000': '/home/user1' }))
+				.mockResolvedValueOnce(invalidJs);
+
+			(fs.stat as jest.Mock).mockResolvedValue({
+				isFile: () => true,
+				isDirectory: () => false,
+			});
+
+			// vm.Script 생성자에서 에러를 던지도록 설정
+			jest.spyOn(vm, 'Script').mockImplementation(() => {
+				throw new Error('Runtime error');
+			});
+
+			// When
+			const result = await handler.execute('exec', 'error.js');
+
+			// Then
+			expect(result).toBe('Error: JS 실행 중 오류 발생 - Runtime error');
+		});
+	});
+
 	describe('알 수 없는 명령어', () => {
 		it('에러: 지원하지 않는 명령어는 에러를 반환해야 합니다', async () => {
 			// Given: 지원하지 않는 명령어입니다
@@ -501,41 +671,6 @@ describe('FileSystemHandler', () => {
 
 			// Then: 에러 메시지가 반환됩니다
 			expect(result).toBe('Error: 알 수 없는 명령어 - unknown');
-		});
-	});
-
-	describe('exec 명령어', () => {
-		it('정상: JS 코드를 sandbox에서 실행하고 console.log 출력을 반환해야 합니다', async () => {
-			// Given
-			const mockRunInContext = jest.fn();
-			const mockCreateContext = jest.fn();
-			const mockScript = jest.fn(() => ({
-				runInContext: mockRunInContext,
-			}));
-
-			(vm.createContext as jest.Mock).mockImplementation(mockCreateContext);
-			(vm.Script as unknown as jest.Mock).mockImplementation(mockScript);
-
-			// When: exec 명령어 실행
-			const result = await handler.execute('exec', 'console.log("hello")');
-
-			// Then
-			expect(vm.Script).toHaveBeenCalledWith('console.log("hello")', expect.any(Object));
-			expect(vm.createContext).toHaveBeenCalled();
-			expect(result).toContain('(출력 없음)'); // sandbox 내부 출력 검증
-		});
-
-		it('에러: 실행 중 예외 발생 시 에러 메시지를 반환해야 합니다', async () => {
-			// Given
-			(vm.Script as unknown as jest.Mock).mockImplementation(() => {
-				throw new Error('SyntaxError: Unexpected token');
-			});
-
-			// When
-			const result = await handler.execute('exec', 'invalid js code');
-
-			// Then
-			expect(result).toBe('Error: JS 실행 중 오류 발생 - SyntaxError: Unexpected token');
 		});
 	});
 });
