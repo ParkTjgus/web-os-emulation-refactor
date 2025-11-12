@@ -15,8 +15,8 @@ export class SystemCommandController {
 		return this.systemCommandService.shutdownSystem(body.username);
 	}
 
-	// @Post('restart')
-	// async restart(@Body() body: { id?: string; username?: string }) {
-	// 	return this.systemCommandService.restartSystem(body.username);
-	// }
+	@Post('restart')
+	async restart(@Body() body: { id?: string; username?: string }) {
+		return this.systemCommandService.restartSystem(body.username);
+	}
 }

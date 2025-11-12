@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { SystemStatus } from '@/entities/system-status.entity';
 import { Process } from '@entities/process.entity';
 import { User } from '@entities/user.entity';
+import delay from '@/common/utils/delay';
 
 @Injectable()
 export class SystemCommandService {
@@ -39,6 +40,8 @@ export class SystemCommandService {
 
 		await this.systemStatusRepo.save(status);
 
+		await delay(1000); // 부팅에 1초 걸리는 시뮬레이션
+
 		return {
 			status: 200,
 			message: 'System booted successfully.',
@@ -66,9 +69,25 @@ export class SystemCommandService {
 
 		await this.systemStatusRepo.save(system);
 
+		await delay(1000); // 종료에 1초 걸리는 시뮬레이션
+
 		return {
 			status: 200,
 			message: 'System shutdown successfully.',
+			timestamp: new Date(),
+		};
+	}
+
+	async restartSystem(username?: string) {
+		const shutdownResult = await this.shutdownSystem(username);
+		if (shutdownResult.status !== 200) return shutdownResult;
+
+		const bootingResult = await this.bootSystem();
+		if (bootingResult.status !== 200) return bootingResult;
+
+		return {
+			status: 200,
+			message: 'System restarted successfully.',
 			timestamp: new Date(),
 		};
 	}
