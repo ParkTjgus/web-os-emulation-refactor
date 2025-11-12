@@ -202,6 +202,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
 		}
 	};
 
+	// 커맨드 핸들러 생성 및 실행
 	const { execute } = useFetch();
 	const commandHandlers = useMemo(() => createCommandHandlers(execute as ExecuteFn), [execute]);
 
@@ -216,22 +217,6 @@ export function TerminalApp({ width, height }: WindowApplication) {
 			if (handler) {
 				await handler(term, args);
 			}
-
-			if (command === 'clear') {
-				term.clear();
-				writePrompt(term);
-				return;
-			}
-
-			// TODO: api 구현시 주석 해제
-			// const response = await api.syscall({ command });
-
-			// if (response.output && response.output !== 'CLEAR') {
-			// 	const lines = response.output.split('\n');
-			// 	lines.forEach((line) => {
-			// 		term.writeln(line);
-			// 	});
-			// }
 		} catch (error) {
 			term.writeln(`\x1b[1;31mError: ${error instanceof Error ? error.message : 'Unknown error'}\x1b[0m`);
 		}
