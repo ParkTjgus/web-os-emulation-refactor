@@ -4,6 +4,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import { WindowApplication } from '@/types/window';
+import { test2API, testAPI } from '@/apis/api';
 import { useFetch } from '@/hooks/common/useFetch';
 //import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
 
@@ -16,7 +17,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
 	const commandHistoryRef = useRef<string[]>([]);
 	const historyIndexRef = useRef<number>(-1);
 
-	const { data, execute } = useFetch();
+	const { execute } = useFetch<StatusResponse, string>();
 
 	useEffect(() => {
 		if (!terminalRef.current || xtermRef.current) return;
@@ -210,10 +211,11 @@ export function TerminalApp({ width, height }: WindowApplication) {
 				writePrompt(term);
 				return;
 			} else if (command === '/system/status') {
-				// await execute(getStatus);
-				// if (data) {
-				// 	term.writeln(JSON.stringify(data, null, 2));
-				// }
+				const result = await execute(testAPI);
+				console.log(result);
+			} else if (command === 'help') {
+				const result = await execute(test2API, 'help');
+				console.log(result);
 			}
 
 			// TODO: api 구현시 주석 해제
