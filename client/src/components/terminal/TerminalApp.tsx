@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import { WindowApplication } from '@/types/window';
+import { useFetch } from '@/hooks/common/useFetch';
+import { createCommandHandlers } from '@/utils/terminalCommands';
+import { ExecuteFn } from '@/types/fetch';
 //import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
 
 export function TerminalApp({ width, height }: WindowApplication) {
@@ -24,8 +27,8 @@ export function TerminalApp({ width, height }: WindowApplication) {
 			fontFamily: '"Cascadia Code", "Courier New", monospace',
 			theme: {
 				background: '#000000',
-				foreground: '#00ff00',
-				cursor: '#00ff00',
+				foreground: '#60a5fa',
+				cursor: '#60a5fa',
 				black: '#000000',
 				red: '#ff0000',
 				green: '#00ff00',
@@ -60,8 +63,8 @@ export function TerminalApp({ width, height }: WindowApplication) {
 		xtermRef.current = term;
 		fitAddonRef.current = fitAddon;
 
-		term.writeln('\x1b[1;32mWebOS Terminal v1.0.0\x1b[0m');
-		term.writeln('\x1b[32mType "help" for available commands\x1b[0m');
+		term.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
+		term.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
 		term.writeln('');
 		writePrompt(term);
 
@@ -92,7 +95,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
 	}, []);
 
 	const writePrompt = (term: XTerm) => {
-		term.write('\r\n\x1b[1;32m$\x1b[0m ');
+		term.write('\r\n\x1b[1;38;2;96;165;250m$\x1b[0m ');
 	};
 
 	const redrawLine = (term: XTerm) => {
@@ -101,7 +104,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
 		// 현재 줄을 완전히 지우고 다시 그리기
 		term.write('\r\x1b[K'); // 커서를 줄 시작으로 이동하고 줄 끝까지 지우기
-		term.write('\x1b[1;32m$\x1b[0m '); // 프롬프트 다시 그리기
+		term.write('\x1b[1;38;2;96;165;250m$\x1b[0m '); // 프롬프트 다시 그리기
 		term.write(line); // 전체 라인 다시 그리기
 
 		// 커서를 올바른 위치로 이동
@@ -199,23 +202,21 @@ export function TerminalApp({ width, height }: WindowApplication) {
 		}
 	};
 
-	const executeCommand = async (term: XTerm, command: string) => {
+	// 커맨드 핸들러 생성 및 실행
+	const { execute } = useFetch();
+	const commandHandlers = useMemo(() => createCommandHandlers(execute as ExecuteFn), [execute]);
+
+	const executeCommand = async (term: XTerm, input: string) => {
 		try {
-			if (command === 'clear') {
-				term.clear();
-				writePrompt(term);
-				return;
+			const [command, ...args] = input.split(' ');
+
+			if (!command) return;
+
+			const handler = commandHandlers[command];
+
+			if (handler) {
+				await handler(term, args);
 			}
-
-			// TODO: api 구현시 주석 해제
-			// const response = await api.syscall({ command });
-
-			// if (response.output && response.output !== 'CLEAR') {
-			// 	const lines = response.output.split('\n');
-			// 	lines.forEach((line) => {
-			// 		term.writeln(line);
-			// 	});
-			// }
 		} catch (error) {
 			term.writeln(`\x1b[1;31mError: ${error instanceof Error ? error.message : 'Unknown error'}\x1b[0m`);
 		}
@@ -223,5 +224,5 @@ export function TerminalApp({ width, height }: WindowApplication) {
 		writePrompt(term);
 	};
 
-	return <div ref={terminalRef} style={{ padding: '4px', width: `${width}px`, height: `${height}px` }} />;
+	return <div ref={terminalRef} style={{ padding: '0px', width: `${width}px`, height: `${height}px` }} />;
 }
