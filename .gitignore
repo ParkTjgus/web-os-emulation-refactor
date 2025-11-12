@@ -8,3 +8,6 @@ package-lock.json
 .yarnrc.yml
 **/.yarn/*
 **/.yarnrc.yml
+
+# infra information
+infra/
