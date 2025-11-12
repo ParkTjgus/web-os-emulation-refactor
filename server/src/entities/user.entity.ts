@@ -1,7 +1,11 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
-import { File } from '@entities/file.entity';
-import { Window } from '@entities/window.entity';
-import { Process } from '@entities/process.entity';
+import type { File } from '@entities/file.entity';
+import type { Process } from '@entities/process.entity';
+import type { Window } from '@entities/window.entity';
+import * as FileEntity from '@entities/file.entity';
+import * as ProcessEntity from '@entities/process.entity';
+import * as WindowEntity from '@entities/window.entity';
+import type { Relation } from 'typeorm';
 
 @Entity('users')
 export class User {
@@ -23,12 +27,12 @@ export class User {
 	@UpdateDateColumn()
 	updatedAt: Date;
 
-	@OneToMany(() => File, (file) => file.owner)
-	files: File[];
+	@OneToMany(() => FileEntity.File, (file: File) => file.owner)
+	files: Relation<File>[];
 
-	@OneToMany(() => Process, (process) => process.owner)
-	processes: Process[];
+	@OneToMany(() => ProcessEntity.Process, (process: Process) => process.owner)
+	processes: Relation<Process>[];
 
-	@OneToMany(() => Window, (window) => window.owner)
-	windows: Window[];
+	@OneToMany(() => WindowEntity.Window, (window: Window) => window.owner)
+	windows: Relation<Window>[];
 }

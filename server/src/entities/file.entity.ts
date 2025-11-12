@@ -1,5 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { User } from '@entities/user.entity';
+import type { User } from '@entities/user.entity';
+import * as UserEntity from '@entities/user.entity';
+import type { Relation } from 'typeorm';
 
 @Entity('files')
 export class File {
@@ -21,8 +23,8 @@ export class File {
 	@Column({ default: false })
 	isSystem: boolean;
 
-	@ManyToOne(() => User, (user: User) => user.files, { onDelete: 'CASCADE' })
-	owner: User;
+	@ManyToOne(() => UserEntity.User, (user: User) => user.files, { onDelete: 'CASCADE' })
+	owner: Relation<User>;
 
 	@CreateDateColumn()
 	createdAt: Date;
