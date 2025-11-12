@@ -7,3 +7,7 @@ export interface ICommandHandler {
 	// 실제 명령을 실행하고 결과를 반환하는 메서드입니다.
 	execute(command: string, data: string): Promise<string>;
 }
+
+export interface CurrentDirectories {
+	[userId: string]: string;
+}
