@@ -60,6 +60,7 @@ export class FileSystemHandler implements ICommandHandler {
 		// TODO: user1은 다중 사용자에서 <username>으로 변경
 		const relativePath = virtualPath.replace(`/home/user1`, '');
 		return path.join(this.userDirectory, relativePath);
+		// path.join을 사용하면 OS 호환성 문제를 직접 처리할 필요가 없어 매우 유용
 	}
 
 	/**
