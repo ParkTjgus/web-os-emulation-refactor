@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SystemStatusService } from '@/modules/system/system-status.service';
+import 'reflect-metadata';
 
 async function osEmulation() {
 	const app = await NestFactory.create(AppModule);
