@@ -10,4 +10,4 @@ package-lock.json
 **/.yarnrc.yml
 
 # infra information
-infra/
+confidential/
