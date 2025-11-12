@@ -7,10 +7,13 @@ import { ICommandHandler } from '../interfaces/command-handler.interface';
 @Injectable()
 export class BuiltinCommandHandler implements ICommandHandler {
 	// 이 핸들러가 처리할 명령어 목록을 정의합니다.
-	readonly commands = ['shutdown', 'date', 'help', 'uname', 'exec', 'clear'];
+	readonly commands = ['echo', 'shutdown', 'date', 'help', 'uname', 'exec', 'clear'];
 
 	async execute(command: string, data: string): Promise<string> {
 		switch (command.toLowerCase()) {
+			case 'echo':
+				return data;
+
 			case 'shutdown':
 				return 'shutdown';
 
@@ -18,10 +21,26 @@ export class BuiltinCommandHandler implements ICommandHandler {
 				return new Date().toLocaleString();
 
 			case 'help':
-				return 'help';
+				return `Available commands:
+                        echo <text>   - Print text
+                        date          - Show current date
+                        pwd           - Print working directory
+                        ls [path]     - List directory contents
+                        cd <path>     - Change directory
+                        cat <file>    - Display file contents
+                        mkdir <dir>   - Create directory
+                        rm <path>     - Remove file/directory
+                        write <file>  - Write to file
+                        exec <file>   - Execute program
+                        clear         - Clear terminal
+                        help          - Show this help
+                        uname         - Show OS info
+                        shutdown      - Shutdown system
+                    `;
 
 			case 'uname':
-				return 'uname';
+				// 커널 이름, 호스트 이름, 커널 릴리스, 커널 버전, 머신 아키텍처 등
+				return 'os-web-emulation 0.1.0 web22_host 2025-11-x 0.1.0 x86_64';
 
 			case 'exec':
 				return 'exec';
