@@ -15,7 +15,8 @@ export class BuiltinCommandHandler implements ICommandHandler {
 				return data;
 
 			case 'shutdown':
-				return 'shutdown';
+				// TODO: 비동기적으로 restart 호출
+				return 'restarting... you need to wait(poll) until server has booted';
 
 			case 'date':
 				return new Date().toLocaleString();
@@ -43,6 +44,7 @@ export class BuiltinCommandHandler implements ICommandHandler {
 				return 'os-web-emulation 0.1.0 web22_host 2025-11-x 0.1.0 x86_64';
 
 			case 'exec':
+				// TODO: js await 실행 후 응답
 				return 'exec';
 
 			case 'clear':
