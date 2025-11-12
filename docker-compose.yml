@@ -1,0 +1,23 @@
+## 프로덕션용 Docker Compose 파일
+
+# 파일의 규격에 따라 지원하는 옵션이 달라지므로, 사용하는 Docker Compose 버전에 맞는 문서를 참조하는 것이 중요
+version: '3.8'
+
+services:
+  web22-os-was:
+    build:
+      context: ./server      # 빌드 기준 경로
+      dockerfile: Dockerfile # 도커파일 명시 (안 적어도 됨)
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+
+  web22-os-web:
+    build:
+      context: ./client      # 빌드 기준 경로
+      dockerfile: Dockerfile # 도커파일 명시 (안 적어도 됨)
+    ports:
+      - "80:80"
+    depends_on:
+      - web22-os-was
