@@ -2,7 +2,6 @@ import { ApiFn } from '@/types/fetch';
 import { useState } from 'react';
 
 export const useFetch = <T = unknown, P = unknown>() => {
-	const [data, setData] = useState<T | null>(null);
 	const [loading, setLoading] = useState<boolean>(false);
 	const [error, setError] = useState<Error | null>(null);
 
@@ -11,8 +10,8 @@ export const useFetch = <T = unknown, P = unknown>() => {
 		setError(null);
 
 		try {
-			const result = await apiFn(params);
-			setData(result);
+			const result = params !== undefined ? await apiFn(params) : await apiFn();
+			return result;
 		} catch (err) {
 			setError(err as Error);
 		} finally {
@@ -20,5 +19,5 @@ export const useFetch = <T = unknown, P = unknown>() => {
 		}
 	};
 
-	return { data, loading, error, execute };
+	return { loading, error, execute };
 };
