@@ -8,6 +8,17 @@ import 'reflect-metadata';
 async function osEmulation() {
 	const app = await NestFactory.create(AppModule);
 
+	// CORS 설정
+	app.enableCors({
+		origin:
+			process.env.NODE_ENV === 'production'
+				? process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:5173']
+				: true /* 개발 환경에서는 모든 origin 허용 */,
+		credentials: true,
+		methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+		allowedHeaders: ['Content-Type', 'Authorization'],
+	});
+
 	app.useGlobalFilters(new AllExceptionsFilter());
 	// global 예외 필터로 Exception catch를 못해도 nest가 정지하지 않게 함
 	// 에러는 winston 로그 파일을 참조해서 고치기

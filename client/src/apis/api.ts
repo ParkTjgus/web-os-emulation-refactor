@@ -2,7 +2,6 @@ import { ApiFn } from '@/types/fetch';
 import { SyscallRequest } from '@/types/request';
 import { SyscallResponse, SystemCommandResponse, SystemStatusResponse } from '@/types/response';
 
-// System Command APIs
 export const bootSystemAPI: ApiFn<SystemCommandResponse> = async () => {
 	const response = await fetch('http://localhost:3000/system/boot', {
 		method: 'POST',
@@ -12,7 +11,7 @@ export const bootSystemAPI: ApiFn<SystemCommandResponse> = async () => {
 		body: JSON.stringify({}),
 	});
 
-	return response.json();
+	return response;
 };
 
 export const shutdownSystemAPI: ApiFn<SystemCommandResponse, { username?: string }> = async (params) => {
@@ -24,7 +23,7 @@ export const shutdownSystemAPI: ApiFn<SystemCommandResponse, { username?: string
 		body: JSON.stringify({ username: params?.username }),
 	});
 
-	return response.json();
+	return response;
 };
 
 export const restartSystemAPI: ApiFn<SystemCommandResponse, { username?: string }> = async (params) => {
@@ -36,7 +35,7 @@ export const restartSystemAPI: ApiFn<SystemCommandResponse, { username?: string 
 		body: JSON.stringify({ username: params?.username }),
 	});
 
-	return response.json();
+	return response;
 };
 
 export const getSystemStatusAPI: ApiFn<SystemStatusResponse> = async () => {
@@ -48,7 +47,7 @@ export const getSystemStatusAPI: ApiFn<SystemStatusResponse> = async () => {
 		body: JSON.stringify({}),
 	});
 
-	return response.json();
+	return response;
 };
 
 export const executeSyscallAPI: ApiFn<SyscallResponse, SyscallRequest> = async (params) => {
@@ -63,5 +62,5 @@ export const executeSyscallAPI: ApiFn<SyscallResponse, SyscallRequest> = async (
 		}),
 	});
 
-	return response.json();
+	return response;
 };
