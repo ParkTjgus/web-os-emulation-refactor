@@ -7,14 +7,14 @@ export function DesktopBar() {
 	useEffect(() => {
 		const timer = setInterval(() => {
 			setCurrentTime(new Date());
-		}, 1000);
+		}, 60000); // 1분마다 currentTime 렌더링으로 변경
 		return () => clearInterval(timer);
 	}, []);
 
 	return (
-		<div className="bottom-0 left-0 right-0 h-12 bg-gradient-to-b from-zinc-900 to-black border-t border-zinc-800 flex items-center px-2 gap-2">
+		<div className="bottom-0 left-0 right-0 h-12 bg-linear-to-b from-zinc-900 to-black border-t border-zinc-800 flex items-center px-2 gap-2">
 			{/* Start Button */}
-			<button className="h-10 px-3 bg-gradient-to-b from-zinc-700 to-zinc-800 hover:from-zinc-600 hover:to-zinc-700 border border-zinc-600 text-white rounded shadow-lg transition-all flex items-center gap-2">
+			<button className="h-10 px-3 bg-linear-to-b from-zinc-700 to-zinc-800 hover:from-zinc-600 hover:to-zinc-700 border border-zinc-600 text-white rounded shadow-lg transition-all flex items-center gap-2">
 				<LayoutGrid className="w-5 h-5" />
 			</button>
 
