@@ -1,9 +1,16 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SystemStatusService } from '@/modules/system/system-status.service';
+import { AllExceptionsFilter } from './common/AllExceptionFilter';
+
+import 'reflect-metadata';
 
 async function osEmulation() {
 	const app = await NestFactory.create(AppModule);
+
+	app.useGlobalFilters(new AllExceptionsFilter());
+	// global 예외 필터로 Exception catch를 못해도 nest가 정지하지 않게 함
+	// 에러는 winston 로그 파일을 참조해서 고치기
 
 	const systemStatusService = app.get(SystemStatusService);
 	try {
