@@ -74,7 +74,7 @@ export function Icon({ id, name, icon: IconComponent, x, y, isSelected, onSelect
 			<div className="w-16 h-16 bg-zinc-800 border border-zinc-700 rounded flex items-center justify-center shadow-lg group-hover:bg-zinc-700 transition-colors">
 				<IconComponent className="w-10 h-10 text-blue-400" />
 			</div>
-			<span className="text-gray-200 text-sm drop-shadow-lg text-center break-words w-full">{name}</span>
+			<span className="text-gray-200 text-sm drop-shadow-lg text-center wrap-break-word w-full">{name}</span>
 		</div>
 	);
 }
