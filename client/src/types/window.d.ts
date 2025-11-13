@@ -16,6 +16,11 @@ export interface Window {
 	content: ComponentType<WindowApplication>;
 	zIndex: number;
 }
+
+export interface WindowCardProps {
+	window: Pick<Window, 'id' | 'title'>;
+}
+
 export interface WindowStore {
 	windows: Window[];
 	nextWindowId: number;
