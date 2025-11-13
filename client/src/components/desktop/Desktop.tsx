@@ -13,8 +13,6 @@ const INITIAL_ICONS: IconData[] = [
 ];
 
 export function Desktop() {
-	// const createWindow = useWindowStore((state) => state.createWindow);
-
 	const [icons] = useState<IconData[]>(INITIAL_ICONS);
 	const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
 	const createWindow = useWindowStore((state) => state.createWindow);
@@ -38,6 +36,8 @@ export function Desktop() {
 				600, // 높이
 			);
 		}
+		// TODO: NotePad 등 여러가지 Icon 창 열기
+		// 그 외, window_open 명령어 대응해서 서버 연동 및 전역 상태 추가하기
 	};
 
 	return (
