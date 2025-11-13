@@ -88,9 +88,7 @@ export const createPolling = <T = unknown, P = unknown>(options: CreatePollingOp
 
 	const start = async () => {
 		if (isPolling) return; /* 이미 실행 중이면 중복 실행 방지 */
-
 		isPolling = true;
-		await executePolling();
 
 		intervalId = setInterval(() => {
 			executePolling();
