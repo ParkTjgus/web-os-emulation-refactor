@@ -1,20 +1,5 @@
-import { ApiFn, ExecuteFn, ServerError } from '@/types/fetch';
-
-export interface CreatePollingOptions<T, P = unknown> {
-	execute: ExecuteFn;
-	apiFn: ApiFn<T, P>;
-	params?: P;
-	interval?: number;
-	condition?: (data: T) => boolean;
-	onUpdate?: (data: T) => void;
-	onError?: (error: Error) => void;
-	stopOnError?: boolean;
-}
-
-export interface PollingControl {
-	start: () => void;
-	stop: () => void;
-}
+import { CreatePollingOptions, PollingControl } from '@/types/polling';
+import { ApiFn, ServerError } from '@/types/fetch';
 
 /**
  * 폴링 유틸 함수: API를 주기적으로 호출하는 함수를 생성
