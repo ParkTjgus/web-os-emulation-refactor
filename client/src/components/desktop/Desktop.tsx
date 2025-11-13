@@ -5,7 +5,6 @@ import { IconData } from '@/types/desktop';
 import { WindowManager } from '@/components/windowManager/WindowManager';
 import { useWindowStore } from '@/store/windowStore';
 import { TerminalApp } from '@/components/terminal/TerminalApp';
-// import { useWindowStore } from '@/store/windowStore';
 
 const INITIAL_ICONS: IconData[] = [
 	{ id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },
@@ -14,8 +13,6 @@ const INITIAL_ICONS: IconData[] = [
 ];
 
 export function Desktop() {
-	// const createWindow = useWindowStore((state) => state.createWindow);
-
 	const [icons] = useState<IconData[]>(INITIAL_ICONS);
 	const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
 	const createWindow = useWindowStore((state) => state.createWindow);
@@ -39,11 +36,13 @@ export function Desktop() {
 				600, // 높이
 			);
 		}
+		// TODO: NotePad 등 여러가지 Icon 창 열기
+		// 그 외, window_open 명령어 대응해서 서버 연동 및 전역 상태 추가하기
 	};
 
 	return (
 		<div
-			className="relative w-full bg-gradient-to-br from-gray-900 via-zinc-900 to-black overflow-hidden"
+			className="relative w-full bg-linear-to-br from-gray-900 via-zinc-900 to-black overflow-hidden"
 			style={{ height: 'calc(100vh - 48px)' }}
 			onClick={handleDesktopClick}
 		>
