@@ -6,8 +6,13 @@ export interface ExecuteFn {
 	<T, P>(apiFn: ApiFn<T, P>, params?: P): Promise<T | undefined>;
 } // <T, P> execute 함수의 제너릭 타입
 
-interface ServerError {
+export interface ServerError {
 	statusCode: number;
 	message: string;
 	error: string;
+}
+
+export interface UseFetchResult<T> {
+	data: T | null;
+	error: ServerError | null;
 }
