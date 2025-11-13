@@ -6,7 +6,8 @@ import '@xterm/xterm/css/xterm.css';
 import { WindowApplication } from '@/types/window';
 import { useFetch } from '@/hooks/common/useFetch';
 import { createCommandHandlers } from '@/utils/terminalCommands';
-import { ExecuteFn } from '@/types/fetch';
+import { createPolling } from '@/utils/polling';
+import { ExecuteFn, ApiFn } from '@/types/fetch';
 //import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
 
 export function TerminalApp({ width, height }: WindowApplication) {
@@ -202,9 +203,31 @@ export function TerminalApp({ width, height }: WindowApplication) {
 		}
 	};
 
-	// 커맨드 핸들러 생성 및 실행
 	const { execute } = useFetch();
-	const commandHandlers = useMemo(() => createCommandHandlers(execute as ExecuteFn), [execute]);
+	const pollingHelpers = useMemo(
+		() => ({
+			createPolling: <T, P = unknown>(
+				apiFn: ApiFn<T, P>,
+				condition: (data: T) => boolean,
+				onUpdate?: (data: T) => void,
+				onError?: (error: Error) => void,
+			) => {
+				return createPolling<T, P>({
+					execute: execute as ExecuteFn,
+					apiFn,
+					condition,
+					onUpdate,
+					onError,
+				});
+			},
+		}),
+		[execute],
+	);
+
+	const commandHandlers = useMemo(
+		() => createCommandHandlers(execute as ExecuteFn, pollingHelpers),
+		[execute, pollingHelpers],
+	);
 
 	const executeCommand = async (term: XTerm, input: string) => {
 		try {
