@@ -12,30 +12,31 @@ export const useFetch = <T = unknown, P = unknown>() => {
 		try {
 			const result = params !== undefined ? await apiFn(params) : await apiFn();
 			if (!(result instanceof Response)) {
-				return result as T;
+				return { data: result as T, error: null };
 			}
 
 			const res = result as Response;
 			const data = await res.json().catch(() => ({}));
 
 			if (!res.ok) {
-				setError({
+				const error: ServerError = {
 					statusCode: data?.statusCode ?? res.status,
 					message: data?.message ?? 'Unknown error',
 					error: data?.error ?? 'Error',
-				});
-				return null;
+				};
+				setError(error);
+				return { data: null, error };
 			}
 
-			return data;
+			return { data: data as T, error: null };
 		} catch (err) {
-			setError({
+			const error: ServerError = {
 				statusCode: 0,
 				message: err instanceof Error ? err.message : 'Network error',
 				error: 'NetworkError',
-			});
-
-			return null;
+			};
+			setError(error);
+			return { data: null, error };
 		} finally {
 			setLoading(false);
 		}
