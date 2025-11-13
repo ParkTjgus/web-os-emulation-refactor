@@ -63,9 +63,5 @@ export const executeSyscallAPI: ApiFn<SyscallResponse, SyscallRequest> = async (
 		}),
 	});
 
-	if (!response.ok) {
-		throw new Error(`Execute syscall failed: ${response.statusText}`);
-	}
-
 	return response.json();
 };
