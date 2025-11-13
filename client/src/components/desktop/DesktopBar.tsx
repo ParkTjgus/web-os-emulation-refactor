@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { LayoutGrid } from 'lucide-react';
+import WindowCard from './WindowCard';
+import { useWindowStore } from '@/store/windowStore';
 
 export function DesktopBar() {
 	const [currentTime, setCurrentTime] = useState(new Date());
+	const windows = useWindowStore((state) => state.windows);
 
 	useEffect(() => {
 		const timer = setInterval(() => {
@@ -19,7 +22,11 @@ export function DesktopBar() {
 			</button>
 
 			{/* DesktopBar Items Area */}
-			<div className="flex-1 flex items-center gap-1 overflow-x-auto">{/* 나중에 열린 창들이 여기 표시될 예정 */}</div>
+			<div className="flex-1 flex items-center gap-4 overflow-x-auto m-4">
+				{windows.map((window) => (
+					<WindowCard key={window.id} window={window} />
+				))}
+			</div>
 
 			{/* System Tray */}
 			<div className="flex items-center gap-3 px-3 h-10 bg-zinc-800/50 border border-zinc-700 rounded">
