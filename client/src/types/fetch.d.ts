@@ -1,5 +1,5 @@
 export interface ApiFn<T, P = unknown> {
-	(params?: P): Promise<T> | T; // P타입의 params를 입력하여 나오는 응답값 형식이 Promise<T>
+	(params?: P): Promise<T | Response> | T | Response; // P타입의 params를 입력하여 나오는 응답값 형식이 Promise<T>
 }
 
 export interface ExecuteFn {
