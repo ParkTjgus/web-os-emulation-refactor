@@ -1,9 +1,9 @@
-import { ApiFn } from '@/types/fetch';
+import { ApiFn, ServerError } from '@/types/fetch';
 import { useState } from 'react';
 
 export const useFetch = <T = unknown, P = unknown>() => {
 	const [loading, setLoading] = useState<boolean>(false);
-	const [error, setError] = useState<Error | null>(null);
+	const [error, setError] = useState<ServerError | null>(null);
 
 	const execute = async (apiFn: ApiFn<T, P>, params?: P) => {
 		setLoading(true);
@@ -11,9 +11,32 @@ export const useFetch = <T = unknown, P = unknown>() => {
 
 		try {
 			const result = params !== undefined ? await apiFn(params) : await apiFn();
-			return result;
+			if (!(result instanceof Response)) {
+				return { data: result as T, error: null };
+			}
+
+			const res = result as Response;
+			const data = await res.json().catch(() => ({}));
+
+			if (!res.ok) {
+				const error: ServerError = {
+					statusCode: data?.statusCode ?? res.status,
+					message: data?.message ?? 'Unknown error',
+					error: data?.error ?? 'Error',
+				};
+				setError(error);
+				return { data: null, error };
+			}
+
+			return { data: data as T, error: null };
 		} catch (err) {
-			setError(err as Error);
+			const error: ServerError = {
+				statusCode: 0,
+				message: err instanceof Error ? err.message : 'Network error',
+				error: 'NetworkError',
+			};
+			setError(error);
+			return { data: null, error };
 		} finally {
 			setLoading(false);
 		}
