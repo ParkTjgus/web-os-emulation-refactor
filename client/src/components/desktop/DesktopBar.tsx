@@ -24,7 +24,7 @@ export function DesktopBar() {
 			{/* DesktopBar Items Area */}
 			<div className="flex-1 flex items-center gap-4 overflow-x-auto m-4">
 				{windows.map((window) => (
-					<WindowCard window={window} />
+					<WindowCard key={window.id} window={window} />
 				))}
 			</div>
 
