@@ -12,6 +12,12 @@ services:
       - "3000:3000"
     env_file:
       - .env
+    restart: unless-stopped # 도케 데몬 재시작 및 컨테이너 충돌 시, 컨테이너 재시작
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   web22-os-web:
     build:
@@ -21,3 +27,9 @@ services:
       - "80:80"
     depends_on:
       - web22-os-was
+    restart: unless-stopped # 도케 데몬 재시작 및 컨테이너 충돌 시, 컨테이너 재시작
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
