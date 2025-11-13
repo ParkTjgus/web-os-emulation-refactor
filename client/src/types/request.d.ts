@@ -1,4 +1,4 @@
-export interface StatusResponse {
-	status: string;
-	message: string;
+export interface SyscallRequest {
+	command: string;
+	data?: string;
 }
