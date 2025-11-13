@@ -1,18 +1,9 @@
 import { CommandMap } from '@/types/terminal';
 import { ExecuteFn } from '@/types/fetch';
 import { UseFetchResult } from '@/types/fetch';
-import {
-	fetchSystemStatus,
-	bootSystem,
-	shutdownSystem,
-	restartSystem,
-	executeSyscall,
-	SystemStatusResponse,
-	SystemCommandResponse,
-	SystemCommandParams,
-	SyscallResponse,
-	SyscallRequest,
-} from '@/apis/api';
+import { getSystemStatusAPI, bootSystemAPI, shutdownSystemAPI, restartSystemAPI, executeSyscallAPI } from '@/apis/api';
+import type { SystemStatusResponse, SystemCommandResponse, SyscallResponse } from '@/types/response';
+import type { SyscallRequest, SystemCommandParams } from '@/types/request';
 import { PollingHelpers } from '@/types/polling';
 import type { Terminal as XTerm } from '@xterm/xterm';
 
@@ -20,7 +11,7 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 	return {
 		'/system/status': async (term) => {
 			try {
-				const result = (await execute(fetchSystemStatus)) as UseFetchResult<SystemStatusResponse> | undefined;
+				const result = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
 				const status = handleApiResult(result, term, 'Failed to fetch system status');
 
 				if (!status) return;
@@ -34,15 +25,14 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 			}
 		},
 
-		'/system/boot': async (term, args) => {
+		'/system/boot': async (term) => {
 			try {
-				const params = parseCommandParams(args);
-				const result = (await execute(bootSystem, params)) as UseFetchResult<SystemCommandResponse> | undefined;
+				const result = (await execute(bootSystemAPI)) as UseFetchResult<SystemCommandResponse> | undefined;
 				const response = handleApiResult(result, term, 'Failed to boot system');
 
 				if (!response) return;
 
-				const statusResult = (await execute(fetchSystemStatus)) as UseFetchResult<SystemStatusResponse> | undefined;
+				const statusResult = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
 				const currentStatus = handleApiResult(statusResult, term, 'Failed to fetch system status');
 
 				if (!currentStatus) return;
@@ -54,9 +44,9 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 
 				if (pollingHelpers?.createPolling) {
 					const polling = pollingHelpers.createPolling(
-						fetchSystemStatus,
-						(data) => !data.isBooted,
-						(data) => {
+						getSystemStatusAPI,
+						(data: SystemStatusResponse) => !data.isBooted,
+						(data: SystemStatusResponse) => {
 							term?.writeln(
 								`\x1b[1;33mBooting... (Status: ${data.isBooted ? '\x1b[1;32mBooted\x1b[0m' : '\x1b[1;31mBooting\x1b[0m'})\x1b[0m`,
 							);
@@ -79,12 +69,12 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 		'/system/shutdown': async (term, args) => {
 			try {
 				const params = parseCommandParams(args);
-				const result = (await execute(shutdownSystem, params)) as UseFetchResult<SystemCommandResponse> | undefined;
+				const result = (await execute(shutdownSystemAPI, params)) as UseFetchResult<SystemCommandResponse> | undefined;
 				const response = handleApiResult(result, term, 'Failed to shutdown system');
 
 				if (!response) return;
 
-				const statusResult = (await execute(fetchSystemStatus)) as UseFetchResult<SystemStatusResponse> | undefined;
+				const statusResult = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
 				const currentStatus = handleApiResult(statusResult, term, 'Failed to fetch system status');
 
 				if (!currentStatus) return;
@@ -96,9 +86,9 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 
 				if (pollingHelpers?.createPolling) {
 					const polling = pollingHelpers.createPolling(
-						fetchSystemStatus,
-						(data) => data.isBooted,
-						(data) => {
+						getSystemStatusAPI,
+						(data: SystemStatusResponse) => data.isBooted,
+						(data: SystemStatusResponse) => {
 							term?.writeln(
 								`\x1b[1;33mShutting down... (Status: ${data.isBooted ? '\x1b[1;31mRunning\x1b[0m' : '\x1b[1;32mShutdown\x1b[0m'})\x1b[0m`,
 							);
@@ -121,12 +111,12 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 		'/system/restart': async (term, args) => {
 			try {
 				const params = parseCommandParams(args);
-				const result = (await execute(restartSystem, params)) as UseFetchResult<SystemCommandResponse> | undefined;
+				const result = (await execute(restartSystemAPI, params)) as UseFetchResult<SystemCommandResponse> | undefined;
 				const response = handleApiResult(result, term, 'Failed to restart system');
 
 				if (!response) return;
 
-				const statusResult = (await execute(fetchSystemStatus)) as UseFetchResult<SystemStatusResponse> | undefined;
+				const statusResult = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
 				const currentStatus = handleApiResult(statusResult, term, 'Failed to fetch system status');
 
 				if (!currentStatus) return;
@@ -138,9 +128,9 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 
 				if (pollingHelpers?.createPolling) {
 					const polling = pollingHelpers.createPolling(
-						fetchSystemStatus,
-						(data) => !data.isBooted,
-						(data) => {
+						getSystemStatusAPI,
+						(data: SystemStatusResponse) => !data.isBooted,
+						(data: SystemStatusResponse) => {
 							term?.writeln(
 								`\x1b[1;33mRestarting... (Status: ${data.isBooted ? '\x1b[1;32mBooted\x1b[0m' : '\x1b[1;31mRestarting\x1b[0m'})\x1b[0m`,
 							);
@@ -294,7 +284,7 @@ const handleSyscallCommand = async (
 		const data = args ? args.join(' ') : '';
 		const request: SyscallRequest = { command, data };
 
-		const result = (await execute(executeSyscall, request)) as UseFetchResult<SyscallResponse> | undefined;
+		const result = (await execute(executeSyscallAPI, request)) as UseFetchResult<SyscallResponse> | undefined;
 		const response = handleApiResult(result, term, `Failed to execute ${command}`);
 
 		if (!response) return;
