@@ -7,7 +7,7 @@ import { WindowApplication } from '@/types/window';
 import { useFetch } from '@/hooks/common/useFetch';
 import { createCommandHandlers } from '@/utils/terminalCommands';
 import { ExecuteFn } from '@/types/fetch';
-//import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
+//import { api } from '@/apis/api'; // TODO: api 구현시 주석 해제
 
 export function TerminalApp({ width, height }: WindowApplication) {
 	const terminalRef = useRef<HTMLDivElement>(null);
