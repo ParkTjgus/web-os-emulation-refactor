@@ -25,6 +25,8 @@ services:
       dockerfile: Dockerfile # 도커파일 명시 (안 적어도 됨)
     ports:
       - "80:80"
+    env_file:
+      - ../.env
     depends_on:
       - web22-os-was
     restart: unless-stopped # 도케 데몬 재시작 및 컨테이너 충돌 시, 컨테이너 재시작
