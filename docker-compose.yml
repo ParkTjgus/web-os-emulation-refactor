@@ -24,7 +24,7 @@ services:
       context: ./client      # 빌드 기준 경로
       dockerfile: Dockerfile # 도커파일 명시 (안 적어도 됨)
       args:
-        - VITE_API_BASE_URL=http://49.50.139.147
+        - VITE_API_BASE_URL=
     ports:
       - "80:80"
     depends_on:
