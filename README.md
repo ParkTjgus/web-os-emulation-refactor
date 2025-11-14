@@ -317,7 +317,7 @@ web-os-emulation/
 | API 연동    | `api.ts`: System/Syscall API 5개 함수 구현, ENV 기반 URL 설정         |
 | 커스텀 훅   | `useFetch` (로딩/에러 처리), `useInput`                               |
 | 실시간 폴링 | `createPolling` 유틸 함수, 조건부 폴링, 자동 UI 업데이트              |
-| UI 개선     | Tailwind CSS, 반응형 레이아웃                                         |
+| UI 개선     | Tailwind CSS                                                          |
 
 ### 세부 항목
 
@@ -368,7 +368,6 @@ web-os-emulation/
 #### UI 개선
 
 - 스타일 구조 정리
-- 반응형 UI 적용
 
 </details>
 
