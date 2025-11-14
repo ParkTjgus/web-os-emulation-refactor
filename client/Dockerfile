@@ -3,6 +3,11 @@ FROM node:22-alpine AS build
 
 # --frozen-lockfile 옵션을 사용하여 명시된 버전으로 설치 강제
 WORKDIR /app
+
+# 빌드 인수 받기
+ARG VITE_API_BASE_URL=/api
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
 COPY package.json yarn.lock ./
 RUN yarn install
 
