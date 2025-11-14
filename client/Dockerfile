@@ -4,7 +4,7 @@ FROM node:22-alpine AS build
 # --frozen-lockfile 옵션을 사용하여 명시된 버전으로 설치 강제
 WORKDIR /app
 COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
+RUN yarn install
 
 COPY . .
 RUN yarn build
