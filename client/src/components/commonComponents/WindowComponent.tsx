@@ -128,10 +128,6 @@ export function WindowComponent({
 		maximizeWindow(id);
 	};
 
-	if (isMinimized) {
-		return null;
-	}
-
 	return (
 		<div
 			ref={windowRef}
@@ -144,6 +140,7 @@ export function WindowComponent({
 				zIndex,
 				border: isActive ? '1px solid #52525b' : '1px solid #3f3f46',
 				borderRadius: isMaximized ? '0' : '8px',
+				display: isMinimized ? 'none' : 'block',
 			}}
 			onClick={handleWindowClick}
 		>
