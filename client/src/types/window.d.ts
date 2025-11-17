@@ -40,7 +40,7 @@ export interface Window {
 }
 
 export interface WindowCardProps {
-	window: Pick<Window, 'id' | 'title'>;
+	window: Pick<Window, 'id' | 'title' | 'isMinimized'>;
 }
 
 export interface WindowStore {
