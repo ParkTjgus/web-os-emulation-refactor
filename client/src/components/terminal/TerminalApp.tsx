@@ -243,6 +243,8 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
 			if (handler) {
 				await handler(term, args);
+			} else {
+				term.writeln(`\x1b[1;31m해당 명령어는 없습니다: ${command}\x1b[0m`);
 			}
 		} catch (error) {
 			term.writeln(`\x1b[1;31mError: ${error instanceof Error ? error.message : 'Unknown error'}\x1b[0m`);
