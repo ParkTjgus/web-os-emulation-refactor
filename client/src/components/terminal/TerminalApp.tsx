@@ -8,7 +8,6 @@ import { useFetch } from '@/hooks/common/useFetch';
 import { createCommandHandlers } from '@/utils/terminalCommands';
 import { createPolling } from '@/utils/polling';
 import { ExecuteFn, ApiFn } from '@/types/fetch';
-//import { api } from '../../apis/api'; // TODO: api 구현시 주석 해제
 
 export function TerminalApp({ width, height }: WindowApplication) {
 	const terminalRef = useRef<HTMLDivElement>(null);
@@ -24,8 +23,10 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
 		const term = new XTerm({
 			cursorBlink: true,
-			fontSize: 14,
+			fontSize: 16,
+			fontWeight: 'bold',
 			fontFamily: '"Cascadia Code", "Courier New", monospace',
+			lineHeight: 1.2,
 			theme: {
 				background: '#000000',
 				foreground: '#60a5fa',
@@ -59,6 +60,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
 		setTimeout(() => {
 			fitAddon.fit();
+			term.scrollToBottom();
 		}, 0);
 
 		xtermRef.current = term;
@@ -75,12 +77,14 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
 		const handleResize = () => {
 			fitAddon.fit();
+			term.scrollToBottom();
 		};
 		window.addEventListener('resize', handleResize);
 
 		// ResizeObserver를 사용하여 터미널 컨테이너 크기 변화 감지
 		const resizeObserver = new ResizeObserver(() => {
 			fitAddon.fit();
+			term.scrollToBottom();
 		});
 
 		if (terminalRef.current) {
