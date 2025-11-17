@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SystemStatusService } from '@/modules/system/system-status.service';
 import { AllExceptionsFilter } from './common/AllExceptionFilter';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 import 'reflect-metadata';
 
@@ -23,6 +24,18 @@ async function osEmulation() {
 	// global 예외 필터로 Exception catch를 못해도 nest가 정지하지 않게 함
 	// 에러는 winston 로그 파일을 참조해서 고치기
 
+	const config = new DocumentBuilder()
+		.setTitle('Web OS Emulation API')
+		.setDescription('Web OS Emulation 시스템 API 문서')
+		.setVersion('1.0')
+		.addTag('app', '애플리케이션 기본 API')
+		.addTag('syscall', '시스템 콜 관련 API')
+		.addTag('system', '시스템 상태 및 명령어 관련 API')
+		.build();
+
+	const document = SwaggerModule.createDocument(app, config);
+	SwaggerModule.setup('api', app, document);
+
 	const systemStatusService = app.get(SystemStatusService);
 	try {
 		await systemStatusService.initializeSystemStatus();
@@ -32,6 +45,7 @@ async function osEmulation() {
 
 	await app.listen(process.env.PORT ?? 3000);
 	console.log(`🚀 Server running on http://localhost:${process.env.PORT ?? 3000}`);
+	console.log(`📚 Swagger UI: http://localhost:${process.env.PORT ?? 3000}/api`);
 }
 
 osEmulation().catch((err) => {
