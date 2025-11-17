@@ -1,14 +1,60 @@
 import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SyscallRequestDto } from './dto/syscall-request.dto';
 import { ISyscallResponse } from './interfaces/syscall-response.interface';
 import { SyscallService } from './syscall.service';
 
+@ApiTags('syscall')
 @Controller('syscall')
 export class SyscallController {
 	constructor(private readonly syscallService: SyscallService) {}
 
 	@Post()
 	@HttpCode(HttpStatus.OK)
+	@ApiOperation({
+		summary: '시스템 콜 실행',
+		description: `시스템 명령어를 실행하고 결과를 반환합니다.
+
+**지원 명령어:**
+
+**파일 시스템 명령어:**
+- \`cd <path>\` - 디렉토리 이동
+- \`pwd\` - 현재 디렉토리 경로 확인
+- \`ls [path]\` - 파일 목록 조회 (경로 생략 시 현재 디렉토리)
+- \`cat <file>\` - 파일 내용 읽기
+- \`mkdir <dir>\` - 디렉토리 생성
+- \`rm <path>\` - 파일/디렉토리 삭제
+- \`write <file> <content>\` - 파일 쓰기 (command에 "write 파일명" 포함, data에 내용)
+- \`exec <file>\` - .js 또는 .ejs 파일 실행
+
+**내장 명령어:**
+- \`echo <text>\` - 텍스트 출력
+- \`clear\` - 화면 지우기
+- \`help\` - 도움말 표시
+- \`date\` - 현재 날짜/시간
+- \`uname\` - 시스템 정보
+- \`shutdown\` - 시스템 종료
+
+**사용 예시:**
+- \`{ "command": "pwd", "data": "" }\` - 현재 디렉토리 확인
+- \`{ "command": "ls", "data": "" }\` - 현재 디렉토리 목록 조회
+- \`{ "command": "cat", "data": "hello.txt" }\` - 파일 내용 읽기
+- \`{ "command": "write hello.txt", "data": "hello world" }\` - 파일 쓰기
+- \`{ "command": "mkdir", "data": "newFolder" }\` - 디렉토리 생성
+- \`{ "command": "cd", "data": "documents" }\` - 디렉토리 이동`,
+	})
+	@ApiResponse({
+		status: 200,
+		description: '명령어 실행 성공',
+		schema: {
+			type: 'object',
+			properties: {
+				output: { type: 'string', description: '명령어 실행 결과', example: 'hello world' },
+			},
+		},
+	})
+	@ApiResponse({ status: 400, description: '잘못된 요청' })
+	@ApiResponse({ status: 500, description: '서버 오류' })
 	async executeSyscall(@Body() syscallData: SyscallRequestDto): Promise<ISyscallResponse> {
 		const processedData = this.preprocessWriteCommand(syscallData);
 
