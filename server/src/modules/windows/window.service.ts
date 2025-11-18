@@ -76,60 +76,59 @@ export class WindowService {
 
 		const existingZIndexes = existingWindows.map((w) => w.zIndex);
 
-		for (const windowData of windows) {
-			if (existingZIndexes.includes(windowData.zIndex)) {
-				throw new BadRequestException(`zIndex ${windowData.zIndex} already exists for user ${username}`);
-			}
-		}
+		// z-index 중복 검사
+		const duplicateWindow = windows.find((windowData) => existingZIndexes.includes(windowData.zIndex));
 
-		const savedWindows: WindowEntity[] = []; // 타입 명시
+		if (duplicateWindow) {
+			throw new BadRequestException(`zIndex ${duplicateWindow.zIndex} already exists for user ${username}`);
+		}
 
 		// 각 윈도우 저장 (윈도우마다 프로세스 1개 생성)
-		for (const windowData of windows) {
-			// application 조회 또는 생성
-			let application = await this.applicationRepository.findOne({
-				where: { name: windowData.type },
-			});
-
-			if (!application) {
-				// application이 없으면 새로 생성
-				application = this.applicationRepository.create({
-					name: windowData.type,
-					description: `${windowData.type} application`,
-					isSystemApp: true,
+		const savedWindows = await Promise.all(
+			windows.map(async (windowData) => {
+				// application 조회 또는 생성
+				let application = await this.applicationRepository.findOne({
+					where: { name: windowData.type },
 				});
-				await this.applicationRepository.save(application);
-			}
 
-			// 윈도우마다 새로운 프로세스 생성
-			const process = new Process();
-			process.owner = user;
-			process.application = application;
-			process.status = 'running';
-			process.pid = Math.floor(Math.random() * 65535) + 1000;
-			process.metadata = {
-				applicationName: windowData.type,
-				createdBy: 'window-service',
-			};
-			await this.processRepository.save(process);
+				if (!application) {
+					application = this.applicationRepository.create({
+						name: windowData.type,
+						description: `${windowData.type} application`,
+						isSystemApp: true,
+					});
+					await this.applicationRepository.save(application);
+				}
 
-			// 윈도우 생성
-			const window = new WindowEntity();
-			window.owner = user;
-			window.application = application;
-			window.title = windowData.content || windowData.type;
-			window.geometry = {
-				x: windowData.position.x,
-				y: windowData.position.y,
-				width: windowData.size.width,
-				height: windowData.size.height,
-			};
-			window.zIndex = windowData.zIndex;
-			window.isFocused = false;
+				// 윈도우마다 새로운 프로세스 생성
+				const process = new Process();
+				process.owner = user;
+				process.application = application;
+				process.status = 'running';
+				process.pid = Math.floor(Math.random() * 65535) + 1000;
+				process.metadata = {
+					applicationName: windowData.type,
+					createdBy: 'window-service',
+				};
+				await this.processRepository.save(process);
 
-			const savedWindow = await this.windowRepository.save(window);
-			savedWindows.push(savedWindow);
-		}
+				// 윈도우 생성
+				const window = new WindowEntity();
+				window.owner = user;
+				window.application = application;
+				window.title = windowData.content || windowData.type;
+				window.geometry = {
+					x: windowData.position.x,
+					y: windowData.position.y,
+					width: windowData.size.width,
+					height: windowData.size.height,
+				};
+				window.zIndex = windowData.zIndex;
+				window.isFocused = false;
+
+				return await this.windowRepository.save(window);
+			}),
+		);
 
 		return {
 			status: 'ok',
