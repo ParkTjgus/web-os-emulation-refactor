@@ -3,16 +3,19 @@ import { create } from 'zustand';
 
 export const useWindowStore = create<WindowStore>((set, get) => ({
 	windows: [],
-	nextWindowId: 1,
 	maxZIndex: 0,
 	activeWindowId: null,
 
-	createWindow: (title, x, y, content, width, height) => {
-		const id = get().nextWindowId;
-		const zIndex = get().maxZIndex + 1;
+	createWindow: (windowId, title, x, y, content, width, height, zIndex) => {
+		const state = get();
+
+		if (state.windows.some((w) => w.id === windowId)) {
+			console.error('윈도우가 이미 존재합니다.', windowId);
+			return windowId;
+		}
 
 		const newWindow: Window = {
-			id,
+			id: windowId,
 			title,
 			x,
 			y,
@@ -26,23 +29,21 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
 		set((state) => ({
 			windows: [...state.windows, newWindow],
-			nextWindowId: state.nextWindowId + 1,
-			maxZIndex: zIndex,
-			activeWindowId: id,
+			maxZIndex: Math.max(state.maxZIndex, zIndex),
+			activeWindowId: windowId,
 		}));
 
-		return id;
+		return windowId;
 	},
 
 	closeWindow: (id) => {
 		set((state) => {
 			const newWindows = state.windows.filter((w) => w.id !== id);
-			const newActiveId =
-				state.activeWindowId === id // 현재 활성화된 창(activeWindowId)이 삭제하려는 창(id)과 같은지 확인합니다.
-					? newWindows.length > 0 // 새로운 활성 창을 정해야 합니다.
-						? newWindows[newWindows.length - 1].id // 아직 남아 있는 창이 있다면 → 마지막 창(newWindows[newWindows.length - 1].id)을 새로 활성화
-						: null // 없다면 → null (활성 창 없음)
-					: state.activeWindowId; // 삭제된 창이 활성 창이 아니므로, 기존 활성 창을 그대로 유지합니다
+			let newActiveId: string | null = state.activeWindowId;
+
+			if (state.activeWindowId === id) {
+				newActiveId = newWindows.length > 0 ? newWindows[newWindows.length - 1].id : null;
+			}
 
 			return {
 				windows: newWindows,
