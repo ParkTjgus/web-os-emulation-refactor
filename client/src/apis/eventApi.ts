@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '@/constants/constants';
-import { GuiEventData } from '@/types/guiEvent';
+import { GuiEventData } from '@/types/guiEventData';
 
 /**
  * 서버에 클라이언트 이벤트를 전송하는 함수
