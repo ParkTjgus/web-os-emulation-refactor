@@ -5,55 +5,75 @@ import { Response } from 'express';
 export class SseService {
 	private subscribers = new Map<string, Response[]>();
 
-	addSubscriber(channel: string, res: Response): void {
-		// 1. 해당 채널의 구독자 배열 가져오기 (없으면 빈 배열)
-		const channelSubscribers = this.subscribers.get(channel) || [];
+	/**
+	 * SSE 채널에 구독자를 추가합니다.
+	 * - 해당 채널의 구독자 배열에 Response 객체를 추가합니다.
+	 * - SSE 헤더를 설정합니다.
+	 * - 연결 종료 시 자동으로 구독자를 제거합니다.
+	 *
+	 * @param userId - 구독할 유저 ID
+	 * @param res - Response 객체
+	 */
+	addSubscriber(userId: string, res: Response): void {
+		// 채널의 구독자 배열 가져오기
+		const userIdSubscribers = this.subscribers.get(userId) || [];
 
-		// 2. 현재 res 추가
-		channelSubscribers.push(res);
-		this.subscribers.set(channel, channelSubscribers);
+		userIdSubscribers.push(res);
+		this.subscribers.set(userId, userIdSubscribers);
 
-		// 3. SSE 헤더 설정
+		// SSE 연결 시, 꼭 필요한 헤더들
 		res.setHeader('Content-Type', 'text/event-stream');
 		res.setHeader('Cache-Control', 'no-cache');
 		res.setHeader('Connection', 'keep-alive');
 
-		// 4. 연결 종료 시 자동 제거
 		res.on('close', () => {
-			this.removeSubscriber(channel, res);
+			this.removeSubscriber(userId, res);
 		});
 	}
 
-	removeSubscriber(channel: string, res: Response): void {
-		const channelSubscribers = this.subscribers.get(channel);
-		if (!channelSubscribers) return;
+	/**
+	 * SSE 채널에서 구독자를 제거합니다.
+	 * - 해당 Response 객체만 필터링하여 제거합니다.
+	 * - 구독자가 없으면 채널 자체를 삭제합니다.
+	 *
+	 * @param userId - 구독 해제할 유저 ID
+	 * @param res - 제거할 Express Response 객체
+	 */
+	removeSubscriber(userId: string, res: Response): void {
+		const userIdSubscribers = this.subscribers.get(userId);
+		if (!userIdSubscribers) return;
 
-		// 해당 res만 필터링해서 제거
-		const filtered = channelSubscribers.filter((subscriber) => subscriber !== res);
+		const filtered = userIdSubscribers.filter((subscriber) => subscriber !== res);
 
 		if (filtered.length === 0) {
-			// 구독자 없으면 채널 자체 삭제
-			this.subscribers.delete(channel);
+			this.subscribers.delete(userId);
 		} else {
-			this.subscribers.set(channel, filtered);
+			this.subscribers.set(userId, filtered);
 		}
 	}
 
-	broadcast(channel: string, data: any): void {
-		const channelSubscribers = this.subscribers.get(channel);
-		if (!channelSubscribers || channelSubscribers.length === 0) return;
+	/**
+	 * 특정 채널의 모든 구독자에게 메시지를 브로드캐스트합니다.
+	 * - SSE 포맷("data: {JSON}\n\n")으로 메시지를 전송합니다.
+	 * - 전송 실패 시 해당 구독자를 자동으로 제거합니다.
+	 *
+	 * @param userId - 메시지를 전송할 유저 ID
+	 * @param data - 전송할 데이터 (JSON으로 직렬화됨)
+	 */
+	broadcast(userId: string, data: any): void {
+		const userIdSubscribers = this.subscribers.get(userId);
+		if (!userIdSubscribers || userIdSubscribers.length === 0) return;
 
-		// SSE 포맷: "data: {JSON}\n\n"
 		const message = `data: ${JSON.stringify(data)}\n\n`;
 
-		channelSubscribers.forEach((res) => {
+		userIdSubscribers.forEach((res) => {
 			try {
 				res.write(message);
 			} catch (error) {
 				console.error('SSE message 보내기에 실패했습니다.', error);
 
-				// 전송 실패 시 해당 구독자 제거
-				this.removeSubscriber(channel, res);
+				// 전송 실패 시 구독자 제거
+				this.removeSubscriber(userId, res);
 			}
 		});
 	}
