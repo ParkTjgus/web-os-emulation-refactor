@@ -27,13 +27,19 @@ export function Desktop() {
 
 	const handleIconDoubleClick = (iconType: string) => {
 		if (iconType === 'Terminal') {
+			// TODO: 서버 API를 통해 윈도우 생성 (서버가 UUID와 zIndex 반환)
+			const windowId = crypto.randomUUID();
+			const zIndex = 1;
+
 			createWindow(
+				windowId,
 				'Terminal', // 제목
 				100 + Math.random() * 100, // x (랜덤)
 				10 + Math.random() * 100, // y (랜덤)
 				TerminalApp, // 내용
 				800, // 너비
 				600, // 높이
+				zIndex,
 			);
 		}
 		// TODO: NotePad 등 여러가지 Icon 창 열기
