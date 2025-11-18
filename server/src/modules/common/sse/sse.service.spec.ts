@@ -26,7 +26,7 @@ describe('SseService', () => {
 				on: onMock,
 			} as unknown as Response;
 
-			service.addSubscriber('user:tomass', mockRes);
+			service.addSubscriber('rootId', mockRes);
 
 			expect(setHeaderMock).toHaveBeenCalledWith('Content-Type', 'text/event-stream');
 			expect(setHeaderMock).toHaveBeenCalledWith('Cache-Control', 'no-cache');
@@ -45,11 +45,11 @@ describe('SseService', () => {
 				on: jest.fn(),
 			} as unknown as Response;
 
-			service.addSubscriber('user:tomass', mockRes1);
-			service.addSubscriber('user:tomass', mockRes2);
+			service.addSubscriber('rootId', mockRes1);
+			service.addSubscriber('rootId', mockRes2);
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-			const subscribers = (service as any).subscribers.get('user:tomass') as Response[];
+			const subscribers = (service as any).subscribers.get('rootId') as Response[];
 			expect(subscribers).toHaveLength(2);
 		});
 	});
@@ -61,11 +61,11 @@ describe('SseService', () => {
 				on: jest.fn(),
 			} as unknown as Response;
 
-			service.addSubscriber('user:tomass', mockRes);
-			service.removeSubscriber('user:tomass', mockRes);
+			service.addSubscriber('rootId', mockRes);
+			service.removeSubscriber('rootId', mockRes);
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-			const subscribers = (service as any).subscribers.get('user:tomass') as Response[] | undefined;
+			const subscribers = (service as any).subscribers.get('rootId') as Response[] | undefined;
 			expect(subscribers).toBeUndefined();
 		});
 
@@ -97,11 +97,11 @@ describe('SseService', () => {
 				write: writeMock2,
 			} as unknown as Response;
 
-			service.addSubscriber('user:tomass', mockRes1);
-			service.addSubscriber('user:tomass', mockRes2);
+			service.addSubscriber('rootId', mockRes1);
+			service.addSubscriber('rootId', mockRes2);
 
 			const testData = { type: 'window_update', data: { x: 100 } };
-			service.broadcast('user:tomass', testData);
+			service.broadcast('rootId', testData);
 
 			const expectedMessage = `data: ${JSON.stringify(testData)}\n\n`;
 			expect(writeMock1).toHaveBeenCalledWith(expectedMessage);
@@ -110,7 +110,7 @@ describe('SseService', () => {
 
 		it('존재하지 않는 채널에 브로드캐스트해도 에러가 발생하지 않아야 함', () => {
 			expect(() => {
-				service.broadcast('user:nonexistent', { test: 'data' });
+				service.broadcast('nonexistentUserID', { test: 'data' });
 			}).not.toThrow();
 		});
 
@@ -126,11 +126,11 @@ describe('SseService', () => {
 				}),
 			} as unknown as Response;
 
-			service.addSubscriber('user:tomass', mockRes);
-			service.broadcast('user:tomass', { test: 'data' });
+			service.addSubscriber('rootId', mockRes);
+			service.broadcast('rootId', { test: 'data' });
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-			const subscribers = (service as any).subscribers.get('user:tomass') as Response[] | undefined;
+			const subscribers = (service as any).subscribers.get('rootId') as Response[] | undefined;
 			expect(subscribers).toBeUndefined();
 
 			consoleErrorSpy.mockRestore();
