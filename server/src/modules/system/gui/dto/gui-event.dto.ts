@@ -23,5 +23,5 @@ export class GuiEventDto {
 
 	@IsObject()
 	@IsOptional()
-	data?: any;
+	data?: Record<string, unknown>;
 }
