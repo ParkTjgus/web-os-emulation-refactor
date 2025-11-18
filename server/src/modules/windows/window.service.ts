@@ -212,7 +212,7 @@ export class WindowService {
 		});
 
 		if (!user) {
-			throw new NotFoundException(`User with username '${username}' not found`);
+			throw new NotFoundException(`'${username}'는 없는 사용자입니다.`);
 		}
 
 		// 윈도우 조회
@@ -222,7 +222,7 @@ export class WindowService {
 		});
 
 		if (!window || window.owner.id !== user.id) {
-			throw new NotFoundException(`Window with id ${windowId} not found for user ${username}`);
+			throw new NotFoundException(`'${windowId}'는 ${username} 사용자의 윈도우가 아닙니다.`);
 		}
 
 		const applicationId = window.application.id;
