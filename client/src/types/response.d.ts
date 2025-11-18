@@ -18,3 +18,36 @@ export interface SystemStatusResponse {
 export interface SyscallResponse {
 	output: string;
 }
+
+// TODO: 윈도우 api 명세, 백엔드 변화에 유동적으로 맞추기
+export interface WindowOpenResponse {
+	status: string;
+	message: string;
+	savedAt: string;
+	userId: number;
+	username: string;
+	openedWindowId: number;
+}
+
+export interface WindowListResponse {
+	userId: number;
+	username: string;
+	windows: {
+		id: number;
+		type: 'terminal' | 'notepad' | 'settings';
+		position: { x: number; y: number };
+		size: { width: number; height: number };
+		zIndex: number;
+		isMinimized: boolean;
+		isMaximized: boolean;
+		content?: unknown;
+	}[];
+}
+
+export interface WindowCloseResponse {
+	status: string;
+	message: string;
+	userId: number;
+	username: string;
+	deletedWindowId: number;
+}
