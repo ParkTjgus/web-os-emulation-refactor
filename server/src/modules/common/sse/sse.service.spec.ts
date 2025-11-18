@@ -149,7 +149,7 @@ describe('SseService', () => {
 				}),
 			} as unknown as Response;
 
-			service.addSubscriber('user:tomass', mockRes);
+			service.addSubscriber('rootId', mockRes);
 
 			// close 이벤트 시뮬레이션
 			if (closeCallback) {
@@ -157,7 +157,7 @@ describe('SseService', () => {
 			}
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-			const subscribers = (service as any).subscribers.get('user:tomass') as Response[] | undefined;
+			const subscribers = (service as any).subscribers.get('rootId') as Response[] | undefined;
 			expect(subscribers).toBeUndefined();
 		});
 	});
