@@ -1,3 +1,4 @@
+import { GuiEvent } from '@/types/gui-event';
 import { useEffect, useRef, useCallback } from 'react';
 
 // 재연결 시도 간격 (밀리초)
@@ -11,7 +12,7 @@ const MAX_RECONNECT_ATTEMPTS = 5;
  * * @param url SSE 엔드포인트 URL
  * @param onMessage 서버에서 메시지 수신 시 실행될 콜백 함수
  */
-export const useSseClient = (url: string, onMessage: (data: { type: string; data: unknown }) => void) => {
+export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) => {
 	// EventSource 인스턴스 저장
 	const eventSourceRef = useRef<EventSource | null>(null);
 	// 현재 재연결 시도 횟수
