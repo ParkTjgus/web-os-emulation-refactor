@@ -4,6 +4,7 @@ import { GuiEventDto } from './dto/gui-event.dto';
 import { GuiResponseDto } from './dto/guit-response.dto';
 import type { Response } from 'express';
 import { SseService } from '@/modules/common/sse/sse.service';
+import { timeStamp } from 'console';
 
 @Controller('system/gui')
 export class GuiController {
