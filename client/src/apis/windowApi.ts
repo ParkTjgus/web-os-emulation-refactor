@@ -1,7 +1,6 @@
 import { ApiFn } from '@/types/fetch';
 import { WindowOpenResponse, WindowListResponse, WindowCloseResponse } from '@/types/response';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+import { API_BASE_URL } from '@/constants/constants';
 
 // TODO: username, userId에 맞춰서 queryString 및 api명세에 맞게 변경
 export const windowOpenAPI: ApiFn<WindowOpenResponse> = async () => {

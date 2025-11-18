@@ -1,9 +1,7 @@
 import { ApiFn } from '@/types/fetch';
 import { SyscallRequest } from '@/types/request';
 import { SyscallResponse, SystemCommandResponse, SystemStatusResponse } from '@/types/response';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
-console.log('🔧 API Base URL:', API_BASE_URL);
+import { API_BASE_URL } from '@/constants/constants';
 
 export const bootSystemAPI: ApiFn<SystemCommandResponse> = async () => {
 	const response = await fetch(`${API_BASE_URL}/system/boot`, {
