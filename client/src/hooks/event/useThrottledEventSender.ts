@@ -1,6 +1,6 @@
 import { useRef, useMemo, useCallback, useEffect } from 'react';
 import { sendClientEvent } from '@/apis/eventApi';
-import { GuiEventData } from '@/types/guiEvent'; // 정의한 타입 import
+import { GuiEventData } from '@/types/guiEvent';
 
 /**
  * 클라이언트 이벤트를 Leading-Edge Throttling 방식으로 스로틀링하여 서버에 전송하는 커스텀 훅.

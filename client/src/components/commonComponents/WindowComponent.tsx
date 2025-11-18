@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { X, Minus, Square, Copy } from 'lucide-react';
 import { useWindowStore } from '@/store/windowStore';
 import { WindowProps } from '@/types/window';
+import { useThrottledEventSender } from '@/hooks/event/useThrottledEventSender';
 
 export function WindowComponent({
 	id,
@@ -17,6 +18,7 @@ export function WindowComponent({
 	children,
 }: WindowProps) {
 	const windowRef = useRef<HTMLDivElement>(null);
+
 	const [isDragging, setIsDragging] = useState(false);
 	const [isResizing, setIsResizing] = useState(false);
 	const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -28,55 +30,88 @@ export function WindowComponent({
 	});
 
 	const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow } = useWindowStore();
+	// 마우스 이벤트 추가
+	// TODO: id를 uuid로 변경 (현재는 windowStore에서 number로 되있음)
+	const { sendMouseDown, sendMouseMove, sendMouseUp } = useThrottledEventSender(16);
 
 	// Handle dragging
 	useEffect(() => {
 		if (!isDragging) return;
 
+		const handleMouseDown = (e: MouseEvent) => {
+			if (isMaximized) return;
+			e.stopPropagation();
+
+			sendMouseDown(id.toString(), { x: e.clientX, y: e.clientY });
+		};
+
 		const handleMouseMove = (e: MouseEvent) => {
 			if (isMaximized) return;
+			e.stopPropagation();
+
 			const newX = e.clientX - dragOffset.x;
 			const newY = Math.max(0, e.clientY - dragOffset.y);
 			moveWindow(id, newX, newY);
+
+			sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
 		};
 
-		const handleMouseUp = () => {
+		const handleMouseUp = (e: MouseEvent) => {
 			setIsDragging(false);
+			e.stopPropagation();
+
+			sendMouseUp(id.toString(), { x: e.clientX, y: e.clientY });
 		};
 
+		document.addEventListener('mousedown', handleMouseDown);
 		document.addEventListener('mousemove', handleMouseMove);
 		document.addEventListener('mouseup', handleMouseUp);
 
 		return () => {
+			document.removeEventListener('mousedown', handleMouseDown);
 			document.removeEventListener('mousemove', handleMouseMove);
 			document.removeEventListener('mouseup', handleMouseUp);
 		};
-	}, [isDragging, dragOffset, id, moveWindow, isMaximized]);
+	}, [isDragging, dragOffset, id, moveWindow, isMaximized, sendMouseDown, sendMouseMove, sendMouseUp]);
 
 	// Handle resizing
 	useEffect(() => {
 		if (!isResizing) return;
+
+		const handleMouseDown = (e: MouseEvent) => {
+			e.stopPropagation();
+
+			sendMouseDown(id.toString(), { x: e.clientX, y: e.clientY });
+		};
 
 		const handleMouseMove = (e: MouseEvent) => {
 			const deltaX = e.clientX - resizeStart.x;
 			const deltaY = e.clientY - resizeStart.y;
 			const newWidth = Math.max(300, resizeStart.width + deltaX);
 			const newHeight = Math.max(200, resizeStart.height + deltaY);
+
+			sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
+
 			resizeWindow(id, newWidth, newHeight);
 		};
 
-		const handleMouseUp = () => {
+		const handleMouseUp = (e: MouseEvent) => {
 			setIsResizing(false);
+
+			e.stopPropagation();
+			sendMouseUp(id.toString(), { x: e.clientX, y: e.clientY });
 		};
 
+		document.addEventListener('mousedown', handleMouseDown);
 		document.addEventListener('mousemove', handleMouseMove);
 		document.addEventListener('mouseup', handleMouseUp);
 
 		return () => {
+			document.removeEventListener('mousedown', handleMouseDown);
 			document.removeEventListener('mousemove', handleMouseMove);
 			document.removeEventListener('mouseup', handleMouseUp);
 		};
-	}, [isResizing, resizeStart, id, resizeWindow]);
+	}, [isResizing, resizeStart, id, resizeWindow, sendMouseDown, sendMouseMove, sendMouseUp]);
 
 	const handleTitleBarMouseDown = (e: React.MouseEvent) => {
 		if (e.button !== 0) return; // Only left click
