@@ -11,6 +11,7 @@ import { User } from '@entities/user.entity';
 import { Application } from '@entities/application.entity';
 import { GuiEventDto } from './dto/gui-event.dto';
 import { GuiResponseDto } from './dto/guit-response.dto';
+import { Process } from '@entities/process.entity';
 
 @Injectable()
 export class GuiService {
@@ -23,81 +24,115 @@ export class GuiService {
 
 		@InjectRepository(Application)
 		private readonly applicationRepository: Repository<Application>,
+
+		@InjectRepository(Process)
+		private readonly processRepository: Repository<Process>,
 	) {}
+
+	/**
+	 * 에러 응답 생성 헬퍼
+	 */
+	private createErrorResponse(status: number, message: string): GuiResponseDto {
+		return {
+			status,
+			message,
+			timestamp: Date.now(),
+		};
+	}
+
+	/**
+	 * 성공 응답 생성 헬퍼
+	 */
+	private createSuccessResponse(data: Record<string, unknown>): GuiResponseDto {
+		return {
+			status: 200,
+			message: 'success',
+			timestamp: Date.now(),
+			data,
+		};
+	}
 
 	/**
 	 * GUI 이벤트 처리 (eventType별 분기)
 	 */
 	async handleGuiEvent(dto: GuiEventDto): Promise<GuiResponseDto> {
-		const { userName, eventType, windowId, data } = dto;
+		const { userName, eventType, data } = dto;
 
 		// userName으로 userId 조회
 		const user = await this.userRepository.findOne({ where: { username: userName } });
-		if (!user) {
+		if (!user) return this.createErrorResponse(404, 'User를 찾을 수 없습니다.');
+
+		try {
+			let result: Record<string, unknown>;
+
+			switch (eventType) {
+				case 'window_create':
+					if (!data) {
+						return this.createErrorResponse(400, 'window_create event에는 data가 필수입니다.');
+					}
+					await this.createProcess(user.id, data);
+					result = await this.createWindow(user.id, data);
+					break;
+				case 'window_update':
+					if (!data || !data.windowId) {
+						return this.createErrorResponse(400, 'window_update event에는 data및 windowId가 필수입니다.');
+					}
+					result = await this.updateWindow(data.windowId as string, data);
+					break;
+				case 'window_close':
+					if (!data || !data.windowId) {
+						return this.createErrorResponse(400, 'window_close event에는 data및 windowId가 필수입니다.');
+					}
+					result = await this.closeWindow(data.windowId as string);
+					break;
+				case 'window_focus':
+					if (!data || !data.windowId) {
+						return this.createErrorResponse(400, 'window_focus event에는 data및 windowId가 필수입니다.');
+					}
+					result = await this.focusWindow(data.windowId as string);
+					break;
+				default:
+					// mouseDown, mouseMove 등 기타 이벤트는 로깅만
+					result = { eventType, data };
+			}
+
 			return {
-				status: 404,
-				message: 'User not found',
+				status: 200,
+				message: 'success',
 				timestamp: Date.now(),
+				data: result,
 			};
+		} catch (error) {
+			// Application not found 에러 처리
+			if (error instanceof Error && error.message.includes('을 찾을 수 없습니다.')) {
+				return this.createErrorResponse(404, error.message);
+			}
+
+			// 기타 서버 에러
+			return this.createErrorResponse(500, error instanceof Error ? error.message : '서버 내부 에러');
 		}
-
-		let result: Record<string, unknown>;
-		const isDataEmpty = {
-			status: 400,
-			message: 'data is required for window_create event',
-			timestamp: Date.now(),
-		};
-
-		switch (eventType) {
-			case 'window_create':
-				if (!data) return isDataEmpty;
-
-				result = await this.createWindow(user.id, data);
-				break;
-			case 'window_update':
-				if (!data) return isDataEmpty;
-
-				result = await this.updateWindow(windowId!, data);
-				break;
-			case 'window_close':
-				result = await this.closeWindow(windowId!);
-				break;
-			case 'window_focus':
-				result = await this.focusWindow(windowId!);
-				break;
-			default:
-				// mouseDown, mouseMove 등 기타 이벤트는 로깅만
-				result = { eventType, data };
-		}
-
-		return {
-			status: 200,
-			message: 'success',
-			timestamp: Date.now(),
-			data: result,
-		};
 	}
-
-	// 일단은 async없이 구현
 
 	/**
 	 * 윈도우 생성
 	 */
 	private async createWindow(userId: string, data: Record<string, unknown>): Promise<Record<string, unknown>> {
-		const { title, x, y, width, height, zIndex, appName } = data as {
+		const { appName, title, x, y, width, height, zIndex } = data as {
+			appName: string;
 			title: string;
 			x: number;
 			y: number;
 			width: number;
 			height: number;
 			zIndex: number;
-			appName?: string;
 		};
 
 		// Application 조회 (없으면 기본 앱 사용)
 		let application: Application | null = null;
 		if (appName) {
 			application = await this.applicationRepository.findOne({ where: { name: appName } });
+
+			if (!application) throw new Error(`Application '${appName}' 을 찾을 수 없습니다.`);
 		}
 
 		const window = this.windowRepository.create({
@@ -120,6 +155,34 @@ export class GuiService {
 			height: saved.geometry.height,
 			zIndex: saved.zIndex,
 		};
+	}
+
+	/**
+	 * 프로세스 생성
+	 */
+	private async createProcess(userId: string, data: Record<string, unknown>): Promise<void> {
+		const { appName } = data as { appName?: string };
+
+		// appName이 없으면 프로세스 생성하지 않음
+		if (!appName) return;
+
+		// Application 조회
+		const application = await this.applicationRepository.findOne({ where: { name: appName } });
+
+		if (!application) throw new Error(`Application '${appName}' 을 찾을 수 없습니다.`);
+
+		// Process 생성
+		const process = this.processRepository.create({
+			owner: { id: userId } as User,
+			application: application,
+			status: 'running',
+			metadata: {
+				appName: application.name,
+				createdFrom: 'gui_window_create',
+			},
+		});
+
+		await this.processRepository.save(process);
 	}
 
 	/**
