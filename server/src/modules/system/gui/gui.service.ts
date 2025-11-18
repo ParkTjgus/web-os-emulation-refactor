@@ -1,8 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -96,12 +91,7 @@ export class GuiService {
 					result = { eventType, data };
 			}
 
-			return {
-				status: 200,
-				message: 'success',
-				timestamp: Date.now(),
-				data: result,
-			};
+			return this.createSuccessResponse(result);
 		} catch (error) {
 			// Application not found 에러 처리
 			if (error instanceof Error && error.message.includes('을 찾을 수 없습니다.')) {
@@ -127,7 +117,7 @@ export class GuiService {
 			zIndex: number;
 		};
 
-		// Application 조회 (없으면 기본 앱 사용)
+		// Application 조회
 		let application: Application | null = null;
 		if (appName) {
 			application = await this.applicationRepository.findOne({ where: { name: appName } });
