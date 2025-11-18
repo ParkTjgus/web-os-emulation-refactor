@@ -7,6 +7,13 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 	activeWindowId: null,
 
 	createWindow: (windowId, title, x, y, content, width, height, zIndex) => {
+		const state = get();
+
+		if (state.windows.some((w) => w.id === windowId)) {
+			console.error('윈도우가 이미 존재합니다.', windowId);
+			return windowId;
+		}
+
 		const newWindow: Window = {
 			id: windowId,
 			title,
