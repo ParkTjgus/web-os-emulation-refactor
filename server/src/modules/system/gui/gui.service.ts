@@ -6,29 +6,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Response } from 'express';
-import { SseService } from '@/modules/common/sse/sse.service';
 import { Window } from '@entities/window.entity';
 import { User } from '@entities/user.entity';
+import { Application } from '@entities/application.entity';
 import { GuiEventDto } from './dto/gui-event.dto';
 import { GuiResponseDto } from './dto/guit-response.dto';
 
 @Injectable()
 export class GuiService {
 	constructor(
-		private readonly sseService: SseService,
 		@InjectRepository(Window)
 		private readonly windowRepository: Repository<Window>,
+
 		@InjectRepository(User)
 		private readonly userRepository: Repository<User>,
-	) {}
 
-	/**
-	 * SSE 구독자 추가
-	 */
-	addSseSubscriber(userName: string, res: Response): void {
-		this.sseService.addSubscriber(userName, res);
-	}
+		@InjectRepository(Application)
+		private readonly applicationRepository: Repository<Application>,
+	) {}
 
 	/**
 	 * GUI 이벤트 처리 (eventType별 분기)
@@ -46,13 +41,22 @@ export class GuiService {
 			};
 		}
 
-		let result: any;
+		let result: Record<string, unknown>;
+		const isDataEmpty = {
+			status: 400,
+			message: 'data is required for window_create event',
+			timestamp: Date.now(),
+		};
 
 		switch (eventType) {
 			case 'window_create':
+				if (!data) return isDataEmpty;
+
 				result = await this.createWindow(user.id, data);
 				break;
 			case 'window_update':
+				if (!data) return isDataEmpty;
+
 				result = await this.updateWindow(windowId!, data);
 				break;
 			case 'window_close':
@@ -74,18 +78,54 @@ export class GuiService {
 		};
 	}
 
+	// 일단은 async없이 구현
+
 	/**
 	 * 윈도우 생성
 	 */
-	private async createWindow(userId: string, data: any): Promise<any> {
-		// TODO: Application 조회 및 Window 생성 로직
-		return { windowId: 'temp-id', ...data };
+	private async createWindow(userId: string, data: Record<string, unknown>): Promise<Record<string, unknown>> {
+		const { title, x, y, width, height, zIndex, appName } = data as {
+			title: string;
+			x: number;
+			y: number;
+			width: number;
+			height: number;
+			zIndex: number;
+			appName?: string;
+		};
+
+		// Application 조회 (없으면 기본 앱 사용)
+		let application: Application | null = null;
+		if (appName) {
+			application = await this.applicationRepository.findOne({ where: { name: appName } });
+		}
+
+		const window = this.windowRepository.create({
+			owner: { id: userId } as User,
+			application: application || undefined,
+			title: title || 'Untitled',
+			geometry: { x, y, width, height },
+			isFocused: true,
+			zIndex: zIndex || 1,
+		});
+
+		const saved = await this.windowRepository.save(window);
+
+		return {
+			windowId: saved.id,
+			title: saved.title,
+			x: saved.geometry.x,
+			y: saved.geometry.y,
+			width: saved.geometry.width,
+			height: saved.geometry.height,
+			zIndex: saved.zIndex,
+		};
 	}
 
 	/**
 	 * 윈도우 업데이트
 	 */
-	private async updateWindow(windowId: string, data: any): Promise<any> {
+	private async updateWindow(windowId: string, data: any): Promise<Record<string, unknown>> {
 		// TODO: Window 업데이트 로직
 		return { windowId, ...data };
 	}
@@ -93,7 +133,7 @@ export class GuiService {
 	/**
 	 * 윈도우 닫기
 	 */
-	private async closeWindow(windowId: string): Promise<any> {
+	private async closeWindow(windowId: string): Promise<Record<string, unknown>> {
 		// TODO: Window 삭제 로직
 		return { windowId };
 	}
@@ -101,7 +141,7 @@ export class GuiService {
 	/**
 	 * 윈도우 포커스
 	 */
-	private async focusWindow(windowId: string): Promise<any> {
+	private async focusWindow(windowId: string): Promise<Record<string, unknown>> {
 		// TODO: Window zIndex 업데이트 로직
 		return { windowId };
 	}
@@ -109,7 +149,7 @@ export class GuiService {
 	/**
 	 * 이벤트 로그 조회
 	 */
-	async getEventLogs(userName: string, eventType?: string, limit: number = 100): Promise<any> {
+	async getEventLogs(userName: string, eventType?: string, limit: number = 100): Promise<Record<string, unknown>> {
 		// TODO: 로그 테이블 조회 로직 (작업 대기)
 		return {
 			status: 'success',
