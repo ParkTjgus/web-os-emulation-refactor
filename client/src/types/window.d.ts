@@ -67,4 +67,5 @@ export interface WindowStore {
 	maximizeWindow: (id: string) => void;
 	restoreWindow: (id: string) => void;
 	setWindowsFromServer: (windows: WindowListResponse['windows']) => void;
+	updateWindowFromServer: (data: WindowUpdateData) => void;
 }
