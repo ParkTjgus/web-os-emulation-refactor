@@ -20,14 +20,7 @@ export interface SyscallResponse {
 }
 
 // TODO: 윈도우 api 명세, 백엔드 변화에 유동적으로 맞추기
-export interface WindowOpenResponse {
-	status: string;
-	message: string;
-	savedAt: string;
-	userId: number;
-	username: string;
-	openedWindowId: number;
-}
+export interface WindowOpenResponse {}
 
 export interface WindowListResponse {
 	userId: number;
@@ -45,9 +38,6 @@ export interface WindowListResponse {
 }
 
 export interface WindowCloseResponse {
-	status: string;
-	message: string;
-	userId: number;
 	username: string;
 	deletedWindowId: number;
 }
