@@ -2,15 +2,15 @@ import { ApiFn } from '@/types/fetch';
 import { WindowOpenResponse, WindowListResponse, WindowCloseResponse } from '@/types/response';
 import { objectToQueryString } from '@/utils/objectToQueryString';
 import { API_BASE_URL } from '@/constants/constants';
+import { windowDto } from '@/types/response';
 
-// TODO: username, userId에 맞춰서 queryString 및 api명세에 맞게 변경
-export const windowOpenAPI: ApiFn<WindowOpenResponse> = async () => {
+export const windowOpenAPI: ApiFn<WindowOpenResponse, { username: string; windows: windowDto[] }> = async (params) => {
 	const response = await fetch(`${API_BASE_URL}/windows`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 		},
-		body: JSON.stringify({}),
+		body: JSON.stringify(params),
 	});
 
 	return response;

@@ -79,8 +79,13 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 			await handleSyscallCommand(term, execute, 'clear');
 		},
 		// window관련 터미널 명령 추가
-		window_open: async (term) => {
-			await handleWindowOpenCommand(execute, term);
+		window_open: async (term, args) => {
+			if (!args) {
+				term.writeln('\x1b[1;31mUsage: window_open <terminal|notepad|settings>\x1b[0m');
+				return;
+			}
+
+			await handleWindowOpenCommand(execute, term, args);
 		},
 		window_list: async (term) => {
 			await handleWindowListCommand(execute, term);
