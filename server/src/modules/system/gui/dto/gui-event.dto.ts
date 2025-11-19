@@ -1,17 +1,38 @@
 import { IsString, IsEnum, IsOptional, IsObject } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
+// 이벤트 타입별 데이터 인터페이스
+export interface MouseEventData {
+	x: number;
+	y: number;
+	button?: number; // 0: left, 1: middle, 2: right
+}
+
+export interface DragEventData {
+	x: number;
+	y: number;
+	deltaX: number;
+	deltaY: number;
+}
+
+export interface KeyEventData {
+	key: string;
+}
+
+// Union Type
+export type GuiEventData = MouseEventData | DragEventData | KeyEventData;
+
 export class GuiEventDto {
 	@ApiProperty({ example: 'root', description: '사용자 이름' })
 	@IsString()
 	userName: string;
 
 	@ApiProperty({
-		example: 'mouseDown',
-		enum: ['mouseDown', 'mouseUp', 'mouseMove', 'click', 'dragStart', 'drag', 'dragEnd', 'keyDown', 'keyUp'],
+		example: 'MOUSE_DOWN',
+		enum: ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE', 'DRAG_START', 'DRAG', 'DRAG_END', 'KEY_DOWN', 'KEY_UP'],
 		description: '이벤트 타입',
 	})
-	@IsEnum(['mouseDown', 'mouseUp', 'mouseMove', 'click', 'dragStart', 'drag', 'dragEnd', 'keyDown', 'keyUp'])
+	@IsEnum(['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE', 'DRAG_START', 'DRAG', 'DRAG_END', 'KEY_DOWN', 'KEY_UP'])
 	eventType: string;
 
 	@ApiProperty({ example: 'win-123', description: '윈도우 ID', required: false })
@@ -29,20 +50,15 @@ export class GuiEventDto {
 	data?: GuiEventData;
 }
 
-// 이벤트 데이터 타입
-export interface GuiEventData {
-	// 마우스 이벤트
-	x?: number;
-	y?: number;
-	button?: number; // 0: left, 1: middle, 2: right
+// 타입 가드 함수들
+export function isMouseEventData(eventType: string, data: GuiEventData): data is MouseEventData {
+	return ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE'].includes(eventType);
+}
 
-	// 드래그 이벤트
-	deltaX?: number;
-	deltaY?: number;
+export function isDragEventData(eventType: string, data: GuiEventData): data is DragEventData {
+	return ['DRAG_START', 'DRAG', 'DRAG_END'].includes(eventType);
+}
 
-	// 키보드 이벤트
-	key?: string;
-
-	// 기타
-	[key: string]: unknown;
+export function isKeyEventData(eventType: string, data: GuiEventData): data is KeyEventData {
+	return ['KEY_DOWN', 'KEY_UP'].includes(eventType);
 }
