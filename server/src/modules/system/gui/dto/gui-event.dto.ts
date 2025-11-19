@@ -28,12 +28,21 @@ export class GuiEventDto {
 	userName: string;
 
 	@ApiProperty({
+		example: 'session-abc123',
+		description: '클라이언트 세션 ID (SSE 연결 시 받은 ID)',
+		required: false,
+	})
+	@IsString()
+	@IsOptional()
+	sessionId?: string;
+
+	@ApiProperty({
 		example: 'MOUSE_DOWN',
 		enum: ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE', 'DRAG_START', 'DRAG', 'DRAG_END', 'KEY_DOWN', 'KEY_UP'],
 		description: '이벤트 타입',
 	})
 	@IsEnum(['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE', 'DRAG_START', 'DRAG', 'DRAG_END', 'KEY_DOWN', 'KEY_UP'])
-	type: string;
+	eventType: string;
 
 	@ApiProperty({ example: 'win-123', description: '윈도우 ID', required: false })
 	@IsString()
@@ -51,14 +60,14 @@ export class GuiEventDto {
 }
 
 // 타입 가드 함수들
-export function isMouseEventData(type: string, data: GuiEventData): data is MouseEventData {
-	return ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE'].includes(type);
+export function isMouseEventData(eventType: string, data: GuiEventData): data is MouseEventData {
+	return ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE'].includes(eventType);
 }
 
-export function isDragEventData(type: string, data: GuiEventData): data is DragEventData {
-	return ['DRAG_START', 'DRAG', 'DRAG_END'].includes(type);
+export function isDragEventData(eventType: string, data: GuiEventData): data is DragEventData {
+	return ['DRAG_START', 'DRAG', 'DRAG_END'].includes(eventType);
 }
 
-export function isKeyEventData(type: string, data: GuiEventData): data is KeyEventData {
-	return ['KEY_DOWN', 'KEY_UP'].includes(type);
+export function isKeyEventData(eventType: string, data: GuiEventData): data is KeyEventData {
+	return ['KEY_DOWN', 'KEY_UP'].includes(eventType);
 }
