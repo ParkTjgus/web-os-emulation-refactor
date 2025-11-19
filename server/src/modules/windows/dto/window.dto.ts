@@ -83,3 +83,11 @@ export class UpdateWindowDto {
 	@IsBoolean()
 	isMaximized?: boolean;
 }
+
+type ServiceResponse = {
+	status: number;
+	message?: string;
+	timeStamp?: string;
+	username?: string;
+	[key: string]: any; // 추가 속성들 허용
+};
