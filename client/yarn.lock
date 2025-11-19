@@ -1097,6 +1097,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/uuid@npm:^11.0.0":
+  version: 11.0.0
+  resolution: "@types/uuid@npm:11.0.0"
+  dependencies:
+    uuid: "*"
+  checksum: 9f94bd34e5d220c53cc58ea9f48a0061d3bc343e29bc33a17edc705f5e21fedda21553318151f2bc227c2b2b03727bbb536da2b82a61f84d2e1ca38abc5e5c3f
+  languageName: node
+  linkType: hard
+
 "@typescript-eslint/eslint-plugin@npm:8.46.4":
   version: 8.46.4
   resolution: "@typescript-eslint/eslint-plugin@npm:8.46.4"
@@ -1474,6 +1483,7 @@ __metadata:
     "@types/node": ^24.6.0
     "@types/react": ^19.1.16
     "@types/react-dom": ^19.1.9
+    "@types/uuid": ^11.0.0
     "@vitejs/plugin-react": ^5.0.4
     "@xterm/addon-fit": 0.10.0
     "@xterm/addon-web-links": ^0.11.0
@@ -1490,6 +1500,7 @@ __metadata:
     tailwindcss: ^4.1.16
     typescript: ~5.9.3
     typescript-eslint: ^8.45.0
+    uuid: ^13.0.0
     vite: ^7.1.7
     zustand: ^5.0.8
   languageName: unknown
@@ -3310,6 +3321,15 @@ __metadata:
   dependencies:
     punycode: ^2.1.0
   checksum: 7167432de6817fe8e9e0c9684f1d2de2bb688c94388f7569f7dbdb1587c9f4ca2a77962f134ec90be0cc4d004c939ff0d05acc9f34a0db39a3c797dada262633
+  languageName: node
+  linkType: hard
+
+"uuid@npm:*, uuid@npm:^13.0.0":
+  version: 13.0.0
+  resolution: "uuid@npm:13.0.0"
+  bin:
+    uuid: dist-node/bin/uuid
+  checksum: 7510ee1ab371be5339ef26ff8cabc2f4a2c60640ff880652968f758072f53bd4f4af1c8b0e671a8c9bb29ef926a24dec3ef0e3861d78183b39291a85743a9f96
   languageName: node
   linkType: hard
 
