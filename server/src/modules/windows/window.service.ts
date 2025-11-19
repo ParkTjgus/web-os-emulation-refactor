@@ -20,6 +20,22 @@ export class WindowService {
 		private readonly processRepository: Repository<Process>,
 	) {}
 
+	// user 조회 함수 분리
+	private async findUserByUsername(username: string): Promise<User | null> {
+		return await this.userRepository.findOne({
+			where: { username },
+		});
+	}
+
+	// user 조회 실패 응답 함수 분리
+	private getUserNotFoundResponse(username: string) {
+		return {
+			status: 404,
+			message: `User with username '${username}' not found`,
+			timeStamp: new Date().toISOString(),
+		};
+	}
+
 	async getWindowsByUsername(username: string) {
 		// 사용자 조회 (windows 관계 포함)
 		const user = await this.userRepository.findOne({
@@ -28,11 +44,7 @@ export class WindowService {
 		});
 
 		if (!user) {
-			return {
-				status: 404,
-				message: `User with username '${username}' not found`,
-				timeStamp: new Date().toISOString(),
-			};
+			return this.getUserNotFoundResponse(username);
 		}
 
 		// 응답 포맷 변환
@@ -66,16 +78,9 @@ export class WindowService {
 		const { username, windows } = createWindowsDto;
 
 		// 사용자 조회
-		const user = await this.userRepository.findOne({
-			where: { username },
-		});
-
+		const user = await this.findUserByUsername(username);
 		if (!user) {
-			return {
-				status: 404,
-				message: `User with username '${username}' not found`,
-				timeStamp: new Date().toISOString(),
-			};
+			return this.getUserNotFoundResponse(username);
 		}
 
 		const existingWindows = await this.windowRepository.find({
@@ -161,16 +166,9 @@ export class WindowService {
 		const { username, windowId, position, size, zIndex, isMinimized, isMaximized } = updateWindowDto;
 
 		// 사용자 조회
-		const user = await this.userRepository.findOne({
-			where: { username },
-		});
-
+		const user = await this.findUserByUsername(username);
 		if (!user) {
-			return {
-				status: 404,
-				message: `User with username '${username}' not found`,
-				timeStamp: new Date().toISOString(),
-			};
+			return this.getUserNotFoundResponse(username);
 		}
 
 		// 윈도우 조회
@@ -234,16 +232,9 @@ export class WindowService {
 
 	async deleteWindow(windowId: string, username: string) {
 		// 사용자 조회
-		const user = await this.userRepository.findOne({
-			where: { username },
-		});
-
+		const user = await this.findUserByUsername(username);
 		if (!user) {
-			return {
-				status: 404,
-				message: `User with username '${username}' not found`,
-				timeStamp: new Date().toISOString(),
-			};
+			return this.getUserNotFoundResponse(username);
 		}
 
 		// 윈도우 조회
