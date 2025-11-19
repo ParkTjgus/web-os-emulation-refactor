@@ -32,9 +32,18 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 			case 'WINDOW_CREATE':
 				console.log('윈도우 생성 이벤트 처리 완료');
 				break;
-			case 'WINDOW_UPDATE':
-				console.log('윈도우 업데이트 이벤트 처리 완료');
+			case 'WINDOW_UPDATE': {
+				const { updateWindowFromServer } = useWindowStore.getState();
+				updateWindowFromServer({
+					windowId: event.data.windowId!,
+					x: event.data.x,
+					y: event.data.y,
+					width: event.data.width,
+					height: event.data.height,
+					zIndex: event.data.zIndex,
+				});
 				break;
+			}
 			case 'WINDOW_CLOSE':
 				console.log('윈도우 닫기 이벤트 처리 완료');
 				break;

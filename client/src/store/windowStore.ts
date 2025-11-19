@@ -1,7 +1,7 @@
 import { Window, WindowStore } from '@/types/window';
 import { create } from 'zustand';
 import { getContentComponent } from '@/utils/windows/getContentComponent';
-import { WindowListResponse } from '@/types/response';
+import { WindowListResponse, WindowUpdateData } from '@/types/response';
 
 export const useWindowStore = create<WindowStore>((set, get) => ({
 	windows: [],
@@ -54,6 +54,39 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 		});
 	},
 
+	updateWindowFromServer: (data: WindowUpdateData) => {
+		set((state) => {
+			const { windowId, x, y, width, height, zIndex, isMinimized, isMaximized } = data;
+			let newMaxZ = state.maxZIndex;
+			let newActiveId = state.activeWindowId;
+
+			const updatedWindows = state.windows.map((w) => {
+				if (w.id !== windowId) return w;
+
+				const updates: Partial<Window> = {};
+
+				if (x !== undefined) updates.x = x;
+				if (y !== undefined) updates.y = y;
+				if (width !== undefined) updates.width = width;
+				if (height !== undefined) updates.height = height;
+				if (zIndex !== undefined) {
+					updates.zIndex = zIndex;
+					newMaxZ = Math.max(newMaxZ, zIndex);
+					newActiveId = windowId; /* zIndex 변경 시 포커스 */
+				}
+				if (isMinimized !== undefined) updates.isMinimized = isMinimized;
+				if (isMaximized !== undefined) updates.isMaximized = isMaximized;
+
+				return { ...w, ...updates };
+			});
+
+			return {
+				windows: updatedWindows,
+				maxZIndex: newMaxZ,
+				activeWindowId: newActiveId,
+			};
+		});
+	},
 	/**
 	 * ===== UI 전용 기능 =====
 	 * UI 상호작용 시 로컬 상태만 업데이트 (서버 API 호출 전 즉시 반영용)
