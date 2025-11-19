@@ -33,7 +33,7 @@ export class GuiEventDto {
 		description: '이벤트 타입',
 	})
 	@IsEnum(['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE', 'DRAG_START', 'DRAG', 'DRAG_END', 'KEY_DOWN', 'KEY_UP'])
-	eventType: string;
+	type: string;
 
 	@ApiProperty({ example: 'win-123', description: '윈도우 ID', required: false })
 	@IsString()
@@ -51,14 +51,14 @@ export class GuiEventDto {
 }
 
 // 타입 가드 함수들
-export function isMouseEventData(eventType: string, data: GuiEventData): data is MouseEventData {
-	return ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE'].includes(eventType);
+export function isMouseEventData(type: string, data: GuiEventData): data is MouseEventData {
+	return ['MOUSE_DOWN', 'MOUSE_UP', 'MOUSE_MOVE'].includes(type);
 }
 
-export function isDragEventData(eventType: string, data: GuiEventData): data is DragEventData {
-	return ['DRAG_START', 'DRAG', 'DRAG_END'].includes(eventType);
+export function isDragEventData(type: string, data: GuiEventData): data is DragEventData {
+	return ['DRAG_START', 'DRAG', 'DRAG_END'].includes(type);
 }
 
-export function isKeyEventData(eventType: string, data: GuiEventData): data is KeyEventData {
-	return ['KEY_DOWN', 'KEY_UP'].includes(eventType);
+export function isKeyEventData(type: string, data: GuiEventData): data is KeyEventData {
+	return ['KEY_DOWN', 'KEY_UP'].includes(type);
 }
