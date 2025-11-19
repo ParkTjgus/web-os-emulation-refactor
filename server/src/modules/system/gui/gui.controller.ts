@@ -1,10 +1,13 @@
 import { Controller, Post, Get, Body, Query, Res } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiQuery } from '@nestjs/swagger'; // 스웨거 추가
+import { SseConnectedDto } from './dto/gui-apiProperty.dto';
 import { GuiService } from './gui.service';
 import { GuiEventDto } from './dto/gui-event.dto';
-import { GuiResponseDto } from './dto/guit-response.dto';
+import { GuiResponseDto } from './dto/gui-response.dto';
 import type { Response } from 'express';
 import { SseService } from '@/modules/common/sse/sse.service';
 
+@ApiTags('system/gui')
 @Controller('system/gui')
 export class GuiController {
 	constructor(
@@ -18,6 +21,16 @@ export class GuiController {
 	 * 나중에 sse-controller로 옮길 수도 있음!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	 */
 	@Get('stream')
+	@ApiOperation({
+		summary: 'SSE 스트림 연결',
+		description: '실시간 이벤트 브로드캐스트를 수신하기 위한 SSE 연결',
+	})
+	@ApiQuery({ name: 'userName', required: true, example: 'root' })
+	@ApiResponse({
+		status: 200,
+		description: 'SSE 연결 성공',
+		type: SseConnectedDto,
+	})
 	handleStream(@Query('userName') userName: string, @Res() res: Response): void {
 		this.sseService.addSubscriber(userName, res);
 	}
@@ -27,6 +40,12 @@ export class GuiController {
 	 * POST /system/gui/event
 	 */
 	@Post('event')
+	@ApiOperation({
+		summary: 'GUI 이벤트 전송',
+		description: '마우스, 키보드 등 GUI 이벤트를 서버로 전송하고 모든 구독자에게 브로드캐스트',
+	})
+	@ApiBody({ type: GuiEventDto })
+	@ApiResponse({ status: 200, description: '이벤트 처리 성공', type: GuiResponseDto })
 	async handleGuiEvent(@Body() dto: GuiEventDto): Promise<GuiResponseDto> {
 		const result = await this.guiService.handleGuiEvent(dto);
 
@@ -51,6 +70,14 @@ export class GuiController {
 	 * GET /system/gui/logs?userName=rootId&eventType=window_update&limit=100
 	 */
 	@Get('logs')
+	@ApiOperation({
+		summary: '이벤트 로그 조회',
+		description: '저장된 GUI 이벤트 로그 조회 (TODO: 로깅 테이블 구현 필요)',
+	})
+	@ApiQuery({ name: 'userName', required: true, example: 'rootId' })
+	@ApiQuery({ name: 'eventType', required: false, example: 'mouseDown' })
+	@ApiQuery({ name: 'limit', required: false, example: 100 })
+	@ApiResponse({ status: 200, description: '로그 조회 성공' })
 	async getEventLogs(
 		@Query('userName') userName: string,
 		@Query('eventType') eventType?: string,
