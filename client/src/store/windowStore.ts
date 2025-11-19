@@ -1,5 +1,7 @@
 import { Window, WindowStore } from '@/types/window';
 import { create } from 'zustand';
+import { getContentComponent } from '@/utils/windows/getContentComponent';
+import { WindowListResponse } from '@/types/response';
 
 export const useWindowStore = create<WindowStore>((set, get) => ({
 	windows: [],
@@ -135,5 +137,58 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 			),
 		}));
 		get().focusWindow(id);
+	},
+
+	setWindowsFromServer: (serverWindows: WindowListResponse['windows']) => {
+		if (!Array.isArray(serverWindows)) {
+			console.error('서버 윈도우 데이터가 배열이 아닙니다.', serverWindows);
+			return;
+		}
+
+		const loadedWindows: Window[] = [];
+		let maxZ = 0;
+		let activeId: string | null = null;
+
+		serverWindows.forEach((serverWindow) => {
+			const {
+				id,
+				type,
+				position,
+				size,
+				zIndex,
+				isMinimized,
+				isMaximized,
+				isFocused,
+				content,
+			} = serverWindow;
+
+			const windowId = String(id);
+			const windowTitle = typeof content === 'string' && content.length > 0 ? content : type;
+			const contentComponent = getContentComponent(type);
+			maxZ = Math.max(maxZ, zIndex);
+
+			if (isFocused) {
+				activeId = windowId;
+			}
+
+			loadedWindows.push({
+				id: windowId,
+				title: windowTitle,
+				x: position.x,
+				y: position.y,
+				width: size.width,
+				height: size.height,
+				zIndex,
+				content: contentComponent,
+				isMinimized: Boolean(isMinimized),
+				isMaximized: Boolean(isMaximized),
+			});
+		});
+
+		set({
+			windows: loadedWindows,
+			maxZIndex: maxZ,
+			activeWindowId: activeId,
+		});
 	},
 }));
