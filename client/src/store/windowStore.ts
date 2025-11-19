@@ -8,6 +8,62 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 	maxZIndex: 0,
 	activeWindowId: null,
 
+	/**
+	 * 서버에서 윈도우 목록을 로드하여 FE store를 완전히 동기화
+	 * 초기 로딩 및 SSE 이벤트 후 전체 목록 재조회 시 사용
+	 */
+	setWindowsFromServer: (serverWindows: WindowListResponse['windows']) => {
+		if (!Array.isArray(serverWindows)) {
+			console.error('서버 윈도우 데이터가 배열이 아닙니다.', serverWindows);
+			return;
+		}
+
+		const loadedWindows: Window[] = [];
+		let maxZ = 0;
+		let activeId: string | null = null;
+
+		serverWindows.forEach((serverWindow) => {
+			const { id, type, position, size, zIndex, isMinimized, isMaximized, isFocused, content } = serverWindow;
+
+			const windowId = String(id);
+			const windowTitle = typeof content === 'string' && content.length > 0 ? content : type;
+
+			const contentComponent = getContentComponent(type);
+			maxZ = Math.max(maxZ, zIndex);
+
+			if (isFocused) activeId = windowId;
+
+			loadedWindows.push({
+				id: windowId,
+				title: windowTitle,
+				x: position.x,
+				y: position.y,
+				width: size.width,
+				height: size.height,
+				zIndex,
+				content: contentComponent,
+				isMinimized: Boolean(isMinimized),
+				isMaximized: Boolean(isMaximized),
+			});
+		});
+
+		set({
+			windows: loadedWindows,
+			maxZIndex: maxZ,
+			activeWindowId: activeId,
+		});
+	},
+
+	/**
+	 * ===== UI 전용 기능 =====
+	 * UI 상호작용 시 로컬 상태만 업데이트 (서버 API 호출 전 즉시 반영용)
+	 * 실제 서버 동기화는 SSE 이벤트를 통해 setWindowsFromServer로 처리됨
+	 */
+
+	/**
+	 * 윈도우 생성 (UI 전용 - 로컬 상태만 업데이트)
+	 * 서버 API 호출 전 UI 즉시 반영용으로 사용
+	 */
 	createWindow: (windowId, title, x, y, content, width, height, zIndex) => {
 		const state = get();
 
@@ -38,6 +94,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 		return windowId;
 	},
 
+	/**
+	 * 윈도우 닫기 (UI 전용 - 로컬 상태만 업데이트)
+	 * 서버 API 호출 전 UI 즉시 반영용으로 사용
+	 */
 	closeWindow: (id) => {
 		set((state) => {
 			const newWindows = state.windows.filter((w) => w.id !== id);
@@ -54,6 +114,9 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 		});
 	},
 
+	/**
+	 * 윈도우 포커스 (UI 전용)
+	 */
 	focusWindow: (id) =>
 		set((state) => {
 			const zIndex = state.maxZIndex + 1;
@@ -64,61 +127,71 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 			};
 		}),
 
+	/**
+	 * 윈도우 이동 (UI 전용)
+	 */
 	moveWindow: (id, x, y) =>
 		set((state) => ({
 			windows: state.windows.map((w) => (w.id === id ? { ...w, x, y } : w)),
 		})),
 
+	/**
+	 * 윈도우 리사이즈 (UI 전용)
+	 */
 	resizeWindow: (id, width, height) =>
 		set((state) => ({
 			windows: state.windows.map((w) => (w.id === id ? { ...w, width, height } : w)),
 		})),
 
-	minimizeWindow: (id) => {
+	/**
+	 * 윈도우 최소화 (UI 전용)
+	 */
+	minimizeWindow: (id) =>
 		set((state) => ({
 			windows: state.windows.map((w) => (w.id === id ? { ...w, isMinimized: true } : w)),
 			activeWindowId: state.activeWindowId === id ? null : state.activeWindowId,
-		}));
-	},
+		})),
 
-	maximizeWindow: (id) => {
+	/**
+	 * 윈도우 최대화 (UI 전용)
+	 */
+	maximizeWindow: (id) =>
 		set((state) => ({
 			windows: state.windows.map((w) => {
-				if (w.id === id) {
-					if (w.isMaximized) {
-						// Restore to previous state
-						return {
-							...w,
-							isMaximized: false,
-							x: w.previousState?.x ?? w.x,
-							y: w.previousState?.y ?? w.y,
-							width: w.previousState?.width ?? w.width,
-							height: w.previousState?.height ?? w.height,
-							previousState: undefined,
-						};
-					} else {
-						// Maximize
-						return {
-							...w,
-							isMaximized: true,
-							previousState: {
-								x: w.x,
-								y: w.y,
-								width: w.width,
-								height: w.height,
-							},
-							x: 0,
-							y: 0,
-							width: window.innerWidth,
-							height: window.innerHeight - 48, // Account for taskbar
-						};
-					}
-				}
-				return w;
-			}),
-		}));
-	},
+				if (w.id !== id) return w;
 
+				if (w.isMaximized) {
+					return {
+						...w,
+						isMaximized: false,
+						x: w.previousState?.x ?? w.x,
+						y: w.previousState?.y ?? w.y,
+						width: w.previousState?.width ?? w.width,
+						height: w.previousState?.height ?? w.height,
+						previousState: undefined,
+					};
+				}
+
+				return {
+					...w,
+					isMaximized: true,
+					previousState: {
+						x: w.x,
+						y: w.y,
+						width: w.width,
+						height: w.height,
+					},
+					x: 0,
+					y: 0,
+					width: window.innerWidth,
+					height: window.innerHeight - 48,
+				};
+			}),
+		})),
+
+	/**
+	 * 윈도우 복원 (UI 전용)
+	 */
 	restoreWindow: (id) => {
 		set((state) => ({
 			windows: state.windows.map((w) =>
@@ -137,58 +210,5 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 			),
 		}));
 		get().focusWindow(id);
-	},
-
-	setWindowsFromServer: (serverWindows: WindowListResponse['windows']) => {
-		if (!Array.isArray(serverWindows)) {
-			console.error('서버 윈도우 데이터가 배열이 아닙니다.', serverWindows);
-			return;
-		}
-
-		const loadedWindows: Window[] = [];
-		let maxZ = 0;
-		let activeId: string | null = null;
-
-		serverWindows.forEach((serverWindow) => {
-			const {
-				id,
-				type,
-				position,
-				size,
-				zIndex,
-				isMinimized,
-				isMaximized,
-				isFocused,
-				content,
-			} = serverWindow;
-
-			const windowId = String(id);
-			const windowTitle = typeof content === 'string' && content.length > 0 ? content : type;
-			const contentComponent = getContentComponent(type);
-			maxZ = Math.max(maxZ, zIndex);
-
-			if (isFocused) {
-				activeId = windowId;
-			}
-
-			loadedWindows.push({
-				id: windowId,
-				title: windowTitle,
-				x: position.x,
-				y: position.y,
-				width: size.width,
-				height: size.height,
-				zIndex,
-				content: contentComponent,
-				isMinimized: Boolean(isMinimized),
-				isMaximized: Boolean(isMaximized),
-			});
-		});
-
-		set({
-			windows: loadedWindows,
-			maxZIndex: maxZ,
-			activeWindowId: activeId,
-		});
 	},
 }));
