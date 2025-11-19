@@ -3,7 +3,7 @@ import { GuiEventDto, isMouseEventData, isDragEventData, isKeyEventData } from '
 import { GuiResponseDto } from './dto/gui-response.dto';
 
 @Injectable()
-export class GuiService {
+export class SystemGuiService {
 	/**
 	 * GUI 이벤트 처리 (이벤트 수집만)
 	 */
