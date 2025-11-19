@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { GuiEventDto } from './dto/gui-event.dto';
-import { GuiResponseDto } from './dto/guit-response.dto';
+import { GuiResponseDto } from './dto/gui-response.dto';
 
 @Injectable()
 export class GuiService {
