@@ -28,13 +28,18 @@ export class WindowService {
 		});
 
 		if (!user) {
-			throw new NotFoundException(`User with username '${username}' not found`);
+			return {
+				status: 404,
+				message: `User with username '${username}' not found`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		// 응답 포맷 변환
 		return {
-			userId: user.id,
 			username: user.username,
+			status: 200,
+			type: 'window_state',
 			windows: user.windows
 				.sort((a, b) => a.zIndex - b.zIndex)
 				.map((w) => ({
