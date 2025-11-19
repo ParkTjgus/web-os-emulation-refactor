@@ -1,10 +1,11 @@
 import { GuiEvent, WindowCreateData, PositionUpdateData, SizeUpdateData } from '@/types/gui-event';
 
 export const isValidCreateData = (data: GuiEvent['data']): data is WindowCreateData => {
-	const { windowId, title, x, y, width, height, zIndex } = data;
+	const { windowId, title, appName, x, y, width, height, zIndex } = data;
 	return (
 		Boolean(windowId) &&
 		Boolean(title) &&
+		Boolean(appName) &&
 		x !== undefined &&
 		y !== undefined &&
 		width !== undefined &&

@@ -6,17 +6,17 @@ import { GuiEvent } from '@/types/gui-event';
 import { isValidCreateData, isPositionUpdate, isSizeUpdate, isZIndexUpdate } from './guiEventPredicates';
 
 /**
- * title 기반으로 React Component를 동적으로 생성하여 반환하는 함수
- * @param title 윈도우 제목
+ * appName 기반으로 React Component를 동적으로 생성하여 반환하는 함수
+ * @param appName 애플리케이션 식별자
  * @returns 해당하는 React Component
  */
-const getContentComponent = (title: string): ComponentType<WindowApplication> => {
-	const titleLowerCase = title.toLowerCase();
+const getContentComponent = (appName: string): ComponentType<WindowApplication> => {
+	const appNameLowerCase = appName.toLowerCase();
 	const componentMap: Record<string, ComponentType<WindowApplication>> = {
 		terminal: TerminalApp,
 	};
 
-	return componentMap[titleLowerCase] || TerminalApp;
+	return componentMap[appNameLowerCase] || TerminalApp;
 };
 
 /**
@@ -34,8 +34,8 @@ export function handleGuiEvent(event: GuiEvent): void {
 				return;
 			}
 
-			const { windowId, title, x, y, width, height, zIndex } = data;
-			const contentComponent = getContentComponent(title);
+			const { windowId, title, appName, x, y, width, height, zIndex } = data;
+			const contentComponent = getContentComponent(appName);
 
 			createWindow(windowId, title, x, y, contentComponent, width, height, zIndex);
 			break;
