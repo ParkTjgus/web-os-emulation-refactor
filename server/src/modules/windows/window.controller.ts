@@ -25,16 +25,46 @@ export class WindowController {
 
 	@Post()
 	async createWindows(@Body() createWindowsDto: CreateWindowsDto) {
-		return this.windowService.createWindows(createWindowsDto);
+		const result = await this.windowService.createWindows(createWindowsDto);
+
+		if (result.status < 400 && result.username) {
+			this.sseService.broadcast(result.username, result);
+		}
+
+		return {
+			status: result.status,
+			message: result.message ?? '',
+			timestamp: result.timeStamp ?? new Date().toISOString(),
+		};
 	}
 
 	@Put()
 	async updateWindow(@Body() updateWindowDto: UpdateWindowDto) {
-		return this.windowService.updateWindow(updateWindowDto);
+		const result = await this.windowService.updateWindow(updateWindowDto);
+
+		if (result.status < 400 && result.username) {
+			this.sseService.broadcast(result.username, result);
+		}
+
+		return {
+			status: result.status,
+			message: result.message ?? '',
+			timestamp: result.timeStamp ?? new Date().toISOString(),
+		};
 	}
 
 	@Delete()
 	async deleteWindow(@Query('windowId') windowId: string, @Query('username') username: string) {
-		return this.windowService.deleteWindow(windowId, username);
+		const result = await this.windowService.deleteWindow(windowId, username);
+
+		if (result.status < 400 && result.username) {
+			this.sseService.broadcast(result.username, result);
+		}
+
+		return {
+			status: result.status,
+			message: result.message ?? '',
+			timestamp: result.timeStamp ?? new Date().toISOString(),
+		};
 	}
 }

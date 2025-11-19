@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Window as WindowEntity } from '../../entities/window.entity'; // 별칭 사용
@@ -71,7 +71,11 @@ export class WindowService {
 		});
 
 		if (!user) {
-			throw new NotFoundException(`User with username '${username}' not found`);
+			return {
+				status: 404,
+				message: `User with username '${username}' not found`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		const existingWindows = await this.windowRepository.find({
@@ -85,7 +89,11 @@ export class WindowService {
 		const duplicateWindow = windows.find((windowData) => existingZIndexes.includes(windowData.zIndex));
 
 		if (duplicateWindow) {
-			throw new BadRequestException(`zIndex ${duplicateWindow.zIndex} already exists for user ${username}`);
+			return {
+				status: 400,
+				message: `zIndex ${duplicateWindow.zIndex} already exists for user ${username}`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		// 각 윈도우 저장 (윈도우마다 프로세스 1개 생성)
@@ -136,11 +144,12 @@ export class WindowService {
 		);
 
 		return {
-			status: 'ok',
-			message: 'Window 저장 성공',
-			savedAt: new Date().toISOString(),
-			userId: user.id,
 			username: user.username,
+			status: 200,
+			type: 'window_created',
+			message: 'Window 저장 성공',
+			timeStamp: new Date().toISOString(),
+			userId: user.id,
 			openedWindowId:
 				savedWindows.length > 0
 					? savedWindows.reduce((prev, current) => (current.zIndex > prev.zIndex ? current : prev)).id
@@ -157,7 +166,11 @@ export class WindowService {
 		});
 
 		if (!user) {
-			throw new NotFoundException(`User with username '${username}' not found`);
+			return {
+				status: 404,
+				message: `User with username '${username}' not found`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		// 윈도우 조회
@@ -167,7 +180,11 @@ export class WindowService {
 		});
 
 		if (!window || window.owner.id !== user.id) {
-			throw new NotFoundException(`Window with id ${windowId} not found for user ${username}`);
+			return {
+				status: 404,
+				message: `Window with id ${windowId} not found for user ${username}`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		// geometry 업데이트
@@ -189,8 +206,11 @@ export class WindowService {
 		const updatedWindow = await this.windowRepository.save(window);
 
 		return {
-			status: 'ok',
+			username: user.username,
+			status: 200,
+			type: 'window_updated',
 			message: 'Window 업데이트 성공',
+			timeStamp: new Date().toISOString(),
 			window: {
 				id: updatedWindow.id,
 				type: updatedWindow.application?.name || 'unknown',
@@ -209,7 +229,6 @@ export class WindowService {
 				title: updatedWindow.title,
 			},
 			updatedWindowId: updatedWindow.id,
-			username: user.username,
 		};
 	}
 
@@ -220,7 +239,11 @@ export class WindowService {
 		});
 
 		if (!user) {
-			throw new NotFoundException(`'${username}'는 없는 사용자입니다.`);
+			return {
+				status: 404,
+				message: `User with username '${username}' not found`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		// 윈도우 조회
@@ -230,7 +253,11 @@ export class WindowService {
 		});
 
 		if (!window || window.owner.id !== user.id) {
-			throw new NotFoundException(`'${windowId}'는 ${username} 사용자의 윈도우가 아닙니다.`);
+			return {
+				status: 404,
+				message: `Window with id ${windowId} not found for user ${username}`,
+				timeStamp: new Date().toISOString(),
+			};
 		}
 
 		const applicationId = window.application.id;
@@ -252,10 +279,12 @@ export class WindowService {
 		}
 
 		return {
-			status: 'ok',
-			message: 'Window 제거 성공',
-			userId: user.id,
 			username: user.username,
+			status: 200,
+			type: 'window_deleted',
+			message: 'Window 제거 성공',
+			timeStamp: new Date().toISOString(),
+			userId: user.id,
 			deletedWindowId: windowId,
 		};
 	}
