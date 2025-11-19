@@ -50,9 +50,16 @@ export const handleWindowListCommand = async (execute: ExecuteFn, term: XTerm | 
  * @param execute 실행 함수
  * @param term 터미널
  */
-export const handleWindowCloseCommand = async (execute: ExecuteFn, term: XTerm | undefined): Promise<void> => {
+export const handleWindowCloseCommand = async (
+	execute: ExecuteFn,
+	term: XTerm | undefined,
+	windowId: string,
+	username: string,
+): Promise<void> => {
 	try {
-		const result = (await execute(windowCloseAPI)) as UseFetchResult<WindowCloseResponse> | undefined;
+		const result = (await execute(windowCloseAPI, { windowId, username })) as
+			| UseFetchResult<WindowCloseResponse>
+			| undefined;
 		const status = handleApiResult(result, term, 'Failed to close window at server');
 
 		if (!status) return;

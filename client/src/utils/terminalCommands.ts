@@ -13,6 +13,7 @@ import {
 	handleWindowListCommand,
 	handleWindowCloseCommand,
 } from './handle/handleWindowCommand';
+import { userName } from '@/constants/constants';
 
 export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: PollingHelpers): CommandMap => {
 	return {
@@ -84,8 +85,20 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 		window_list: async (term) => {
 			await handleWindowListCommand(execute, term);
 		},
-		window_close: async (term) => {
-			await handleWindowCloseCommand(execute, term);
+		window_close: async (term, args) => {
+			if (!args) {
+				term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
+				return;
+			}
+
+			const windowId = String(args[0]);
+			const username = userName;
+
+			if (!windowId || !username) {
+				term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
+				return;
+			}
+			await handleWindowCloseCommand(execute, term, windowId, username);
 		},
 	};
 };
