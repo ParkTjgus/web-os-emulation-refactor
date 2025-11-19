@@ -8,7 +8,7 @@ import { LoggingModule } from '@/modules/common/logging';
 import { SystemCommandModule } from '@/modules/system-command/system-command.module';
 import { SyscallModule } from '@/modules/syscall/syscall.module';
 import { SseModule } from './modules/common/sse/sse.module';
-
+import { WindowModule } from './modules/windows/window.module';
 @Module({
 	imports: [
 		ConfigModule.forRoot({
@@ -20,6 +20,7 @@ import { SseModule } from './modules/common/sse/sse.module';
 		SystemModule,
 		SystemCommandModule,
 		SyscallModule,
+		WindowModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],
