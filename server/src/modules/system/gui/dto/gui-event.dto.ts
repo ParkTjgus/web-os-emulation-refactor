@@ -17,10 +17,6 @@ export class GuiEventDto {
 	])
 	eventType: string;
 
-	@IsString()
-	@IsOptional()
-	windowId?: string;
-
 	@IsObject()
 	@IsOptional()
 	data?: Record<string, unknown>;
