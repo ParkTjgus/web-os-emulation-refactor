@@ -1,73 +1,52 @@
 import { useWindowStore } from '@/store/windowStore';
 import { GuiEvent } from '@/types/gui-event';
-import { isValidCreateData, isPositionUpdate, isSizeUpdate, isZIndexUpdate } from './guiEventPredicates';
-import { getContentComponent } from '@/utils/windows/getContentComponent';
+import { windowListAPI } from '@/apis/windowApi';
+import { userName } from '@/constants/constants';
 
 /**
  * SSE에서 받은 GUI 이벤트를 처리해 windowStore를 업데이트하는 함수
+ * 서버 이벤트가 발생하면 서버의 최신 전체 윈도우 목록을 재조회하여 동기화
  * @param event SSE에서 받은 GUI 이벤트
  */
-export function handleGuiEvent(event: GuiEvent): void {
-	const { createWindow, closeWindow, focusWindow, moveWindow, resizeWindow } = useWindowStore.getState();
+export async function handleGuiEvent(event: GuiEvent): Promise<void> {
+	const { setWindowsFromServer } = useWindowStore.getState();
 
-	switch (event.type) {
-		case 'WINDOW_CREATE': {
-			const data = event.data;
-			if (!isValidCreateData(data)) {
-				console.error('WINDOW_CREATE 이벤트 데이터 부족', event.data);
-				return;
-			}
+	try {
+		const response = await windowListAPI({ username: userName });
 
-			const { windowId, title, appName, x, y, width, height, zIndex } = data;
-			const contentComponent = getContentComponent(appName);
-
-			createWindow(windowId, title, x, y, contentComponent, width, height, zIndex);
-			break;
+		if (!(response instanceof Response)) {
+			console.error('윈도우 목록 재조회 실패:', response);
+			return;
 		}
 
-		case 'WINDOW_UPDATE': {
-			const data = event.data;
-			if (!data.windowId) {
-				console.error('WINDOW_UPDATE 이벤트 데이터 부족', event.data);
-				return;
-			}
+		const data = await response.json();
 
-			if (isPositionUpdate(data)) {
-				moveWindow(data.windowId, data.x, data.y);
-			}
-			if (isSizeUpdate(data)) {
-				resizeWindow(data.windowId, data.width, data.height);
-			}
-			if (isZIndexUpdate(data)) {
-				focusWindow(data.windowId);
-			}
-			break;
+		if (!response.ok || !data?.windows) {
+			console.error('윈도우 목록 재조회 실패:', data);
+			return;
 		}
 
-		case 'WINDOW_CLOSE': {
-			const { windowId } = event.data;
+		setWindowsFromServer(data.windows);
 
-			if (!windowId) {
-				console.error('WINDOW_CLOSE 이벤트 데이터 부족', event.data);
-				return;
+		switch (event.type) {
+			case 'WINDOW_CREATE':
+				console.log('윈도우 생성 이벤트 처리 완료');
+				break;
+			case 'WINDOW_UPDATE':
+				console.log('윈도우 업데이트 이벤트 처리 완료');
+				break;
+			case 'WINDOW_CLOSE':
+				console.log('윈도우 닫기 이벤트 처리 완료');
+				break;
+			case 'SYSTEM_SHUTDOWN': {
+				const { username, timestamp } = event.data;
+				console.log(`[${timestamp}] ${username}님이 시스템을 종료했습니다.`);
+				break;
 			}
-
-			closeWindow(windowId);
-			break;
+			default:
+				console.warn('알 수 없는 GUI 이벤트 타입', event.type);
 		}
-
-		case 'SYSTEM_SHUTDOWN': {
-			const { username, timestamp } = event.data;
-			console.log(`[${timestamp}] ${username}님이 시스템을 종료했습니다.`);
-
-			const { windows } = useWindowStore.getState();
-			windows.forEach((window) => closeWindow(window.id));
-			break;
-		}
-
-		default: {
-			console.warn('알 수 없는 GUI 이벤트 타입', event.type);
-			break;
-		}
+	} catch (error) {
+		console.error('윈도우 목록 재조회 중 오류 발생:', error);
 	}
 }
