@@ -7,6 +7,7 @@ import { SystemModule } from '@/modules/system/system.module';
 import { LoggingModule } from '@/modules/common/logging';
 import { SystemCommandModule } from '@/modules/system-command/system-command.module';
 import { SyscallModule } from '@/modules/syscall/syscall.module';
+import { SseModule } from './modules/common/sse/sse.module';
 
 @Module({
 	imports: [
@@ -15,6 +16,7 @@ import { SyscallModule } from '@/modules/syscall/syscall.module';
 		}),
 		LoggingModule,
 		DatabaseModule,
+		SseModule,
 		SystemModule,
 		SystemCommandModule,
 		SyscallModule,
