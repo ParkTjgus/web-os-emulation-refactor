@@ -1,23 +1,7 @@
-import { ComponentType } from 'react';
 import { useWindowStore } from '@/store/windowStore';
-import { WindowApplication } from '@/types/window';
-import { TerminalApp } from '@/components/terminal/TerminalApp';
 import { GuiEvent } from '@/types/gui-event';
 import { isValidCreateData, isPositionUpdate, isSizeUpdate, isZIndexUpdate } from './guiEventPredicates';
-
-/**
- * appName 기반으로 React Component를 동적으로 생성하여 반환하는 함수
- * @param appName 애플리케이션 식별자
- * @returns 해당하는 React Component
- */
-const getContentComponent = (appName: string): ComponentType<WindowApplication> => {
-	const appNameLowerCase = appName.toLowerCase();
-	const componentMap: Record<string, ComponentType<WindowApplication>> = {
-		terminal: TerminalApp,
-	};
-
-	return componentMap[appNameLowerCase] || TerminalApp;
-};
+import { getContentComponent } from '@/utils/windows/getContentComponent';
 
 /**
  * SSE에서 받은 GUI 이벤트를 처리해 windowStore를 업데이트하는 함수
