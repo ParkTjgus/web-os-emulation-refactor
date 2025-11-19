@@ -136,7 +136,10 @@ export class WindowService {
 			savedAt: new Date().toISOString(),
 			userId: user.id,
 			username: user.username,
-			openedWindowId: savedWindows.length > 0 ? savedWindows[0].id : null,
+			openedWindowId:
+				savedWindows.length > 0
+					? savedWindows.reduce((prev, current) => (current.zIndex > prev.zIndex ? current : prev)).id
+					: null,
 		};
 	}
 
