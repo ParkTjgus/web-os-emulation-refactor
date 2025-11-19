@@ -26,6 +26,11 @@ export class SseService {
 		res.setHeader('Cache-Control', 'no-cache');
 		res.setHeader('Connection', 'keep-alive');
 
+		// 초기 연결 확인 메시지 전송
+		res.write(`data: ${JSON.stringify({ type: 'connected', message: 'SSE connection established' })}\n\n`);
+
+		console.log(`✅ SSE 구독자 추가됨: ${userName} (총 ${userNameSubscribers.length}명)`);
+
 		res.on('close', () => {
 			this.removeSubscriber(userName, res);
 		});
