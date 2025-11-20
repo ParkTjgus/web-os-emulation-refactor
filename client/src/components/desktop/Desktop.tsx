@@ -7,7 +7,6 @@ import { WindowManager } from '@/components/windowManager/WindowManager';
 import { userName } from '@/constants/constants';
 import { windowOpenAPI } from '@/apis/windowApi';
 import { useFetch } from '@/hooks/common/useFetch';
-import { useWindowStore } from '@/store/windowStore';
 import type { WindowOpenResponse, windowDto } from '@/types/response';
 
 const INITIAL_ICONS: IconData[] = [
@@ -21,12 +20,6 @@ export function Desktop() {
 	const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
 	const { execute: executeWindowOpen } = useFetch<WindowOpenResponse, { username: string; windows: windowDto[] }>();
 	const [isOpeningWindow, setIsOpeningWindow] = useState(false);
-
-	const getNextZIndex = () => {
-		const state = useWindowStore.getState();
-		const currentMaxZIndex = state.windows.reduce((max, window) => Math.max(max, window.zIndex), state.maxZIndex);
-		return currentMaxZIndex + 10;
-	};
 
 	const handleDesktopClick = () => {
 		setSelectedIcon(null);
@@ -55,10 +48,6 @@ export function Desktop() {
 
 		try {
 			const windowId = uuidv4();
-			const newZIndex = getNextZIndex();
-			useWindowStore.setState((state) => ({
-				maxZIndex: Math.max(state.maxZIndex, newZIndex),
-			}));
 			const position = {
 				x: 100 + Math.random() * 120,
 				y: 40 + Math.random() * 120,
@@ -69,7 +58,7 @@ export function Desktop() {
 				type: normalizedType,
 				position,
 				size: { width: 800, height: 600 },
-				zIndex: newZIndex,
+				// zIndex는 서버에서 할당
 				isMinimized: false,
 				isMaximized: false,
 				isFocused: true,
@@ -87,9 +76,16 @@ export function Desktop() {
 			}
 
 			// 응답 구조: { status, message, timestamp, data: { status, openedWindowId, ... } }
-			const responseData = (data as any).data || data;
+			const responseData =
+				(
+					data as { data?: { status: number | string; openedWindowId?: string; message?: string } } & {
+						status?: number | string;
+						openedWindowId?: string;
+						message?: string;
+					}
+				).data || data;
 			const responseStatus =
-				typeof responseData.status === 'number' ? responseData.status : parseInt(responseData.status, 10);
+				typeof responseData.status === 'number' ? responseData.status : parseInt(String(responseData.status), 10);
 
 			// status가 200이 아니거나 openedWindowId가 없으면 에러 처리
 			if (responseStatus !== 200 || !responseData.openedWindowId) {
