@@ -18,9 +18,9 @@ export class WindowController {
 		private readonly sseService: SseService,
 	) {}
 
-	private handleServiceResult(result: ServiceResponse) {
+	private handleServiceResult(result: ServiceResponse, sessionId?: string) {
 		if (result.status < 400 && result.username) {
-			this.sseService.broadcast(result.username, result);
+			this.sseService.broadcast(result.username, result, sessionId);
 		}
 
 		return {
@@ -39,7 +39,7 @@ export class WindowController {
 	@Post()
 	async createWindows(@Body() createWindowsDto: CreateWindowsDto) {
 		const result = await this.windowService.createWindows(createWindowsDto);
-		return this.handleServiceResult(result);
+		return this.handleServiceResult(result, createWindowsDto.sessionId);
 	}
 
 	@Put()
@@ -49,8 +49,12 @@ export class WindowController {
 	}
 
 	@Delete()
-	async deleteWindow(@Query('windowId') windowId: string, @Query('username') username: string) {
+	async deleteWindow(
+		@Query('windowId') windowId: string,
+		@Query('username') username: string,
+		@Query('sessionId') sessionId?: string,
+	) {
 		const result = await this.windowService.deleteWindow(windowId, username);
-		return this.handleServiceResult(result);
+		return this.handleServiceResult(result, sessionId);
 	}
 }
