@@ -57,6 +57,7 @@ export class SystemCommandService {
 		// 유저 프로세스 종료 + 삭제
 		if (username) {
 			const user = await this.userRepo.findOne({ where: { username } });
+			console.log(user);
 			if (user) await this.terminateProcesses(user.id);
 		}
 
@@ -95,6 +96,7 @@ export class SystemCommandService {
 	}
 
 	private async terminateProcesses(userId: string) {
+		console.log(userId);
 		const processes = await this.processRepo.find({
 			where: { owner: { id: userId } },
 		});
