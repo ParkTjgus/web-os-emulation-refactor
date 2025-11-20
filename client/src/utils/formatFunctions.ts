@@ -88,7 +88,7 @@ export const formatWindowList = (data: WindowListResponse): string[] => {
 			{ value: `${win.size.width} x ${win.size.height}`, width: 18, color: COLOR_RESET, align: 'L' },
 			{ value: minStatus, width: 5, color: COLOR_RESET, align: 'L' },
 			{ value: maxStatus, width: 5, color: COLOR_RESET, align: 'L' },
-			{ value: win.zIndex.toString(), width: 7, color: COLOR_ID, align: 'R' },
+			{ value: win.zIndex?.toString() ?? '0', width: 7, color: COLOR_ID, align: 'R' },
 		];
 
 		const dataLine = rowData
