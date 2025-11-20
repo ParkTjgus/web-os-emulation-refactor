@@ -1,5 +1,6 @@
-import { API_BASE_URL } from '@/constants/constants';
+import { API_BASE_URL, userName } from '@/constants/constants';
 import { GuiEventData } from '@/types/guiEventData';
+import { useSessionStore } from '@/store/sessionStore';
 
 /**
  * 서버에 클라이언트 이벤트를 전송하는 함수
@@ -8,6 +9,7 @@ import { GuiEventData } from '@/types/guiEventData';
  */
 export async function sendClientEvent(eventType: string, windowId: string, data: GuiEventData): Promise<void> {
 	const serverUrl = `${API_BASE_URL}/system/gui/event`;
+	const sessionId = useSessionStore.getState().sessionId;
 
 	try {
 		// 서버에 이벤트 데이터와 페이로드를 POST 요청으로 전송합니다.
@@ -17,6 +19,8 @@ export async function sendClientEvent(eventType: string, windowId: string, data:
 				'Content-Type': 'application/json',
 			},
 			body: JSON.stringify({
+				userName: userName,
+				sessionId: sessionId || undefined,
 				eventType,
 				windowId,
 				data,
