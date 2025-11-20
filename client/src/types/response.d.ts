@@ -34,7 +34,7 @@ export interface windowDto {
 	type: 'terminal' | 'notepad' | 'settings';
 	position: { x: number; y: number };
 	size: { width: number; height: number };
-	zIndex: number;
+	zIndex?: number /* 서버에서 할당할 수 있으므로 optional */;
 	isMinimized: boolean;
 	isMaximized: boolean;
 	isFocused: boolean;
@@ -81,3 +81,17 @@ export interface WindowUpdateResponse {
 	message: string;
 	timestamp: string;
 }
+
+export interface WindowUpdateResponse {
+	status: number;
+	message: string;
+	timestamp: string;
+}
+
+export interface WindowOpenResponseData {
+	status: number | string;
+	openedWindowId?: string;
+	message?: string;
+}
+
+export type WindowOpenApiResponse = { data: WindowOpenResponseData } | WindowOpenResponseData;
