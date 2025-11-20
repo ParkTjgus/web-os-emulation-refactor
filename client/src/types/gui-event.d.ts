@@ -4,6 +4,7 @@ export interface GuiEvent {
 	data: {
 		windowId?: string;
 		title?: string;
+		appName?: string;
 		x?: number;
 		y?: number;
 		width?: number;
@@ -17,6 +18,7 @@ export interface GuiEvent {
 export interface WindowCreateData {
 	windowId: string;
 	title: string;
+	appName: string;
 	x: number;
 	y: number;
 	width: number;
