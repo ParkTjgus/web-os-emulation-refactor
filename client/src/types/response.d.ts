@@ -95,3 +95,15 @@ export interface WindowOpenResponseData {
 }
 
 export type WindowOpenApiResponse = { data: WindowOpenResponseData } | WindowOpenResponseData;
+
+export interface WindowCreateResponse {
+	id: string;
+	type: string;
+	position: { x: number; y: number };
+	size: { width: number; height: number };
+	zIndex?: number;
+	isMinimized?: boolean;
+	isMaximized?: boolean;
+	isFocused?: boolean;
+	content?: string;
+}

@@ -3,6 +3,7 @@ import { GuiEvent } from '@/types/gui-event';
 import { useSessionStore } from '@/store/sessionStore';
 import { windowListAPI } from '@/apis/windowApi';
 import { getContentComponent } from '@/utils/windows/getContentComponent';
+import { WindowCreateResponse } from '@/types/response';
 
 /**
  * SSE에서 받은 GUI 이벤트를 windowStore에 반영한다.
@@ -98,28 +99,46 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 				return;
 			}
 
-			/* window 필드가 단일 객체로 있으면 diff 업데이트 */
-			if (event.window && !Array.isArray(event.window)) {
-				const clientWindow = convertServerWindowToClient(event.window);
-				if (clientWindow) {
-					const state = store;
+			if (Array.isArray(event.window) && event.window.length > 0) {
+				const firstWindow = event.window[0] as WindowCreateResponse;
 
-					const exists = state.windows.some((w) => w.id === clientWindow.id);
-					if (!exists) {
-						store.createWindow(
-							clientWindow.id,
-							clientWindow.title,
-							clientWindow.x,
-							clientWindow.y,
-							clientWindow.content,
-							clientWindow.width,
-							clientWindow.height,
-							clientWindow.zIndex,
-						);
+				/* zIndex가 있으면 diff 업데이트, 없으면 전체 재조회 */
+				if (typeof firstWindow.zIndex === 'number') {
+					const windowData: GuiEvent['window'] = {
+						id: firstWindow.id,
+						type: firstWindow.type,
+						position: firstWindow.position,
+						size: firstWindow.size,
+						zIndex: firstWindow.zIndex,
+						isMinimized: firstWindow.isMinimized ?? false,
+						isMaximized: firstWindow.isMaximized ?? false,
+						isFocused: firstWindow.isFocused ?? false,
+						title: firstWindow.content || firstWindow.type,
+					};
+
+					const clientWindow = convertServerWindowToClient(windowData);
+					if (clientWindow) {
+						const state = store;
+						const exists = state.windows.some((w) => w.id === clientWindow.id);
+						if (!exists) {
+							store.createWindow(
+								clientWindow.id,
+								clientWindow.title,
+								clientWindow.x,
+								clientWindow.y,
+								clientWindow.content,
+								clientWindow.width,
+								clientWindow.height,
+								clientWindow.zIndex,
+							);
+						}
 					}
+				} else {
+					// zIndex가 없으면 전체 재조회
+					await syncWindowsFromServer();
 				}
 			} else {
-				/* openedWindowId만 있으면 전체 재조회 */
+				// window 배열이 없으면 전체 재조회
 				await syncWindowsFromServer();
 			}
 			break;
