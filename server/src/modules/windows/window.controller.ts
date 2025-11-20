@@ -3,6 +3,14 @@ import { WindowService } from './window.service';
 import { CreateWindowsDto, UpdateWindowDto } from './dto/window.dto';
 import { SseService } from '@/modules/common/sse/sse.service';
 
+interface ServiceResponse {
+	status: number;
+	message?: string;
+	timeStamp?: string;
+	username?: string;
+	[key: string]: any;
+}
+
 @Controller('windows')
 export class WindowController {
 	constructor(
@@ -10,11 +18,10 @@ export class WindowController {
 		private readonly sseService: SseService,
 	) {}
 
-	@Get()
-	async getWindow(@Query('username') username: string) {
-		const result = await this.windowService.getWindowsByUsername(username);
-
-		if (result.status < 400 && result.username) this.sseService.broadcast(result.username, result);
+	private handleServiceResult(result: ServiceResponse) {
+		if (result.status < 400 && result.username) {
+			this.sseService.broadcast(result.username, result);
+		}
 
 		return {
 			status: result.status,
@@ -23,18 +30,27 @@ export class WindowController {
 		};
 	}
 
+	@Get()
+	async getWindow(@Query('username') username: string) {
+		const result = await this.windowService.getWindowsByUsername(username);
+		return this.handleServiceResult(result);
+	}
+
 	@Post()
 	async createWindows(@Body() createWindowsDto: CreateWindowsDto) {
-		return this.windowService.createWindows(createWindowsDto);
+		const result = await this.windowService.createWindows(createWindowsDto);
+		return this.handleServiceResult(result);
 	}
 
 	@Put()
 	async updateWindow(@Body() updateWindowDto: UpdateWindowDto) {
-		return this.windowService.updateWindow(updateWindowDto);
+		const result = await this.windowService.updateWindow(updateWindowDto);
+		return this.handleServiceResult(result);
 	}
 
 	@Delete()
 	async deleteWindow(@Query('windowId') windowId: string, @Query('username') username: string) {
-		return this.windowService.deleteWindow(windowId, username);
+		const result = await this.windowService.deleteWindow(windowId, username);
+		return this.handleServiceResult(result);
 	}
 }
