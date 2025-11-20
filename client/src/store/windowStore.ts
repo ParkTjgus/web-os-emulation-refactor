@@ -136,12 +136,21 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
 	/**
 	 * 윈도우 포커스 (UI 전용)
-	 * zIndex는 서버에서 관리하므로 로컬에서는 activeWindowId만 업데이트
+	 * 포커스 시 zIndex를 최대값 + 1로 업데이트하여 최상단에 표시
 	 */
 	focusWindow: (id) =>
-		set((state) => ({
-			activeWindowId: id,
-		})),
+		set((state) => {
+			const targetWindow = state.windows.find((w) => w.id === id);
+			if (!targetWindow) return state;
+
+			const newZIndex = state.maxZIndex + 1;
+
+			return {
+				windows: state.windows.map((w) => (w.id === id ? { ...w, zIndex: newZIndex } : w)),
+				maxZIndex: newZIndex,
+				activeWindowId: id,
+			};
+		}),
 
 	/**
 	 * 윈도우 이동 (UI 전용)
