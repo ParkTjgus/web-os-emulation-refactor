@@ -6,11 +6,6 @@ import { SystemStatusController } from './system-status.controller';
 import { SystemGuiController } from './system-gui.controller';
 import { SystemGuiService } from './gui/system-gui.service';
 
-import { Window } from '../../entities/window.entity';
-import { User } from '../../entities/user.entity';
-import { GuiController } from './gui/gui.controller';
-import { GuiService } from './gui/gui.service';
-
 @Module({
 	imports: [TypeOrmModule.forFeature([SystemStatus])],
 	controllers: [SystemStatusController, SystemGuiController],
