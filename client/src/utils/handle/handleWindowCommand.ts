@@ -5,15 +5,50 @@ import { handleApiResult } from '@utils/handle/handleApi';
 import { formatWindowList } from '@/utils/formatFunctions';
 import { UseFetchResult } from '@/types/fetch';
 import type { WindowOpenResponse, WindowListResponse, WindowCloseResponse } from '@/types/response';
+import { v4 as uuidv4 } from 'uuid';
+import { userName } from '@/constants/constants';
+import { useWindowStore } from '@/store/windowStore';
+import { maxZIndexObj } from '@/constants/constants';
 
 /**
  * window open 명령어 실행 헬퍼 함수
  * @param execute 실행 함수
  * @param term 터미널
  */
-export const handleWindowOpenCommand = async (execute: ExecuteFn, term: XTerm | undefined): Promise<void> => {
+export const handleWindowOpenCommand = async (
+	execute: ExecuteFn,
+	term: XTerm | undefined,
+	args: string[],
+): Promise<void> => {
 	try {
-		const result = (await execute(windowOpenAPI)) as UseFetchResult<WindowOpenResponse> | undefined;
+		const username = userName;
+		const type = args[0] as 'terminal' | 'notepad' | 'settings';
+
+		if (!username || !type) {
+			term?.writeln(`\x1b[1;31mUsage: window_open <username> <terminal|notepad|settings>\x1b[0m`);
+			return;
+		}
+
+		const maxZIndex = maxZIndexObj.zIndex++;
+		useWindowStore.setState({ maxZIndex });
+
+		const params = {
+			username,
+			windows: [
+				{
+					id: uuidv4(), // 임시 ID(서버에서 할당해도 됨)
+					type,
+					position: { x: 100, y: 100 },
+					size: { width: 800, height: 600 },
+					zIndex: maxZIndex + 1,
+					isMinimized: false,
+					isMaximized: false,
+					isFocused: true, // 새로 열리는 윈도우는 포커스
+				},
+			],
+		};
+
+		const result = (await execute(windowOpenAPI, params)) as UseFetchResult<WindowOpenResponse> | undefined;
 		const status = handleApiResult(result, term, 'Failed to open window at server');
 
 		if (!status) return;
@@ -50,9 +85,16 @@ export const handleWindowListCommand = async (execute: ExecuteFn, term: XTerm | 
  * @param execute 실행 함수
  * @param term 터미널
  */
-export const handleWindowCloseCommand = async (execute: ExecuteFn, term: XTerm | undefined): Promise<void> => {
+export const handleWindowCloseCommand = async (
+	execute: ExecuteFn,
+	term: XTerm | undefined,
+	windowId: string,
+	username: string,
+): Promise<void> => {
 	try {
-		const result = (await execute(windowCloseAPI)) as UseFetchResult<WindowCloseResponse> | undefined;
+		const result = (await execute(windowCloseAPI, { windowId, username })) as
+			| UseFetchResult<WindowCloseResponse>
+			| undefined;
 		const status = handleApiResult(result, term, 'Failed to close window at server');
 
 		if (!status) return;

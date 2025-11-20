@@ -31,7 +31,6 @@ export function WindowComponent({
 
 	const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow } = useWindowStore();
 	// 마우스 이벤트 추가
-	// TODO: id를 uuid로 변경 (현재는 windowStore에서 number로 되있음)
 	const { sendMouseDown, sendMouseMove, sendMouseUp } = useThrottledEventSender(16);
 
 	// Handle dragging

@@ -107,7 +107,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
 		set((state) => ({
 			windows: [...state.windows, newWindow],
-			maxZIndex: Math.max(state.maxZIndex, zIndex),
+			maxZIndex: Math.max(state.maxZIndex + 1, zIndex),
 			activeWindowId: windowId,
 		}));
 
