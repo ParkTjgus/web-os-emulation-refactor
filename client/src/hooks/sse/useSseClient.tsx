@@ -22,6 +22,10 @@ export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) 
 
 	// 연결을 시도하고 이벤트 핸들러를 등록하는 핵심 함수
 	const connect = useCallback(() => {
+		if (eventSourceRef.current && eventSourceRef.current.readyState === EventSource.OPEN) {
+			console.debug('[SSE] connection이 이미 열려있습니다. 새로운 연결을 시도하지 않습니다.');
+			return;
+		}
 		// 기존 연결 정리
 		if (eventSourceRef.current) {
 			eventSourceRef.current.close();
