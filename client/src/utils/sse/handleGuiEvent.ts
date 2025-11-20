@@ -1,18 +1,38 @@
 import { useWindowStore } from '@/store/windowStore';
 import { GuiEvent } from '@/types/gui-event';
-import { windowListAPI } from '@/apis/windowApi';
-import { userName } from '@/constants/constants';
 import { useSessionStore } from '@/store/sessionStore';
+import { windowListAPI } from '@/apis/windowApi';
 
 /**
- * SSE에서 받은 GUI 이벤트를 처리해 windowStore를 업데이트하는 함수
- * - WINDOW_CREATE, WINDOW_CLOSE: 전체 윈도우 목록 재조회 (목록 변경)
- * - WINDOW_UPDATE: 부분 업데이트 (성능 최적화)
- * - SYSTEM_SHUTDOWN: 시스템 종료 이벤트 처리
- * @param event SSE에서 받은 GUI 이벤트
- * @returns void
- * @throws {Error} 윈도우 목록 재조회 실패 시 오류 발생
+ * SSE에서 받은 GUI 이벤트를 windowStore에 반영한다.
+ * 서버가 항상 windows 배열을 내려줌
  */
+async function syncWindowsFromServer() {
+	try {
+		const response = await windowListAPI();
+		if (!(response instanceof Response)) {
+			console.error('[SSE] windowListAPI 호출 결과가 Response가 아닙니다.', response);
+			return;
+		}
+
+		const responseData = await response.json().catch((err) => {
+			console.error('[SSE] windowListAPI 응답 JSON 파싱 실패', err);
+			return null;
+		});
+
+		/* 응답 구조: { status, message, timestamp, data: { windows: [...] } } */
+		const windows = responseData?.data?.windows;
+		if (!Array.isArray(windows)) {
+			console.error('[SSE] windowListAPI 응답에 windows가 없습니다.', responseData);
+			return;
+		}
+
+		useWindowStore.getState().setWindowsFromServer(windows);
+	} catch (error) {
+		console.error('[SSE] windowListAPI 호출 중 오류', error);
+	}
+}
+
 export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 	const store = useWindowStore.getState();
 
@@ -21,80 +41,36 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 		case 'connected': {
 			if (event.sessionId) {
 				useSessionStore.getState().setSessionId(event.sessionId);
-				console.log(`[SSE] 연결됨 - 세션: ${event.sessionId}`);
+				console.log(`[SSE] connected - session: ${event.sessionId}`);
 			}
 			break;
 		}
 
+		/**
+		 * 전체 윈도우 목록 전달
+		 * 서버가 항상 windows 배열을 내려줌
+		 */
 		case 'window_state': {
-			if (event.windows) {
-				store.setWindowsFromServer(event.windows);
-			} else {
-				const response = await windowListAPI({ username: userName });
-				if (!(response instanceof Response)) {
-					console.error('윈도우 목록 재조회 실패:', response);
-					return;
-				}
-				const data = await response.json();
-				store.setWindowsFromServer(data.windows);
+			if (!event.windows) {
+				console.warn('[SSE] window_state 이벤트에 windows가 없어 REST 재조회합니다.');
+				await syncWindowsFromServer();
+				return;
 			}
+			store.setWindowsFromServer(event.windows);
 			break;
 		}
 
-		/** 전체 윈도우 목록 재조회가 필요한 경우 */
+		/**
+		 * 모든 윈도우 이벤트는 전체 윈도우 목록 재조회로 통일
+		 */
 		case 'window_created':
-		case 'window_deleted': {
-			try {
-				const response = await windowListAPI({ username: userName });
-
-				if (!(response instanceof Response)) {
-					console.error('윈도우 목록 재조회 실패:', response);
-					return;
-				}
-
-				const data = await response.json();
-
-				if (!response.ok || !data?.windows) {
-					console.error('윈도우 목록 재조회 실패:', data);
-					return;
-				}
-
-				store.setWindowsFromServer(data.windows);
-			} catch (error) {
-				console.error('윈도우 목록 재조회 중 오류 발생:', error);
-			}
-			break;
-		}
-
-		/** 부분 업데이트 */
+		case 'window_deleted':
 		case 'window_updated': {
-			// 서버에서 보내는 형식에 맞춰 처리
-			if (event.window?.id) {
-				store.updateWindowFromServer({
-					windowId: event.window.id,
-					x: event.window.position.x,
-					y: event.window.position.y,
-					width: event.window.size.width,
-					height: event.window.size.height,
-					zIndex: event.window.zIndex,
-				});
-			} else if (event.data?.windowId) {
-				// 하위 호환성: 기존 data 형식도 지원
-				store.updateWindowFromServer({
-					windowId: event.data.windowId,
-					x: event.data.x,
-					y: event.data.y,
-					width: event.data.width,
-					height: event.data.height,
-					zIndex: event.data.zIndex,
-				});
-			} else {
-				console.error('WINDOW_UPDATE 이벤트에 windowId가 없습니다.', event);
-			}
+			await syncWindowsFromServer();
 			break;
 		}
 
 		default:
-			console.warn('알 수 없는 GUI 이벤트:', event.type);
+			console.warn('[SSE] 알 수 없는 이벤트 타입:', event.type);
 	}
 }

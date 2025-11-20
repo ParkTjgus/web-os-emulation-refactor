@@ -24,6 +24,10 @@ export const useInitialWindows = (username: string) => {
 				return;
 			}
 
+			if (!Array.isArray(data?.windows)) {
+				setWindowsFromServer([]);
+				return;
+			}
 			setWindowsFromServer(data.windows);
 		};
 

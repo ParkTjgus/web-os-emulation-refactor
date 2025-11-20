@@ -1,8 +1,7 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef } from 'react';
 import { X, Minus, Square, Copy } from 'lucide-react';
-import { useWindowStore } from '@/store/windowStore';
 import { WindowProps } from '@/types/window';
-import { useThrottledEventSender } from '@/hooks/event/useThrottledEventSender';
+import { useWindowHandlers } from '@/hooks/windows/useWindowHandlers';
 
 export function WindowComponent({
 	id,
@@ -19,148 +18,21 @@ export function WindowComponent({
 }: WindowProps) {
 	const windowRef = useRef<HTMLDivElement>(null);
 
-	const [isDragging, setIsDragging] = useState(false);
-	const [isResizing, setIsResizing] = useState(false);
-	const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-	const [resizeStart, setResizeStart] = useState({
-		x: 0,
-		y: 0,
-		width: 0,
-		height: 0,
+	const {
+		handleTitleBarMouseDown,
+		handleResizeMouseDown,
+		handleWindowClick,
+		handleClose,
+		handleMinimize,
+		handleMaximize,
+	} = useWindowHandlers({
+		id,
+		width,
+		height,
+		isMaximized,
+		isActive,
+		windowRef,
 	});
-
-	const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow } = useWindowStore();
-	// 마우스 이벤트 추가
-	const { sendMouseDown, sendMouseMove, sendMouseUp } = useThrottledEventSender(16);
-
-	// Handle dragging
-	useEffect(() => {
-		if (!isDragging) return;
-
-		const handleMouseDown = (e: MouseEvent) => {
-			if (isMaximized) return;
-			e.stopPropagation();
-
-			sendMouseDown(id.toString(), { x: e.clientX, y: e.clientY });
-		};
-
-		const handleMouseMove = (e: MouseEvent) => {
-			if (isMaximized) return;
-			e.stopPropagation();
-
-			const newX = e.clientX - dragOffset.x;
-			const newY = Math.max(0, e.clientY - dragOffset.y);
-			moveWindow(id, newX, newY);
-
-			sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
-		};
-
-		const handleMouseUp = (e: MouseEvent) => {
-			setIsDragging(false);
-			e.stopPropagation();
-
-			sendMouseUp(id.toString(), { x: e.clientX, y: e.clientY });
-		};
-
-		document.addEventListener('mousedown', handleMouseDown);
-		document.addEventListener('mousemove', handleMouseMove);
-		document.addEventListener('mouseup', handleMouseUp);
-
-		return () => {
-			document.removeEventListener('mousedown', handleMouseDown);
-			document.removeEventListener('mousemove', handleMouseMove);
-			document.removeEventListener('mouseup', handleMouseUp);
-		};
-	}, [isDragging, dragOffset, id, moveWindow, isMaximized, sendMouseDown, sendMouseMove, sendMouseUp]);
-
-	// Handle resizing
-	useEffect(() => {
-		if (!isResizing) return;
-
-		const handleMouseDown = (e: MouseEvent) => {
-			e.stopPropagation();
-
-			sendMouseDown(id.toString(), { x: e.clientX, y: e.clientY });
-		};
-
-		const handleMouseMove = (e: MouseEvent) => {
-			const deltaX = e.clientX - resizeStart.x;
-			const deltaY = e.clientY - resizeStart.y;
-			const newWidth = Math.max(300, resizeStart.width + deltaX);
-			const newHeight = Math.max(200, resizeStart.height + deltaY);
-
-			sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
-
-			resizeWindow(id, newWidth, newHeight);
-		};
-
-		const handleMouseUp = (e: MouseEvent) => {
-			setIsResizing(false);
-
-			e.stopPropagation();
-			sendMouseUp(id.toString(), { x: e.clientX, y: e.clientY });
-		};
-
-		document.addEventListener('mousedown', handleMouseDown);
-		document.addEventListener('mousemove', handleMouseMove);
-		document.addEventListener('mouseup', handleMouseUp);
-
-		return () => {
-			document.removeEventListener('mousedown', handleMouseDown);
-			document.removeEventListener('mousemove', handleMouseMove);
-			document.removeEventListener('mouseup', handleMouseUp);
-		};
-	}, [isResizing, resizeStart, id, resizeWindow, sendMouseDown, sendMouseMove, sendMouseUp]);
-
-	const handleTitleBarMouseDown = (e: React.MouseEvent) => {
-		if (e.button !== 0) return; // Only left click
-		// e.button은 마우스 이벤트에서 어떤 버튼이 클릭되었는지를 나타내는 숫자
-		// 0은 왼쪽, 1은 가운데(휠), 2는 오른쪽 버튼
-
-		const rect = windowRef.current?.getBoundingClientRect();
-		if (!rect) return;
-
-		setDragOffset({
-			x: e.clientX - rect.left,
-			y: e.clientY - rect.top,
-		});
-		setIsDragging(true);
-		focusWindow(id);
-	};
-
-	const handleResizeMouseDown = (e: React.MouseEvent) => {
-		e.stopPropagation();
-		if (isMaximized) return;
-
-		setResizeStart({
-			x: e.clientX,
-			y: e.clientY,
-			width,
-			height,
-		});
-		setIsResizing(true);
-	};
-
-	const handleWindowClick = () => {
-		if (!isActive) {
-			focusWindow(id);
-		}
-	};
-
-	const handleClose = (e: React.MouseEvent) => {
-		e.stopPropagation();
-		closeWindow(id);
-	};
-
-	const handleMinimize = (e: React.MouseEvent) => {
-		e.stopPropagation();
-		minimizeWindow(id);
-	};
-
-	const handleMaximize = (e: React.MouseEvent) => {
-		e.stopPropagation();
-		maximizeWindow(id);
-	};
 
 	return (
 		<div
