@@ -41,7 +41,13 @@ export class WindowController {
 		name: 'username',
 		required: true,
 		description: '사용자 이름',
-		example: 'jay',
+		example: 'root',
+	})
+	@ApiQuery({
+		name: 'sessionId',
+		required: false,
+		description: '세션 ID (선택사항)',
+		example: 'session-abc123',
 	})
 	@ApiResponse({
 		status: 200,
@@ -58,9 +64,9 @@ export class WindowController {
 		status: 404,
 		description: '사용자를 찾을 수 없음',
 	})
-	async getWindow(@Query('username') username: string) {
+	async getWindow(@Query('username') username: string, @Query('sessionId') sessionId?: string) {
 		const result = await this.windowService.getWindowsByUsername(username);
-		return this.handleServiceResult(result);
+		return this.handleServiceResult(result, sessionId);
 	}
 
 	@Post()
