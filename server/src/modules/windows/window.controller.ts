@@ -128,6 +128,7 @@ export class WindowController {
 			position: {
 				summary: '위치 업데이트',
 				value: {
+					sessionId: 'session-123',
 					windowId: 'win-1',
 					username: 'jay',
 					position: { x: 200, y: 150 },
