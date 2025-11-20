@@ -146,7 +146,7 @@ export class WindowController {
 	})
 	async updateWindow(@Body() updateWindowDto: UpdateWindowDto) {
 		const result = await this.windowService.updateWindow(updateWindowDto);
-		return this.handleServiceResult(result);
+		return this.handleServiceResult(result, updateWindowDto.sessionId);
 	}
 
 	@Delete()
