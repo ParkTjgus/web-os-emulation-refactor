@@ -48,6 +48,9 @@ export class CreateWindowsDto {
 	@IsString()
 	username: string;
 
+	@IsNumber()
+	sessionId?: string;
+
 	@IsArray()
 	@ValidateNested({ each: true })
 	@Type(() => WindowDto)
@@ -60,6 +63,9 @@ export class UpdateWindowDto {
 
 	@IsUUID()
 	windowId: string;
+
+	@IsNumber()
+	sessionId?: string;
 
 	@IsOptional()
 	@ValidateNested()
@@ -83,11 +89,3 @@ export class UpdateWindowDto {
 	@IsBoolean()
 	isMaximized?: boolean;
 }
-
-type ServiceResponse = {
-	status: number;
-	message?: string;
-	timeStamp?: string;
-	username?: string;
-	[key: string]: any; // 추가 속성들 허용
-};
