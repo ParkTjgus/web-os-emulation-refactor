@@ -13,6 +13,7 @@ import {
 	handleWindowListCommand,
 	handleWindowCloseCommand,
 } from './handle/handleWindowCommand';
+import { userName } from '@/constants/constants';
 
 export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: PollingHelpers): CommandMap => {
 	return {
@@ -78,14 +79,31 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 			await handleSyscallCommand(term, execute, 'clear');
 		},
 		// window관련 터미널 명령 추가
-		window_open: async (term) => {
-			await handleWindowOpenCommand(execute, term);
+		window_open: async (term, args) => {
+			if (!args) {
+				term.writeln('\x1b[1;31mUsage: window_open <terminal|notepad|settings>\x1b[0m');
+				return;
+			}
+
+			await handleWindowOpenCommand(execute, term, args);
 		},
 		window_list: async (term) => {
 			await handleWindowListCommand(execute, term);
 		},
-		window_close: async (term) => {
-			await handleWindowCloseCommand(execute, term);
+		window_close: async (term, args) => {
+			if (!args) {
+				term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
+				return;
+			}
+
+			const windowId = String(args[0]);
+			const username = userName;
+
+			if (!windowId || !username) {
+				term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
+				return;
+			}
+			await handleWindowCloseCommand(execute, term, windowId, username);
 		},
 	};
 };
