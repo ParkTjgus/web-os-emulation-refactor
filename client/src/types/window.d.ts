@@ -1,4 +1,5 @@
 import { ComponentType } from 'react';
+import { WindowListResponse } from './response';
 
 export interface WindowApplication {
 	width: number;
@@ -65,4 +66,6 @@ export interface WindowStore {
 	minimizeWindow: (id: string) => void;
 	maximizeWindow: (id: string) => void;
 	restoreWindow: (id: string) => void;
+	setWindowsFromServer: (windows: WindowListResponse['windows']) => void;
+	updateWindowFromServer: (data: WindowUpdateData) => void;
 }
