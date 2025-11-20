@@ -2,6 +2,7 @@ import { useWindowStore } from '@/store/windowStore';
 import { GuiEvent } from '@/types/gui-event';
 import { useSessionStore } from '@/store/sessionStore';
 import { windowListAPI } from '@/apis/windowApi';
+import { getContentComponent } from '@/utils/windows/getContentComponent';
 
 /**
  * SSE에서 받은 GUI 이벤트를 windowStore에 반영한다.
@@ -33,6 +34,32 @@ async function syncWindowsFromServer() {
 	}
 }
 
+/**
+ * 서버 window 객체를 클라이언트 Window 형식으로 변환
+ */
+function convertServerWindowToClient(
+	serverWindow: GuiEvent['window'],
+): ReturnType<typeof useWindowStore.getState>['windows'][0] | null {
+	if (!serverWindow) return null;
+
+	const windowId = String(serverWindow.id);
+	const windowTitle = serverWindow.title || serverWindow.type;
+	const contentComponent = getContentComponent(serverWindow.type);
+
+	return {
+		id: windowId,
+		title: windowTitle,
+		x: serverWindow.position.x,
+		y: serverWindow.position.y,
+		width: serverWindow.size.width,
+		height: serverWindow.size.height,
+		zIndex: serverWindow.zIndex,
+		content: contentComponent,
+		isMinimized: Boolean(serverWindow.isMinimized),
+		isMaximized: Boolean(serverWindow.isMaximized),
+	};
+}
+
 export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 	const store = useWindowStore.getState();
 
@@ -61,12 +88,80 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 		}
 
 		/**
-		 * 모든 윈도우 이벤트는 전체 윈도우 목록 재조회로 통일
+		 * 윈도우 생성 - diff 연산
+		 * 서버가 window 객체를 보내주지 않으면 전체 재조회
 		 */
-		case 'window_created':
-		case 'window_deleted':
+		case 'window_created': {
+			if (!event.openedWindowId) {
+				console.warn('[SSE] window_created 이벤트에 openedWindowId가 없어 REST 재조회합니다.');
+				await syncWindowsFromServer();
+				return;
+			}
+
+			/* window 필드가 단일 객체로 있으면 diff 업데이트 */
+			if (event.window && !Array.isArray(event.window)) {
+				const clientWindow = convertServerWindowToClient(event.window);
+				if (clientWindow) {
+					const state = store;
+
+					const exists = state.windows.some((w) => w.id === clientWindow.id);
+					if (!exists) {
+						store.createWindow(
+							clientWindow.id,
+							clientWindow.title,
+							clientWindow.x,
+							clientWindow.y,
+							clientWindow.content,
+							clientWindow.width,
+							clientWindow.height,
+							clientWindow.zIndex,
+						);
+					}
+				}
+			} else {
+				/* openedWindowId만 있으면 전체 재조회 */
+				await syncWindowsFromServer();
+			}
+			break;
+		}
+
+		/**
+		 * 윈도우 업데이트 - diff 연산
+		 */
 		case 'window_updated': {
-			await syncWindowsFromServer();
+			if (!event.window || !event.updatedWindowId) {
+				console.warn('[SSE] window_updated 이벤트에 window 정보가 없어 REST 재조회합니다.');
+				await syncWindowsFromServer();
+				return;
+			}
+
+			const clientWindow = convertServerWindowToClient(event.window);
+			if (clientWindow) {
+				store.updateWindowFromServer({
+					windowId: clientWindow.id,
+					x: clientWindow.x,
+					y: clientWindow.y,
+					width: clientWindow.width,
+					height: clientWindow.height,
+					zIndex: clientWindow.zIndex,
+					isMinimized: clientWindow.isMinimized,
+					isMaximized: clientWindow.isMaximized,
+				});
+			}
+			break;
+		}
+
+		/**
+		 * 윈도우 삭제 - diff 연산
+		 */
+		case 'window_deleted': {
+			if (!event.deletedWindowId) {
+				console.warn('[SSE] window_deleted 이벤트에 deletedWindowId가 없어 REST 재조회합니다.');
+				await syncWindowsFromServer();
+				return;
+			}
+
+			store.closeWindow(event.deletedWindowId);
 			break;
 		}
 
