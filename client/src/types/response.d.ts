@@ -71,7 +71,7 @@ export interface WindowCreateData {
 export interface WindowCloseResponse {
 	status: string;
 	message: string;
-	userId: user.id;
+	userId: string;
 	username: string;
 	deletedWindowId: string;
 }

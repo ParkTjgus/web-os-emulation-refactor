@@ -9,6 +9,7 @@ import { SystemCommandModule } from '@/modules/system-command/system-command.mod
 import { SyscallModule } from '@/modules/syscall/syscall.module';
 import { SseModule } from './modules/common/sse/sse.module';
 import { WindowModule } from './modules/windows/window.module';
+import { GuiModule } from './modules/system/gui/gui.module';
 @Module({
 	imports: [
 		ConfigModule.forRoot({
@@ -21,6 +22,7 @@ import { WindowModule } from './modules/windows/window.module';
 		SystemCommandModule,
 		SyscallModule,
 		WindowModule,
+		GuiModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],

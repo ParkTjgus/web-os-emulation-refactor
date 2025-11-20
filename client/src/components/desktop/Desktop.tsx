@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Terminal, FileText, Folder } from 'lucide-react';
+import { v4 as uuidv4 } from 'uuid';
 import { Icon } from '@/components/commonComponents/Icon';
 import { IconData } from '@/types/desktop';
 import { WindowManager } from '@/components/windowManager/WindowManager';
 import { useWindowStore } from '@/store/windowStore';
 import { TerminalApp } from '@/components/terminal/TerminalApp';
+import { maxZIndexObj } from '@/constants/constants';
 
 const INITIAL_ICONS: IconData[] = [
 	{ id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },
@@ -28,8 +30,8 @@ export function Desktop() {
 	const handleIconDoubleClick = (iconType: string) => {
 		if (iconType === 'Terminal') {
 			// TODO: 서버 API를 통해 윈도우 생성 (서버가 UUID와 zIndex 반환)
-			const windowId = crypto.randomUUID();
-			const zIndex = 1;
+			const windowId = uuidv4();
+			const zIndex = maxZIndexObj.zIndex++;
 
 			createWindow(
 				windowId,
