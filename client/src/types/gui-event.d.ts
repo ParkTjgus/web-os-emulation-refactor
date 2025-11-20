@@ -1,6 +1,13 @@
 export interface GuiEvent {
 	status?: number; // window 이벤트에만 있음
-	type: 'connected' | 'window_created' | 'window_updated' | 'window_deleted' | 'SYSTEM_SHUTDOWN' | string;
+	type:
+		| 'connected'
+		| 'window_state'
+		| 'window_created'
+		| 'window_updated'
+		| 'window_deleted'
+		| 'SYSTEM_SHUTDOWN'
+		| string;
 	message?: string;
 	sessionId?: string; // connected 이벤트에만 있음
 	timeStamp?: string;
@@ -23,6 +30,8 @@ export interface GuiEvent {
 	updatedWindowId?: string;
 	// window_deleted
 	deletedWindowId?: string;
+	// window_state
+	windows?: WindowState[];
 	// 기존 data 필드 (하위 호환성)
 	data?: {
 		windowId?: string;
