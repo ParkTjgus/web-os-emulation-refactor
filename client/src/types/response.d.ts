@@ -75,3 +75,9 @@ export interface WindowCloseResponse {
 	username: string;
 	deletedWindowId: string;
 }
+
+export interface WindowUpdateResponse {
+	status: number;
+	message: string;
+	timestamp: string;
+}

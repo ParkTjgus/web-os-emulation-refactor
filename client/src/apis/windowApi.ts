@@ -30,7 +30,16 @@ export const windowListAPI: ApiFn<WindowListResponse> = async () => {
 
 export const windowUpdateAPI: ApiFn<
 	{ status: number; message: string; timestamp: string },
-	{ username: string; windowId: string; sessionId?: string; position?: { x: number; y: number }; size?: { width: number; height: number }; zIndex?: number; isMinimized?: boolean; isMaximized?: boolean }
+	{
+		username: string;
+		windowId: string;
+		sessionId?: string;
+		position?: { x: number; y: number };
+		size?: { width: number; height: number };
+		zIndex?: number;
+		isMinimized?: boolean;
+		isMaximized?: boolean;
+	}
 > = async (params) => {
 	const response = await fetch(`${API_BASE_URL}/windows`, {
 		method: 'PUT',
