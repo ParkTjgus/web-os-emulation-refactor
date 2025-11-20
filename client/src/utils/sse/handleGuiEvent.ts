@@ -26,6 +26,21 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 			break;
 		}
 
+		case 'window_state': {
+			if (event.windows) {
+				store.setWindowsFromServer(event.windows);
+			} else {
+				const response = await windowListAPI({ username: userName });
+				if (!(response instanceof Response)) {
+					console.error('윈도우 목록 재조회 실패:', response);
+					return;
+				}
+				const data = await response.json();
+				store.setWindowsFromServer(data.windows);
+			}
+			break;
+		}
+
 		/** 전체 윈도우 목록 재조회가 필요한 경우 */
 		case 'window_created':
 		case 'window_deleted': {
