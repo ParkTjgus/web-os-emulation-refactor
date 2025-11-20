@@ -4,9 +4,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { Icon } from '@/components/commonComponents/Icon';
 import { IconData } from '@/types/desktop';
 import { WindowManager } from '@/components/windowManager/WindowManager';
+import { userName } from '@/constants/constants';
+import { windowOpenAPI } from '@/apis/windowApi';
+import { useFetch } from '@/hooks/common/useFetch';
 import { useWindowStore } from '@/store/windowStore';
-import { TerminalApp } from '@/components/terminal/TerminalApp';
-import { maxZIndexObj } from '@/constants/constants';
+import type { WindowOpenResponse, windowDto } from '@/types/response';
 
 const INITIAL_ICONS: IconData[] = [
 	{ id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },
@@ -17,7 +19,14 @@ const INITIAL_ICONS: IconData[] = [
 export function Desktop() {
 	const [icons] = useState<IconData[]>(INITIAL_ICONS);
 	const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
-	const createWindow = useWindowStore((state) => state.createWindow);
+	const { execute: executeWindowOpen } = useFetch<WindowOpenResponse, { username: string; windows: windowDto[] }>();
+	const [isOpeningWindow, setIsOpeningWindow] = useState(false);
+
+	const getNextZIndex = () => {
+		const state = useWindowStore.getState();
+		const currentMaxZIndex = state.windows.reduce((max, window) => Math.max(max, window.zIndex), state.maxZIndex);
+		return currentMaxZIndex + 10;
+	};
 
 	const handleDesktopClick = () => {
 		setSelectedIcon(null);
@@ -27,25 +36,77 @@ export function Desktop() {
 		setSelectedIcon(id);
 	};
 
-	const handleIconDoubleClick = (iconType: string) => {
-		if (iconType === 'Terminal') {
-			// TODO: 서버 API를 통해 윈도우 생성 (서버가 UUID와 zIndex 반환)
-			const windowId = uuidv4();
-			const zIndex = maxZIndexObj.zIndex++;
+	const openServerWindow = async (iconType: string) => {
+		if (isOpeningWindow) return;
 
-			createWindow(
-				windowId,
-				'Terminal', // 제목
-				100 + Math.random() * 100, // x (랜덤)
-				10 + Math.random() * 100, // y (랜덤)
-				TerminalApp, // 내용
-				800, // 너비
-				600, // 높이
-				zIndex,
-			);
+		const windowTypeMap: Record<string, windowDto['type'] | undefined> = {
+			Terminal: 'terminal',
+			Notepad: 'notepad',
+			Settings: 'settings',
+		};
+
+		const normalizedType = windowTypeMap[iconType];
+		if (!normalizedType) {
+			console.warn(`지원되지 않는 아이콘 타입입니다: ${iconType}`);
+			return;
 		}
-		// TODO: NotePad 등 여러가지 Icon 창 열기
-		// 그 외, window_open 명령어 대응해서 서버 연동 및 전역 상태 추가하기
+
+		setIsOpeningWindow(true);
+
+		try {
+			const windowId = uuidv4();
+			const newZIndex = getNextZIndex();
+			useWindowStore.setState((state) => ({
+				maxZIndex: Math.max(state.maxZIndex, newZIndex),
+			}));
+			const position = {
+				x: 100 + Math.random() * 120,
+				y: 40 + Math.random() * 120,
+			};
+
+			const payload: windowDto = {
+				id: windowId,
+				type: normalizedType,
+				position,
+				size: { width: 800, height: 600 },
+				zIndex: newZIndex,
+				isMinimized: false,
+				isMaximized: false,
+				isFocused: true,
+				content: iconType,
+			};
+
+			const { data, error } = await executeWindowOpen(windowOpenAPI, {
+				username: userName,
+				windows: [payload],
+			});
+
+			if (error || !data) {
+				console.error('윈도우 생성 실패:', error ?? 'unknown error');
+				return;
+			}
+
+			// 응답 구조: { status, message, timestamp, data: { status, openedWindowId, ... } }
+			const responseData = (data as any).data || data;
+			const responseStatus =
+				typeof responseData.status === 'number' ? responseData.status : parseInt(responseData.status, 10);
+
+			// status가 200이 아니거나 openedWindowId가 없으면 에러 처리
+			if (responseStatus !== 200 || !responseData.openedWindowId) {
+				console.error('윈도우 생성 실패:', responseData.message ?? 'unknown error');
+				return;
+			}
+
+			console.info(`[Desktop] 윈도우 생성 요청 완료: ${responseData.openedWindowId}`);
+		} catch (error) {
+			console.error('윈도우 생성 중 오류 발생:', error);
+		} finally {
+			setIsOpeningWindow(false);
+		}
+	};
+
+	const handleIconDoubleClick = (iconType: string) => {
+		void openServerWindow(iconType);
 	};
 
 	return (
