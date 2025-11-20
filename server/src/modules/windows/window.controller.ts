@@ -29,6 +29,7 @@ export class WindowController {
 			status: result.status,
 			message: result.message ?? '',
 			timestamp: result.timeStamp ?? new Date().toISOString(),
+			data: result,
 		};
 	}
 
