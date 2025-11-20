@@ -55,38 +55,25 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 	},
 
 	updateWindowFromServer: (data: WindowUpdateData) => {
-		set((state) => {
-			const { windowId, x, y, width, height, zIndex, isMinimized, isMaximized } = data;
-			let newMaxZ = state.maxZIndex;
-			let newActiveId = state.activeWindowId;
+		const { windowId, ...patch } = data;
 
-			const updatedWindows = state.windows.map((w) => {
+		set((state) => ({
+			windows: state.windows.map((w) => {
 				if (w.id !== windowId) return w;
 
-				const updates: Partial<Window> = {};
+				return {
+					...w,
+					// eslint-disable-next-line @typescript-eslint/no-unused-vars
+					...Object.fromEntries(Object.entries(patch).filter(([_, value]) => value !== undefined)),
+				};
+			}),
 
-				if (x !== undefined) updates.x = x;
-				if (y !== undefined) updates.y = y;
-				if (width !== undefined) updates.width = width;
-				if (height !== undefined) updates.height = height;
-				if (zIndex !== undefined) {
-					updates.zIndex = zIndex;
-					newMaxZ = Math.max(newMaxZ, zIndex);
-					newActiveId = windowId; /* zIndex 변경 시 포커스 */
-				}
-				if (isMinimized !== undefined) updates.isMinimized = isMinimized;
-				if (isMaximized !== undefined) updates.isMaximized = isMaximized;
-
-				return { ...w, ...updates };
-			});
-
-			return {
-				windows: updatedWindows,
-				maxZIndex: newMaxZ,
-				activeWindowId: newActiveId,
-			};
-		});
+			/* zIndex 또는 focus 같은 UI 이슈 처리 */
+			maxZIndex: patch.zIndex !== undefined ? Math.max(state.maxZIndex, patch.zIndex) : state.maxZIndex,
+			activeWindowId: patch.zIndex !== undefined ? windowId : state.activeWindowId,
+		}));
 	},
+
 	/**
 	 * ===== UI 전용 기능 =====
 	 * UI 상호작용 시 로컬 상태만 업데이트 (서버 API 호출 전 즉시 반영용)
