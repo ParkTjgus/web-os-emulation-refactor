@@ -9,14 +9,21 @@ import { WindowCloseResponse, WindowUpdateResponse } from '@/types/response';
 
 interface UseWindowHandlersProps {
 	id: string;
-	width: number;
-	height: number;
-	isMaximized: boolean;
-	isActive: boolean;
-	windowRef: React.RefObject<HTMLDivElement | null>;
+	width?: number;
+	height?: number;
+	isMaximized?: boolean;
+	isActive?: boolean;
+	windowRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-export const useWindowHandlers = ({ id, width, height, isMaximized, isActive, windowRef }: UseWindowHandlersProps) => {
+export const useWindowHandlers = ({
+	id,
+	width = 0,
+	height = 0,
+	isMaximized = false,
+	isActive = false,
+	windowRef,
+}: UseWindowHandlersProps) => {
 	const [isDragging, setIsDragging] = useState(false);
 	const [isResizing, setIsResizing] = useState(false);
 	const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -27,7 +34,8 @@ export const useWindowHandlers = ({ id, width, height, isMaximized, isActive, wi
 		height: 0,
 	});
 
-	const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow } = useWindowStore();
+	const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow, restoreWindow } =
+		useWindowStore();
 	const { sendMouseDown, sendMouseMove, sendMouseUp } = useThrottledEventSender(16);
 	const sessionId = useSessionStore((state) => state.sessionId);
 
@@ -173,7 +181,7 @@ export const useWindowHandlers = ({ id, width, height, isMaximized, isActive, wi
 	]);
 
 	const handleTitleBarMouseDown = (e: React.MouseEvent) => {
-		if (e.button !== 0) return;
+		if (e.button !== 0 || !windowRef) return;
 
 		const rect = windowRef.current?.getBoundingClientRect();
 		if (!rect) return;
@@ -233,8 +241,8 @@ export const useWindowHandlers = ({ id, width, height, isMaximized, isActive, wi
 		}
 	};
 
-	const handleMinimize = async (e: React.MouseEvent) => {
-		e.stopPropagation();
+	const handleMinimize = async (e?: React.MouseEvent) => {
+		if (e) e.stopPropagation();
 		minimizeWindow(id);
 		// 최소화 상태 서버 업데이트
 		try {
@@ -246,6 +254,22 @@ export const useWindowHandlers = ({ id, width, height, isMaximized, isActive, wi
 			});
 		} catch (error) {
 			console.error('윈도우 최소화 업데이트 실패:', error);
+		}
+	};
+
+	const handleRestore = async (e?: React.MouseEvent) => {
+		if (e) e.stopPropagation();
+		restoreWindow(id);
+		// 복원 상태 서버 업데이트
+		try {
+			await executeWindowUpdate(windowUpdateAPI, {
+				username: userName,
+				windowId: id,
+				sessionId,
+				isMinimized: false,
+			});
+		} catch (error) {
+			console.error('윈도우 복원 업데이트 실패:', error);
 		}
 	};
 
@@ -278,6 +302,7 @@ export const useWindowHandlers = ({ id, width, height, isMaximized, isActive, wi
 		handleWindowClick,
 		handleClose,
 		handleMinimize,
+		handleRestore,
 		handleMaximize,
 	};
 };
