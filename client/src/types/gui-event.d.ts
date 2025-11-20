@@ -1,7 +1,30 @@
 export interface GuiEvent {
-	status: number;
-	type: 'WINDOW_CREATE' | 'WINDOW_UPDATE' | 'WINDOW_CLOSE' | 'SYSTEM_SHUTDOWN';
-	data: {
+	status?: number; // window 이벤트에만 있음
+	type: 'connected' | 'window_created' | 'window_updated' | 'window_deleted' | 'SYSTEM_SHUTDOWN' | string;
+	message?: string;
+	sessionId?: string; // connected 이벤트에만 있음
+	timeStamp?: string;
+	username?: string;
+	// window_created
+	userId?: string;
+	openedWindowId?: string;
+	// window_updated
+	window?: {
+		id: string;
+		type: string;
+		position: { x: number; y: number };
+		size: { width: number; height: number };
+		zIndex: number;
+		isMinimized: boolean;
+		isMaximized: boolean;
+		isFocused: boolean;
+		title?: string;
+	};
+	updatedWindowId?: string;
+	// window_deleted
+	deletedWindowId?: string;
+	// 기존 data 필드 (하위 호환성)
+	data?: {
 		windowId?: string;
 		title?: string;
 		appName?: string;
