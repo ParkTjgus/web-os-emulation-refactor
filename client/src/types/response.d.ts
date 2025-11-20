@@ -47,10 +47,31 @@ export interface WindowListResponse {
 	windows: windowDto[];
 }
 
+export interface WindowUpdateData {
+	windowId: string;
+	x?: number;
+	y?: number;
+	width?: number;
+	height?: number;
+	zIndex?: number;
+	isMinimized?: boolean;
+	isMaximized?: boolean;
+}
+
+export interface WindowCreateData {
+	windowId: string;
+	title: string;
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	zIndex: number;
+}
+
 export interface WindowCloseResponse {
 	status: string;
 	message: string;
-	userId: user.id;
+	userId: string;
 	username: string;
 	deletedWindowId: string;
 }
