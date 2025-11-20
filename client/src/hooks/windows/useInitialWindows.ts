@@ -24,13 +24,18 @@ export const useInitialWindows = (username: string) => {
 				return;
 			}
 
-			if (!Array.isArray(data?.windows)) {
+			// 응답 구조: { status, message, timestamp, data: { windows: [...] } }
+			const responseData = data as { data?: WindowListResponse } & WindowListResponse;
+			const windows = responseData?.data?.windows || responseData?.windows;
+
+			if (!Array.isArray(windows)) {
+				console.error('윈도우 로딩 실패: windows 배열이 없습니다.', data);
 				setWindowsFromServer([]);
 				return;
 			}
-			setWindowsFromServer(data.windows);
+			setWindowsFromServer(windows);
 		};
 
 		loadWindows();
-	}, [username, setWindowsFromServer]);
+	}, [username]);
 };
