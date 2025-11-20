@@ -9,8 +9,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
 		if (exception instanceof HttpException) {
 			const status = exception.getStatus();
-			const message = exception.getResponse();
-			response.status(status).json(message);
+			const responseBody = exception.getResponse();
+
+			const resBody = typeof responseBody === 'string' ? { statusCode: status, message: responseBody } : responseBody;
+
+			response.status(status).json(resBody);
 		} else {
 			// 일반 Error 처리
 			const message = exception instanceof Error ? exception.message : '알 수 없는 오류입니다';
