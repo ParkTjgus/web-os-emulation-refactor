@@ -1,89 +1,72 @@
-import { ComponentType } from 'react';
 import { useWindowStore } from '@/store/windowStore';
-import { WindowApplication } from '@/types/window';
-import { TerminalApp } from '@/components/terminal/TerminalApp';
 import { GuiEvent } from '@/types/gui-event';
-import { isValidCreateData, isPositionUpdate, isSizeUpdate, isZIndexUpdate } from './guiEventPredicates';
-
-/**
- * title 기반으로 React Component를 동적으로 생성하여 반환하는 함수
- * @param title 윈도우 제목
- * @returns 해당하는 React Component
- */
-const getContentComponent = (title: string): ComponentType<WindowApplication> => {
-	const titleLowerCase = title.toLowerCase();
-	const componentMap: Record<string, ComponentType<WindowApplication>> = {
-		terminal: TerminalApp,
-	};
-
-	return componentMap[titleLowerCase] || TerminalApp;
-};
+import { windowListAPI } from '@/apis/windowApi';
+import { userName } from '@/constants/constants';
 
 /**
  * SSE에서 받은 GUI 이벤트를 처리해 windowStore를 업데이트하는 함수
+ * - WINDOW_CREATE, WINDOW_CLOSE: 전체 윈도우 목록 재조회 (목록 변경)
+ * - WINDOW_UPDATE: 부분 업데이트 (성능 최적화)
+ * - SYSTEM_SHUTDOWN: 시스템 종료 이벤트 처리
  * @param event SSE에서 받은 GUI 이벤트
+ * @returns void
+ * @throws {Error} 윈도우 목록 재조회 실패 시 오류 발생
  */
-export function handleGuiEvent(event: GuiEvent): void {
-	const { createWindow, closeWindow, focusWindow, moveWindow, resizeWindow } = useWindowStore.getState();
+export async function handleGuiEvent(event: GuiEvent): Promise<void> {
+	const store = useWindowStore.getState();
 
 	switch (event.type) {
-		case 'WINDOW_CREATE': {
-			const data = event.data;
-			if (!isValidCreateData(data)) {
-				console.error('WINDOW_CREATE 이벤트 데이터 부족', event.data);
-				return;
-			}
-
-			const { windowId, title, x, y, width, height, zIndex } = data;
-			const contentComponent = getContentComponent(title);
-
-			createWindow(windowId, title, x, y, contentComponent, width, height, zIndex);
-			break;
-		}
-
-		case 'WINDOW_UPDATE': {
-			const data = event.data;
-			if (!data.windowId) {
-				console.error('WINDOW_UPDATE 이벤트 데이터 부족', event.data);
-				return;
-			}
-
-			if (isPositionUpdate(data)) {
-				moveWindow(data.windowId, data.x, data.y);
-			}
-			if (isSizeUpdate(data)) {
-				resizeWindow(data.windowId, data.width, data.height);
-			}
-			if (isZIndexUpdate(data)) {
-				focusWindow(data.windowId);
-			}
-			break;
-		}
-
+		/** 전체 윈도우 목록 재조회가 필요한 경우 */
+		case 'WINDOW_CREATE':
 		case 'WINDOW_CLOSE': {
-			const { windowId } = event.data;
+			try {
+				const response = await windowListAPI({ username: userName });
 
-			if (!windowId) {
-				console.error('WINDOW_CLOSE 이벤트 데이터 부족', event.data);
-				return;
+				if (!(response instanceof Response)) {
+					console.error('윈도우 목록 재조회 실패:', response);
+					return;
+				}
+
+				const data = await response.json();
+
+				if (!response.ok || !data?.windows) {
+					console.error('윈도우 목록 재조회 실패:', data);
+					return;
+				}
+
+				store.setWindowsFromServer(data.windows);
+			} catch (error) {
+				console.error('윈도우 목록 재조회 중 오류 발생:', error);
 			}
-
-			closeWindow(windowId);
 			break;
 		}
 
+		/** 부분 업데이트 */
+		case 'WINDOW_UPDATE': {
+			if (!event.data.windowId) {
+				console.error('WINDOW_UPDATE 이벤트에 windowId가 없습니다.', event.data);
+				return;
+			}
+
+			store.updateWindowFromServer({
+				windowId: event.data.windowId,
+				x: event.data.x,
+				y: event.data.y,
+				width: event.data.width,
+				height: event.data.height,
+				zIndex: event.data.zIndex,
+			});
+			break;
+		}
+
+		/** 기타 시스템 이벤트 */
 		case 'SYSTEM_SHUTDOWN': {
 			const { username, timestamp } = event.data;
 			console.log(`[${timestamp}] ${username}님이 시스템을 종료했습니다.`);
-
-			const { windows } = useWindowStore.getState();
-			windows.forEach((window) => closeWindow(window.id));
 			break;
 		}
 
-		default: {
-			console.warn('알 수 없는 GUI 이벤트 타입', event.type);
-			break;
-		}
+		default:
+			console.warn('알 수 없는 GUI 이벤트:', event.type);
 	}
 }
