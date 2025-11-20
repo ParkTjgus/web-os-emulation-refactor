@@ -155,6 +155,7 @@ export class WindowService {
 			message: 'Window 저장 성공',
 			timeStamp: new Date().toISOString(),
 			userId: user.id,
+			window: windows,
 			openedWindowId:
 				savedWindows.length > 0
 					? savedWindows.reduce((prev, current) => (current.zIndex > prev.zIndex ? current : prev)).id
