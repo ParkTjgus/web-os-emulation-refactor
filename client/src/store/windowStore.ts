@@ -29,7 +29,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 			const windowTitle = typeof content === 'string' && content.length > 0 ? content : type;
 
 			const contentComponent = getContentComponent(type);
-			maxZ = Math.max(maxZ, zIndex);
+			maxZ = Math.max(maxZ, zIndex ?? 0);
 
 			if (isFocused) activeId = windowId;
 
@@ -40,7 +40,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 				y: position.y,
 				width: size.width,
 				height: size.height,
-				zIndex,
+				zIndex: zIndex ?? 0,
 				content: contentComponent,
 				isMinimized: Boolean(isMinimized),
 				isMaximized: Boolean(isMaximized),
@@ -136,16 +136,12 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
 	/**
 	 * 윈도우 포커스 (UI 전용)
+	 * zIndex는 서버에서 관리하므로 로컬에서는 activeWindowId만 업데이트
 	 */
 	focusWindow: (id) =>
-		set((state) => {
-			const zIndex = state.maxZIndex + 1;
-			return {
-				windows: state.windows.map((w) => (w.id === id ? { ...w, zIndex } : w)),
-				maxZIndex: zIndex,
-				activeWindowId: id,
-			};
-		}),
+		set((state) => ({
+			activeWindowId: id,
+		})),
 
 	/**
 	 * 윈도우 이동 (UI 전용)
