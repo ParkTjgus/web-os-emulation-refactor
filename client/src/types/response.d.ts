@@ -23,31 +23,34 @@ export interface SyscallResponse {
 export interface WindowOpenResponse {
 	status: string;
 	message: string;
-	savedAt: string;
-	userId: number;
+	savedAt: Date;
+	userId: string; // uuid
 	username: string;
-	openedWindowId: number;
+	openedWindowId: string;
+}
+
+export interface windowDto {
+	id: string;
+	type: 'terminal' | 'notepad' | 'settings';
+	position: { x: number; y: number };
+	size: { width: number; height: number };
+	zIndex: number;
+	isMinimized: boolean;
+	isMaximized: boolean;
+	isFocused: boolean;
+	content?: unknown;
 }
 
 export interface WindowListResponse {
 	userId: number;
 	username: string;
-	windows: {
-		id: number;
-		type: 'terminal' | 'notepad' | 'settings';
-		position: { x: number; y: number };
-		size: { width: number; height: number };
-		zIndex: number;
-		isMinimized: boolean;
-		isMaximized: boolean;
-		content?: unknown;
-	}[];
+	windows: windowDto[];
 }
 
 export interface WindowCloseResponse {
 	status: string;
 	message: string;
-	userId: number;
+	userId: user.id;
 	username: string;
-	deletedWindowId: number;
+	deletedWindowId: string;
 }
