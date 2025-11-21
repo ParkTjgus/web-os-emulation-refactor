@@ -1,22 +1,25 @@
-export interface GuiEvent {
-	status?: number; // window 이벤트에만 있음
-	type:
-		| 'connected'
-		| 'window_state'
-		| 'window_created'
-		| 'window_updated'
-		| 'window_deleted'
-		| 'SYSTEM_SHUTDOWN'
-		| string;
+interface GuiEventBase {
+	type: string;
 	message?: string;
-	sessionId?: string; // connected 이벤트에만 있음
 	timeStamp?: string;
 	username?: string;
-	// window_created
-	userId?: string;
-	openedWindowId?: string;
-	// window_updated
-	window?: {
+}
+
+interface ConnectedEvent extends GuiEventBase {
+	type: 'connected';
+	sessionId: string;
+}
+
+interface WindowCreatedEvent extends GuiEventBase {
+	type: 'window_created';
+	userId: string;
+	openedWindowId: string;
+}
+
+interface WindowUpdatedEvent extends GuiEventBase {
+	type: 'window_updated';
+	updatedWindowId: string;
+	window: {
 		id: string;
 		type: string;
 		position: { x: number; y: number };
@@ -27,45 +30,39 @@ export interface GuiEvent {
 		isFocused: boolean;
 		title?: string;
 	};
-	updatedWindowId?: string;
-	// window_deleted
-	deletedWindowId?: string;
-	// window_state
-	windows?: WindowState[];
-	// 기존 data 필드 (하위 호환성)
-	data?: {
-		windowId?: string;
-		title?: string;
-		appName?: string;
-		x?: number;
-		y?: number;
-		width?: number;
-		height?: number;
-		zIndex?: number;
-		username?: string;
-		timestamp?: number;
-	};
 }
 
-export interface WindowCreateData {
-	windowId: string;
-	title: string;
-	appName: string;
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-	zIndex: number;
+interface WindowDeletedEvent extends GuiEventBase {
+	type: 'window_deleted';
+	deletedWindowId: string;
 }
 
-export interface PositionUpdateData {
-	windowId: string;
-	x: number;
-	y: number;
+interface WindowStateEvent extends GuiEventBase {
+	type: 'window_state';
+	status?: number;
+	windows: WindowState[];
 }
 
-export interface SizeUpdateData {
-	windowId: string;
-	width: number;
-	height: number;
+interface LegacyEventData {
+	windowId?: string;
+	title?: string;
+	appName?: string;
+	x?: number;
+	y?: number;
+	width?: number;
+	height?: number;
+	zIndex?: number;
+	username?: string;
+	timestamp?: number;
 }
+
+export type GuiEvent =
+	| ConnectedEvent
+	| WindowCreatedEvent
+	| WindowUpdatedEvent
+	| WindowDeletedEvent
+	| WindowStateEvent
+	| LegacyEvent;
+
+type GuiEventWithWindow = Extract<GuiEvent, { window: unknown }>;
+export type GuiEventWindowPayload = GuiEventWithWindow['window'];

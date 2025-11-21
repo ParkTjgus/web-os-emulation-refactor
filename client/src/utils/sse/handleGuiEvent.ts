@@ -4,6 +4,7 @@ import { useSessionStore } from '@/store/sessionStore';
 import { windowListAPI } from '@/apis/windowApi';
 import { getContentComponent } from '@/utils/windows/getContentComponent';
 import { WindowCreateResponse } from '@/types/response';
+import { GuiEventWindowPayload } from '@/types/gui-event';
 
 /**
  * SSE에서 받은 GUI 이벤트를 windowStore에 반영한다.
@@ -39,7 +40,7 @@ async function syncWindowsFromServer() {
  * 서버 window 객체를 클라이언트 Window 형식으로 변환
  */
 function convertServerWindowToClient(
-	serverWindow: GuiEvent['window'],
+	serverWindow: GuiEventWindowPayload,
 ): ReturnType<typeof useWindowStore.getState>['windows'][0] | null {
 	if (!serverWindow) return null;
 
