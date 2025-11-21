@@ -67,11 +67,11 @@ export const handleWindowOpenCommand = async (
 export const handleWindowListCommand = async (execute: ExecuteFn, term: XTerm | undefined): Promise<void> => {
 	try {
 		const result = (await execute(windowListAPI)) as UseFetchResult<WindowListResponse> | undefined;
-		const status = handleApiResult(result, term, 'Failed to fetch window list');
+		const apiResult = handleApiResult(result, term, 'Failed to fetch window list');
 
-		if (!status) return;
+		if (!apiResult) return;
 
-		const formattedLines = formatWindowList(status);
+		const formattedLines = formatWindowList(apiResult);
 		formattedLines.forEach((line) => {
 			term?.writeln(line);
 		});

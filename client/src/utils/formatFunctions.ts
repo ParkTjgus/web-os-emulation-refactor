@@ -29,8 +29,8 @@ export const formatSystemStatus = (status: SystemStatusResponse): string => {
  * @param data 윈도우 목록 응답 데이터
  * @returns 포맷팅된 윈도우 목록 문자열 배열 (줄 단위)
  */
-export const formatWindowList = (data: WindowListResponse): string[] => {
-	const { userId, username, windows } = data;
+export const formatWindowList = (apiResult: WindowListResponse): string[] => {
+	const { username, windows } = apiResult.data;
 	const lines: string[] = [];
 
 	// ANSI Escape Codes (색상 및 스타일)
@@ -43,7 +43,7 @@ export const formatWindowList = (data: WindowListResponse): string[] => {
 	const COLOR_STATUS_FALSE = '\x1b[1;31m'; // Bold Red
 
 	// 1. 사용자 정보 헤더
-	lines.push(`${COLOR_TITLE}=== Window List for User ${username} (ID: ${userId}) ===${COLOR_RESET}`);
+	lines.push(`${COLOR_TITLE}=== Window List for User ${username} ===${COLOR_RESET}`);
 	lines.push(''); // 공백 줄 추가
 
 	if (windows.length === 0) {
