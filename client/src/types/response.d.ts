@@ -42,9 +42,10 @@ export interface windowDto {
 }
 
 export interface WindowListResponse {
-	userId: number;
-	username: string;
-	windows: windowDto[];
+	status: number;
+	message: string;
+	timestamp: string;
+	data: { windows: windowDto[]; status?; type?; username: string };
 }
 
 export interface WindowUpdateData {
