@@ -54,7 +54,7 @@ export const useWindowHandlers = ({
 	>();
 	const { execute: executeWindowClose } = useFetch<WindowCloseResponse, { windowId: string; username: string }>();
 
-	// Handle dragging
+	/* 드래그 처리 */
 	useEffect(() => {
 		if (!isDragging) return;
 
@@ -81,7 +81,7 @@ export const useWindowHandlers = ({
 
 			sendMouseUp(id.toString(), { x: e.clientX, y: e.clientY });
 
-			// 드래그 종료 시 서버에 최종 위치 업데이트
+			/* 드래그 종료 시 서버에 최종 위치 업데이트 */
 			const currentWindow = useWindowStore.getState().windows.find((w) => w.id === id);
 			if (currentWindow) {
 				try {
@@ -119,7 +119,7 @@ export const useWindowHandlers = ({
 		executeWindowUpdate,
 	]);
 
-	// Handle resizing
+	/* 리사이즈 처리 */
 	useEffect(() => {
 		if (!isResizing) return;
 
@@ -143,7 +143,7 @@ export const useWindowHandlers = ({
 			e.stopPropagation();
 			sendMouseUp(id.toString(), { x: e.clientX, y: e.clientY });
 
-			// 리사이즈 종료 시 서버에 최종 크기 업데이트
+			/* 리사이즈 종료 시 서버에 최종 크기 업데이트 */
 			const currentWindow = useWindowStore.getState().windows.find((w) => w.id === id);
 			if (currentWindow) {
 				try {
@@ -180,7 +180,7 @@ export const useWindowHandlers = ({
 		executeWindowUpdate,
 	]);
 
-	const handleTitleBarMouseDown = (e: React.MouseEvent) => {
+	const handleTitleBarMouseDown = async (e: React.MouseEvent) => {
 		if (e.button !== 0 || !windowRef) return;
 
 		const rect = windowRef.current?.getBoundingClientRect();
@@ -192,6 +192,23 @@ export const useWindowHandlers = ({
 		});
 		setIsDragging(true);
 		focusWindow(id);
+
+		/* 포커스 변경 시 서버에 zIndex 업데이트 */
+		if (!isActive) {
+			const currentWindow = useWindowStore.getState().windows.find((w) => w.id === id);
+			if (currentWindow) {
+				try {
+					await executeWindowUpdate(windowUpdateAPI, {
+						username: userName,
+						windowId: id,
+						sessionId,
+						zIndex: currentWindow.zIndex,
+					});
+				} catch (error) {
+					console.error('윈도우 zIndex 업데이트 실패:', error);
+				}
+			}
+		}
 	};
 
 	const handleResizeMouseDown = (e: React.MouseEvent) => {
@@ -210,7 +227,7 @@ export const useWindowHandlers = ({
 	const handleWindowClick = async () => {
 		if (!isActive) {
 			focusWindow(id);
-			// 포커스 변경 시 서버에 zIndex 업데이트
+			/* 포커스 변경 시 서버에 zIndex 업데이트 */
 			const currentWindow = useWindowStore.getState().windows.find((w) => w.id === id);
 			if (currentWindow) {
 				try {
@@ -230,7 +247,7 @@ export const useWindowHandlers = ({
 	const handleClose = async (e: React.MouseEvent) => {
 		e.stopPropagation();
 		closeWindow(id);
-		// 서버에 윈도우 삭제 요청
+		/* 서버에 윈도우 삭제 요청 */
 		try {
 			await executeWindowClose(windowCloseAPI, {
 				windowId: id,
@@ -244,7 +261,7 @@ export const useWindowHandlers = ({
 	const handleMinimize = async (e?: React.MouseEvent) => {
 		if (e) e.stopPropagation();
 		minimizeWindow(id);
-		// 최소화 상태 서버 업데이트
+		/* 최소화 상태 서버 업데이트 */
 		try {
 			await executeWindowUpdate(windowUpdateAPI, {
 				username: userName,
@@ -260,23 +277,27 @@ export const useWindowHandlers = ({
 	const handleRestore = async (e?: React.MouseEvent) => {
 		if (e) e.stopPropagation();
 		restoreWindow(id);
-		// 복원 상태 서버 업데이트
-		try {
-			await executeWindowUpdate(windowUpdateAPI, {
-				username: userName,
-				windowId: id,
-				sessionId,
-				isMinimized: false,
-			});
-		} catch (error) {
-			console.error('윈도우 복원 업데이트 실패:', error);
+		/* 복원 상태 및 포커스 서버 업데이트 */
+		const currentWindow = useWindowStore.getState().windows.find((w) => w.id === id);
+		if (currentWindow) {
+			try {
+				await executeWindowUpdate(windowUpdateAPI, {
+					username: userName,
+					windowId: id,
+					sessionId,
+					isMinimized: false,
+					zIndex: currentWindow.zIndex,
+				});
+			} catch (error) {
+				console.error('윈도우 복원 업데이트 실패:', error);
+			}
 		}
 	};
 
 	const handleMaximize = async (e: React.MouseEvent) => {
 		e.stopPropagation();
 		maximizeWindow(id);
-		// 최대화 상태 서버 업데이트
+		/* 최대화 상태 서버 업데이트 */
 		const currentWindow = useWindowStore.getState().windows.find((w) => w.id === id);
 		if (currentWindow) {
 			try {

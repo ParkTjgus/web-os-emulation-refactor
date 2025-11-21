@@ -83,23 +83,15 @@ export class WindowService {
 			return this.getUserNotFoundResponse(username);
 		}
 
+		// 현재 사용자의 가장 높은 zIndex 찾기
 		const existingWindows = await this.windowRepository.find({
 			where: { owner: { id: user.id } },
-			select: ['zIndex'],
+			order: { zIndex: 'DESC' },
+			take: 1,
 		});
 
-		const existingZIndexes = existingWindows.map((w) => w.zIndex);
-
-		// z-index 중복 검사
-		const duplicateWindow = windows.find((windowData) => existingZIndexes.includes(windowData.zIndex));
-
-		if (duplicateWindow) {
-			return {
-				status: 400,
-				message: `zIndex ${duplicateWindow.zIndex} already exists for user ${username}`,
-				timeStamp: new Date().toISOString(),
-			};
-		}
+		// 다음 zIndex 계산 (기존 윈도우가 없으면 1부터 시작)
+		let nextZIndex = existingWindows.length > 0 ? existingWindows[0].zIndex + 1 : 1;
 
 		// 각 윈도우 저장 (윈도우마다 프로세스 1개 생성)
 		const savedWindows = await Promise.all(
@@ -141,7 +133,7 @@ export class WindowService {
 					width: windowData.size.width,
 					height: windowData.size.height,
 				};
-				window.zIndex = windowData.zIndex;
+				window.zIndex = nextZIndex++; // 자동으로 zIndex 할당 및 증가
 				window.isFocused = false;
 
 				return await this.windowRepository.save(window);
@@ -155,14 +147,27 @@ export class WindowService {
 			message: 'Window 저장 성공',
 			timeStamp: new Date().toISOString(),
 			userId: user.id,
-			window: windows,
+			window: savedWindows.map((w) => ({
+				id: w.id,
+				title: w.title,
+				type: w.application.name,
+				position: {
+					x: w.geometry.x,
+					y: w.geometry.y,
+				},
+				size: {
+					width: w.geometry.width,
+					height: w.geometry.height,
+				},
+				zIndex: w.zIndex,
+				isFocused: w.isFocused,
+			})),
 			openedWindowId:
 				savedWindows.length > 0
 					? savedWindows.reduce((prev, current) => (current.zIndex > prev.zIndex ? current : prev)).id
 					: null,
 		};
 	}
-
 	async updateWindow(updateWindowDto: UpdateWindowDto) {
 		const { username, windowId, position, size, zIndex, isMinimized, isMaximized } = updateWindowDto;
 
