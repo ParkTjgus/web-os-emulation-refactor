@@ -10,7 +10,7 @@ import { useFetch } from '@/hooks/common/useFetch';
 import type { WindowOpenResponse, windowDto } from '@/types/response';
 
 const INITIAL_ICONS: IconData[] = [
-	{ id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },
+	{ id: '1', name: 'dfd', icon: Terminal, x: 20, y: 20 },
 	{ id: '2', name: 'Notepad', icon: FileText, x: 20, y: 120 },
 	{ id: '3', name: 'Documents', icon: Folder, x: 20, y: 220 },
 ];

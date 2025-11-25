@@ -15,6 +15,15 @@ export default defineConfig({
 	// 		},
 	// 	},
 	// },
+	server: {
+		host: true,
+		watch: {
+			usePolling: true,
+		},
+		hmr: {
+			clientPort: 5173,
+		},
+	},
 	resolve: {
 		alias: {
 			'@': path.resolve(__dirname, 'src'),
