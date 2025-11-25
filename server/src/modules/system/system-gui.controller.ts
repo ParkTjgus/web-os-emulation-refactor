@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Body, Query, Res } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiQuery } from '@nestjs/swagger'; // 스웨거 추가
+import { Body, Controller, Get, Post, Query, Res } from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger'; // 스웨거 추가
 import { SseConnectedDto } from './gui/dto/gui-apiProperty.dto';
 import { SystemGuiService } from './gui/system-gui.service';
 import { GuiEventDto } from './gui/dto/gui-event.dto';
@@ -175,8 +175,8 @@ export class SystemGuiController {
 		status: 400,
 		description: '잘못된 요청 (eventType 불일치, 필수 data 누락)',
 	})
-	async handleGuiEvent(@Body() dto: GuiEventDto): Promise<GuiResponseDto> {
-		const result = await this.guiService.handleGuiEvent(dto);
+	handleGuiEvent(@Body() dto: GuiEventDto): GuiResponseDto {
+		const result = this.guiService.handleGuiEvent(dto);
 
 		// 성공(2xx)일 때만 브로드캐스트
 		if (result.status >= 200 && result.status < 300) {
@@ -211,11 +211,11 @@ export class SystemGuiController {
 	@ApiQuery({ name: 'eventType', required: false, example: 'mouseDown' })
 	@ApiQuery({ name: 'limit', required: false, example: 100 })
 	@ApiResponse({ status: 200, description: '로그 조회 성공' })
-	async getEventLogs(
+	getEventLogs(
 		@Query('userName') userName: string,
 		@Query('eventType') eventType?: string,
 		@Query('limit') limit: number = 100,
-	): Promise<Record<string, unknown>> {
-		return await this.guiService.getEventLogs(userName, eventType, limit);
+	): Record<string, unknown> {
+		return this.guiService.getEventLogs(userName, eventType, limit);
 	}
 }
