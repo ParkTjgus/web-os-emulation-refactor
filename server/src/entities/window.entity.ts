@@ -7,32 +7,32 @@ import type { Relation } from 'typeorm';
 
 @Entity('windows')
 export class Window {
-	@PrimaryGeneratedColumn('uuid')
-	id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-	@ManyToOne(() => UserEntity.User, (user: User) => user.windows, { onDelete: 'CASCADE' })
-	owner: Relation<User>;
+  @ManyToOne(() => UserEntity.User, (user: User) => user.windows, { onDelete: 'CASCADE' })
+  owner: Relation<User>;
 
-	@ManyToOne(() => ApplicationEntity.Application, (application: Application) => application.windows, {
-		onDelete: 'CASCADE',
-	})
-	application: Relation<Application>;
+  @ManyToOne(() => ApplicationEntity.Application, (application: Application) => application.windows, {
+    onDelete: 'CASCADE',
+  })
+  application: Relation<Application>;
 
-	@Column({ type: 'text', nullable: true })
-	title?: string;
+  @Column({ type: 'text', nullable: true })
+  title?: string;
 
-	@Column('json') // TODO: 기본값 컬럼 오류로 service계층에서 기본값 주입하기로
-	geometry: { x: number; y: number; width: number; height: number };
+  @Column('json') // TODO: 기본값 컬럼 오류로 service계층에서 기본값 주입하기로
+  geometry: { x: number; y: number; width: number; height: number };
 
-	@Column({ default: false })
-	isFocused: boolean;
+  @Column({ default: false })
+  isFocused: boolean;
 
-	@Column({ type: 'int', default: 0 })
-	zIndex: number;
+  @Column({ type: 'int', default: 0 })
+  zIndex: number;
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

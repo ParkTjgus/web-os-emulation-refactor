@@ -3,7 +3,7 @@ import { SseService } from './sse.service';
 
 @Global()
 @Module({
-	providers: [SseService],
-	exports: [SseService],
+  providers: [SseService],
+  exports: [SseService],
 })
 export class SseModule {}

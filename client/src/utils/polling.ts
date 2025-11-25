@@ -20,80 +20,80 @@ import { ApiFn, ServerError } from '@/types/fetch';
  * ```
  */
 export const createPolling = <T = unknown, P = unknown>(options: CreatePollingOptions<T, P>): PollingControl => {
-	const { execute, apiFn, params, interval = 1000, condition, onUpdate, onError, stopOnError = true } = options;
+  const { execute, apiFn, params, interval = 1000, condition, onUpdate, onError, stopOnError = true } = options;
 
-	let intervalId: NodeJS.Timeout | null = null;
-	let isPolling = false;
+  let intervalId: NodeJS.Timeout | null = null;
+  let isPolling = false;
 
-	const stop = () => {
-		isPolling = false;
-		if (intervalId) {
-			clearInterval(intervalId);
-			intervalId = null;
-		}
-	};
+  const stop = () => {
+    isPolling = false;
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  };
 
-	const executePolling = async () => {
-		if (!isPolling) return; /* 중지된 상태면 실행하지 않음 */
+  const executePolling = async () => {
+    if (!isPolling) return; /* 중지된 상태면 실행하지 않음 */
 
-		try {
-			const { data: resultData, error: fetchError } = await callApi();
+    try {
+      const { data: resultData, error: fetchError } = await callApi();
 
-			if (fetchError) {
-				handleError(fetchError);
-				return;
-			}
+      if (fetchError) {
+        handleError(fetchError);
+        return;
+      }
 
-			if (resultData) {
-				handleSuccess(resultData);
-				checkCondition(resultData);
-			}
-		} catch (err) {
-			handleException(err);
-		}
-	};
+      if (resultData) {
+        handleSuccess(resultData);
+        checkCondition(resultData);
+      }
+    } catch (err) {
+      handleException(err);
+    }
+  };
 
-	const callApi = async () => {
-		const result = await execute(apiFn as ApiFn<unknown, unknown>, params);
-		return result as { data: T | null; error: ServerError | null };
-	};
+  const callApi = async () => {
+    const result = await execute(apiFn as ApiFn<unknown, unknown>, params);
+    return result as { data: T | null; error: ServerError | null };
+  };
 
-	const handleError = (fetchError: ServerError) => {
-		const error = new Error(fetchError.message);
-		onError?.(error);
+  const handleError = (fetchError: ServerError) => {
+    const error = new Error(fetchError.message);
+    onError?.(error);
 
-		if (stopOnError) {
-			stop();
-		}
-	};
+    if (stopOnError) {
+      stop();
+    }
+  };
 
-	const handleSuccess = (resultData: T) => {
-		onUpdate?.(resultData);
-	};
+  const handleSuccess = (resultData: T) => {
+    onUpdate?.(resultData);
+  };
 
-	const checkCondition = (resultData: T) => {
-		if (condition && !condition(resultData)) {
-			stop();
-		}
-	};
+  const checkCondition = (resultData: T) => {
+    if (condition && !condition(resultData)) {
+      stop();
+    }
+  };
 
-	const handleException = (err: unknown) => {
-		const error = err instanceof Error ? err : new Error(String(err));
-		onError?.(error);
+  const handleException = (err: unknown) => {
+    const error = err instanceof Error ? err : new Error(String(err));
+    onError?.(error);
 
-		if (stopOnError) {
-			stop();
-		}
-	};
+    if (stopOnError) {
+      stop();
+    }
+  };
 
-	const start = async () => {
-		if (isPolling) return; /* 이미 실행 중이면 중복 실행 방지 */
-		isPolling = true;
+  const start = async () => {
+    if (isPolling) return; /* 이미 실행 중이면 중복 실행 방지 */
+    isPolling = true;
 
-		intervalId = setInterval(() => {
-			executePolling();
-		}, interval);
-	};
+    intervalId = setInterval(() => {
+      executePolling();
+    }, interval);
+  };
 
-	return { start, stop };
+  return { start, stop };
 };

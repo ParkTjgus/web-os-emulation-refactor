@@ -9,30 +9,30 @@ import type { Relation } from 'typeorm';
 
 @Entity('users')
 export class User {
-	@PrimaryGeneratedColumn('uuid')
-	id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-	@Column({ unique: true })
-	username: string;
+  @Column({ unique: true })
+  username: string;
 
-	@Column()
-	passwordHash?: string;
+  @Column()
+  passwordHash?: string;
 
-	@Column({ default: 'user' })
-	role: 'user' | 'admin';
+  @Column({ default: 'user' })
+  role: 'user' | 'admin';
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 
-	@OneToMany(() => FileEntity.File, (file: File) => file.owner)
-	files: Relation<File>[];
+  @OneToMany(() => FileEntity.File, (file: File) => file.owner)
+  files: Relation<File>[];
 
-	@OneToMany(() => ProcessEntity.Process, (process: Process) => process.owner)
-	processes: Relation<Process>[];
+  @OneToMany(() => ProcessEntity.Process, (process: Process) => process.owner)
+  processes: Relation<Process>[];
 
-	@OneToMany(() => WindowEntity.Window, (window: Window) => window.owner)
-	windows: Relation<Window>[];
+  @OneToMany(() => WindowEntity.Window, (window: Window) => window.owner)
+  windows: Relation<Window>[];
 }

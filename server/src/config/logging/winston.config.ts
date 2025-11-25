@@ -2,20 +2,20 @@ import os from 'node:os';
 import { addColors, format } from 'winston';
 
 type LogFormatterOptions = {
-	useColors?: boolean;
+  useColors?: boolean;
 };
 
 const { combine, timestamp, errors, splat, printf } = format;
 const DEFAULT_TIMESTAMP_FORMAT = 'YYYY-MM-DDTHH:mm:ss';
 
 const LOG_LEVEL_COLORS: Record<string, string> = {
-	error: 'red bold',
-	warn: 'yellow',
-	info: 'blue',
-	http: 'cyan',
-	verbose: 'white',
-	debug: 'magenta',
-	silly: 'gray',
+  error: 'red bold',
+  warn: 'yellow',
+  info: 'blue',
+  http: 'cyan',
+  verbose: 'white',
+  debug: 'magenta',
+  silly: 'gray',
 };
 
 addColors(LOG_LEVEL_COLORS);
@@ -29,35 +29,35 @@ const levelColorizer = format.colorize();
  * @returns winston 포맷 컴바이너
  */
 export const createLogFormat = (options: LogFormatterOptions = {}) => {
-	const { useColors = false } = options;
+  const { useColors = false } = options;
 
-	return combine(
-		timestamp({ format: DEFAULT_TIMESTAMP_FORMAT }),
-		errors({ stack: true }),
-		splat() /* 추가 인수를 배열로 포맷팅 (...args) */,
-		printf(
-			(info: {
-				level: unknown;
-				message: unknown;
-				timestamp?: unknown;
-				stack?: string;
-				context?: unknown;
-				[key: string]: unknown;
-			}) => {
-				const { level, message, timestamp: time, stack, context, ...rest } = info;
+  return combine(
+    timestamp({ format: DEFAULT_TIMESTAMP_FORMAT }),
+    errors({ stack: true }),
+    splat() /* 추가 인수를 배열로 포맷팅 (...args) */,
+    printf(
+      (info: {
+        level: unknown;
+        message: unknown;
+        timestamp?: unknown;
+        stack?: string;
+        context?: unknown;
+        [key: string]: unknown;
+      }) => {
+        const { level, message, timestamp: time, stack, context, ...rest } = info;
 
-				const levelLabel = formatLevelLabel(level, useColors);
-				const timeLabel = resolveTimestamp(time);
-				const base = `[${levelLabel}] ${timeLabel}`;
+        const levelLabel = formatLevelLabel(level, useColors);
+        const timeLabel = resolveTimestamp(time);
+        const base = `[${levelLabel}] ${timeLabel}`;
 
-				const contextLabel = stringifyContext(context);
-				const payload = resolvePayload(message, stack);
-				const metadata = stringifyMetadata(rest as Record<string, unknown>);
+        const contextLabel = stringifyContext(context);
+        const payload = resolvePayload(message, stack);
+        const metadata = stringifyMetadata(rest as Record<string, unknown>);
 
-				return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}${os.EOL}${os.EOL}`;
-			},
-		),
-	);
+        return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}${os.EOL}${os.EOL}`;
+      },
+    ),
+  );
 };
 
 /**
@@ -66,7 +66,7 @@ export const createLogFormat = (options: LogFormatterOptions = {}) => {
  * @returns 로그 레벨 문자열 (개발 모드일 때는 debug(기본값), 운영 모드일 때는 info)
  */
 export const resolveLogLevel = (): string => {
-	return process.env.LOG_LEVEL ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');
+  return process.env.LOG_LEVEL ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');
 };
 
 /**
@@ -76,11 +76,11 @@ export const resolveLogLevel = (): string => {
  * @returns 문자열화된 컨텍스트
  */
 const stringifyContext = (input: unknown): string => {
-	if (input === undefined || input === null) {
-		return '';
-	}
+  if (input === undefined || input === null) {
+    return '';
+  }
 
-	return typeof input === 'string' ? input : JSON.stringify(input);
+  return typeof input === 'string' ? input : JSON.stringify(input);
 };
 
 /**
@@ -90,24 +90,24 @@ const stringifyContext = (input: unknown): string => {
  * @returns 직렬화된 메타데이터 문자열
  */
 const stringifyMetadata = (metadata: Record<string, unknown>): string => {
-	const entries = Object.entries(metadata);
+  const entries = Object.entries(metadata);
 
-	if (entries.length === 0) {
-		return '';
-	}
+  if (entries.length === 0) {
+    return '';
+  }
 
-	return ` ${JSON.stringify(Object.fromEntries(entries))}`;
+  return ` ${JSON.stringify(Object.fromEntries(entries))}`;
 };
 
 const formatLevelLabel = (level: unknown, useColors: boolean): string => {
-	const baseLevel = normalizeLevel(level);
-	const normalized = baseLevel.toUpperCase();
+  const baseLevel = normalizeLevel(level);
+  const normalized = baseLevel.toUpperCase();
 
-	if (!useColors) {
-		return normalized;
-	}
+  if (!useColors) {
+    return normalized;
+  }
 
-	return levelColorizer.colorize(baseLevel, normalized);
+  return levelColorizer.colorize(baseLevel, normalized);
 };
 
 /**
@@ -117,38 +117,38 @@ const formatLevelLabel = (level: unknown, useColors: boolean): string => {
  * @returns 정규화된 로그 레벨
  */
 const normalizeLevel = (level: unknown): string => {
-	if (typeof level === 'string' && level.length > 0) {
-		return level;
-	}
+  if (typeof level === 'string' && level.length > 0) {
+    return level;
+  }
 
-	if (level === null || level === undefined) {
-		return 'UNKNOWN';
-	}
+  if (level === null || level === undefined) {
+    return 'UNKNOWN';
+  }
 
-	if (typeof level === 'object' && 'toString' in level) {
-		const value = (level as { toString: () => unknown }).toString();
-		if (typeof value === 'string' && value.length > 0) {
-			return value;
-		}
-	}
+  if (typeof level === 'object' && 'toString' in level) {
+    const value = (level as { toString: () => unknown }).toString();
+    if (typeof value === 'string' && value.length > 0) {
+      return value;
+    }
+  }
 
-	return 'UNKNOWN';
+  return 'UNKNOWN';
 };
 
 const resolveTimestamp = (time?: unknown): string => {
-	if (typeof time === 'string' && time.length > 0) {
-		return time;
-	}
+  if (typeof time === 'string' && time.length > 0) {
+    return time;
+  }
 
-	return new Date().toISOString().slice(0, 19);
+  return new Date().toISOString().slice(0, 19);
 };
 
 const resolvePayload = (message: unknown, stack?: string): string => {
-	if (typeof stack === 'string') {
-		return stack;
-	}
-	if (typeof message === 'string') {
-		return message;
-	}
-	return JSON.stringify(message);
+  if (typeof stack === 'string') {
+    return stack;
+  }
+  if (typeof message === 'string') {
+    return message;
+  }
+  return JSON.stringify(message);
 };

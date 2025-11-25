@@ -2,40 +2,40 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 
 @Entity('system_status')
 export class SystemStatus {
-	@PrimaryGeneratedColumn('uuid')
-	id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-	@Column({ default: false })
-	isBooted: boolean;
+  @Column({ default: false })
+  isBooted: boolean;
 
-	@Column({ default: false })
-	isFileSystemMounted: boolean;
+  @Column({ default: false })
+  isFileSystemMounted: boolean;
 
-	@Column({ default: false })
-	isNetworkOnline: boolean;
+  @Column({ default: false })
+  isNetworkOnline: boolean;
 
-	@Column({ default: false })
-	isUserSessionActive: boolean;
+  @Column({ default: false })
+  isUserSessionActive: boolean;
 
-	@Column({ type: 'int', default: 0 })
-	activeProcesses: number;
+  @Column({ type: 'int', default: 0 })
+  activeProcesses: number;
 
-	@Column({ type: 'int', default: 0 })
-	activeWindows: number;
+  @Column({ type: 'int', default: 0 })
+  activeWindows: number;
 
-	@Column({ type: 'varchar', length: 128, default: 'init' })
-	lastEvent: string;
+  @Column({ type: 'varchar', length: 128, default: 'init' })
+  lastEvent: string;
 
-	@Column({ type: 'json', nullable: true })
-	kernelInfo?: {
-		version: string;
-		uptime: number;
-		loadAvg?: [number, number, number];
-	};
+  @Column({ type: 'json', nullable: true })
+  kernelInfo?: {
+    version: string;
+    uptime: number;
+    loadAvg?: [number, number, number];
+  };
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

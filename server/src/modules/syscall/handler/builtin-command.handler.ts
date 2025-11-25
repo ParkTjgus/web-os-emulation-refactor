@@ -8,27 +8,27 @@ import { SystemCommandService } from '../../system-command/system-command.servic
 */
 @Injectable()
 export class BuiltinCommandHandler implements ICommandHandler {
-	constructor(private readonly systemCommandService: SystemCommandService) {}
+  constructor(private readonly systemCommandService: SystemCommandService) {}
 
-	// 이 핸들러가 처리할 명령어 목록을 정의합니다.
-	readonly commands = ['echo', 'shutdown', 'date', 'help', 'uname', 'clear'];
+  // 이 핸들러가 처리할 명령어 목록을 정의합니다.
+  readonly commands = ['echo', 'shutdown', 'date', 'help', 'uname', 'clear'];
 
-	// eslint-disable-next-line @typescript-eslint/require-await
-	async execute(command: string, data: string): Promise<string> {
-		switch (command.toLowerCase()) {
-			case 'echo':
-				return data;
+  // eslint-disable-next-line @typescript-eslint/require-await
+  async execute(command: string, data: string): Promise<string> {
+    switch (command.toLowerCase()) {
+      case 'echo':
+        return data;
 
-			case 'shutdown':
-				// 비동기적으로 restart 호출
-				void this.systemCommandService.restartSystem();
-				return 'restarting... you need to wait(poll) until server has booted';
+      case 'shutdown':
+        // 비동기적으로 restart 호출
+        void this.systemCommandService.restartSystem();
+        return 'restarting... you need to wait(poll) until server has booted';
 
-			case 'date':
-				return new Date().toLocaleString();
+      case 'date':
+        return new Date().toLocaleString();
 
-			case 'help':
-				return `Available commands:
+      case 'help':
+        return `Available commands:
                         echo <text>   - Print text
                         date          - Show current date
                         pwd           - Print working directory
@@ -45,15 +45,15 @@ export class BuiltinCommandHandler implements ICommandHandler {
                         shutdown      - Shutdown system
                     `;
 
-			case 'uname':
-				// 커널 이름, 호스트 이름, 커널 릴리스, 커널 버전, 머신 아키텍처 등
-				return 'os-web-emulation 0.1.0 web22_host 2025-11-x 0.1.0 x86_64';
+      case 'uname':
+        // 커널 이름, 호스트 이름, 커널 릴리스, 커널 버전, 머신 아키텍처 등
+        return 'os-web-emulation 0.1.0 web22_host 2025-11-x 0.1.0 x86_64';
 
-			case 'clear':
-				return 'CLEAR'; // FE에서 특별 처리
+      case 'clear':
+        return 'CLEAR'; // FE에서 특별 처리
 
-			default:
-				return `[BuiltinCommandHandler Handler] 알 수 없는 명령어: ${command}`;
-		}
-	}
+      default:
+        return `[BuiltinCommandHandler Handler] 알 수 없는 명령어: ${command}`;
+    }
+  }
 }

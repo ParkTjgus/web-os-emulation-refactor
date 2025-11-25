@@ -7,29 +7,29 @@ import type { Relation } from 'typeorm';
 
 @Entity('processes')
 export class Process {
-	@PrimaryGeneratedColumn('uuid')
-	id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-	@ManyToOne(() => UserEntity.User, (user: User) => user.processes, { onDelete: 'CASCADE' })
-	owner: Relation<User>;
+  @ManyToOne(() => UserEntity.User, (user: User) => user.processes, { onDelete: 'CASCADE' })
+  owner: Relation<User>;
 
-	@ManyToOne(() => ApplicationEntity.Application, (application: Application) => application.processes, {
-		onDelete: 'CASCADE',
-	})
-	application: Relation<Application>;
+  @ManyToOne(() => ApplicationEntity.Application, (application: Application) => application.processes, {
+    onDelete: 'CASCADE',
+  })
+  application: Relation<Application>;
 
-	@Column({ default: 'running' })
-	status: 'running' | 'stopped' | 'sleeping' | 'zombie';
+  @Column({ default: 'running' })
+  status: 'running' | 'stopped' | 'sleeping' | 'zombie';
 
-	@Column({ type: 'int', nullable: true })
-	pid?: number;
+  @Column({ type: 'int', nullable: true })
+  pid?: number;
 
-	@Column('json', { nullable: true })
-	metadata?: Record<string, unknown>;
+  @Column('json', { nullable: true })
+  metadata?: Record<string, unknown>;
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

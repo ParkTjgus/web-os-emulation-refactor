@@ -1,68 +1,68 @@
 interface GuiEventBase {
-	type: string;
-	message?: string;
-	timeStamp?: string;
-	username?: string;
+  type: string;
+  message?: string;
+  timeStamp?: string;
+  username?: string;
 }
 
 interface ConnectedEvent extends GuiEventBase {
-	type: 'connected';
-	sessionId: string;
+  type: 'connected';
+  sessionId: string;
 }
 
 interface WindowCreatedEvent extends GuiEventBase {
-	type: 'window_created';
-	userId: string;
-	openedWindowId: string;
+  type: 'window_created';
+  userId: string;
+  openedWindowId: string;
 }
 
 interface WindowUpdatedEvent extends GuiEventBase {
-	type: 'window_updated';
-	updatedWindowId: string;
-	window: {
-		id: string;
-		type: string;
-		position: { x: number; y: number };
-		size: { width: number; height: number };
-		zIndex: number;
-		isMinimized: boolean;
-		isMaximized: boolean;
-		isFocused: boolean;
-		title?: string;
-	};
+  type: 'window_updated';
+  updatedWindowId: string;
+  window: {
+    id: string;
+    type: string;
+    position: { x: number; y: number };
+    size: { width: number; height: number };
+    zIndex: number;
+    isMinimized: boolean;
+    isMaximized: boolean;
+    isFocused: boolean;
+    title?: string;
+  };
 }
 
 interface WindowDeletedEvent extends GuiEventBase {
-	type: 'window_deleted';
-	deletedWindowId: string;
+  type: 'window_deleted';
+  deletedWindowId: string;
 }
 
 interface WindowStateEvent extends GuiEventBase {
-	type: 'window_state';
-	status?: number;
-	windows: WindowState[];
+  type: 'window_state';
+  status?: number;
+  windows: WindowState[];
 }
 
 interface LegacyEventData {
-	windowId?: string;
-	title?: string;
-	appName?: string;
-	x?: number;
-	y?: number;
-	width?: number;
-	height?: number;
-	zIndex?: number;
-	username?: string;
-	timestamp?: number;
+  windowId?: string;
+  title?: string;
+  appName?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  zIndex?: number;
+  username?: string;
+  timestamp?: number;
 }
 
 export type GuiEvent =
-	| ConnectedEvent
-	| WindowCreatedEvent
-	| WindowUpdatedEvent
-	| WindowDeletedEvent
-	| WindowStateEvent
-	| LegacyEvent;
+  | ConnectedEvent
+  | WindowCreatedEvent
+  | WindowUpdatedEvent
+  | WindowDeletedEvent
+  | WindowStateEvent
+  | LegacyEvent;
 
 type GuiEventWithWindow = Extract<GuiEvent, { window: unknown }>;
 export type GuiEventWindowPayload = GuiEventWithWindow['window'];

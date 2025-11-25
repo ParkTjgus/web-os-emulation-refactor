@@ -8,15 +8,15 @@ import { Process } from '@entities/process.entity';
 import { User } from '@entities/user.entity';
 
 @Module({
-	imports: [
-		TypeOrmModule.forFeature([
-			SystemStatus, // SystemStatusRepository
-			Process, // ProcessRepository
-			User, // UserRepository
-		]),
-	],
-	controllers: [SystemCommandController],
-	providers: [SystemCommandService],
-	exports: [SystemCommandService],
+  imports: [
+    TypeOrmModule.forFeature([
+      SystemStatus, // SystemStatusRepository
+      Process, // ProcessRepository
+      User, // UserRepository
+    ]),
+  ],
+  controllers: [SystemCommandController],
+  providers: [SystemCommandService],
+  exports: [SystemCommandService],
 })
 export class SystemCommandModule {}

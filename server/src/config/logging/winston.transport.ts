@@ -6,14 +6,14 @@ import DailyRotateFile from 'winston-daily-rotate-file';
 import { createLogFormat } from './winston.config';
 
 type TransportFactoryOptions = {
-	level: string;
-	consoleLevel?: string;
-	logDirectory?: string;
-	enableFileTransport?: boolean;
-	fileNamePattern?: string;
-	datePattern?: string;
-	maxSize?: string;
-	maxFiles?: string;
+  level: string;
+  consoleLevel?: string;
+  logDirectory?: string;
+  enableFileTransport?: boolean;
+  fileNamePattern?: string;
+  datePattern?: string;
+  maxSize?: string;
+  maxFiles?: string;
 };
 
 const LOG_DIRECTORY_FALLBACK = path.join(process.cwd(), 'logs');
@@ -28,9 +28,9 @@ const DEFAULT_MAX_FILES = '14d';
  * @param target 생성할 디렉터리 경로
  */
 const ensureDirectory = (target: string) => {
-	if (!existsSync(target)) {
-		mkdirSync(target, { recursive: true });
-	}
+  if (!existsSync(target)) {
+    mkdirSync(target, { recursive: true });
+  }
 };
 
 /**
@@ -40,10 +40,10 @@ const ensureDirectory = (target: string) => {
  * @returns winston 콘솔 트랜스포트
  */
 const createConsole = (level: string) =>
-	new transports.Console({
-		level,
-		format: createLogFormat({ useColors: true }),
-	});
+  new transports.Console({
+    level,
+    format: createLogFormat({ useColors: true }),
+  });
 
 /**
  * 일별 회전 파일 트랜스포트를 생성한다.
@@ -52,26 +52,26 @@ const createConsole = (level: string) =>
  * @returns winston daily rotate file 트랜스포트
  */
 const createDailyRotateFileTransport = ({
-	level,
-	logDirectory,
-	fileNamePattern = DEFAULT_FILE_NAME_PATTERN,
-	datePattern = DEFAULT_DATE_PATTERN,
-	maxSize = DEFAULT_MAX_SIZE,
-	maxFiles = DEFAULT_MAX_FILES,
+  level,
+  logDirectory,
+  fileNamePattern = DEFAULT_FILE_NAME_PATTERN,
+  datePattern = DEFAULT_DATE_PATTERN,
+  maxSize = DEFAULT_MAX_SIZE,
+  maxFiles = DEFAULT_MAX_FILES,
 }: TransportFactoryOptions) => {
-	const dirname = logDirectory ?? LOG_DIRECTORY_FALLBACK;
-	ensureDirectory(dirname);
+  const dirname = logDirectory ?? LOG_DIRECTORY_FALLBACK;
+  ensureDirectory(dirname);
 
-	return new DailyRotateFile({
-		level,
-		dirname,
-		filename: fileNamePattern,
-		datePattern,
-		zippedArchive: true,
-		maxSize,
-		maxFiles,
-		format: createLogFormat(),
-	});
+  return new DailyRotateFile({
+    level,
+    dirname,
+    filename: fileNamePattern,
+    datePattern,
+    zippedArchive: true,
+    maxSize,
+    maxFiles,
+    format: createLogFormat(),
+  });
 };
 
 /**
@@ -81,14 +81,14 @@ const createDailyRotateFileTransport = ({
  * @returns 트랜스포트 배열
  */
 export const createTransports = (options: TransportFactoryOptions): Transport[] => {
-	const consoleLevel = options.consoleLevel ?? options.level;
-	const transportsList: Transport[] = [createConsole(consoleLevel)];
+  const consoleLevel = options.consoleLevel ?? options.level;
+  const transportsList: Transport[] = [createConsole(consoleLevel)];
 
-	if (options.enableFileTransport ?? true) {
-		transportsList.push(createDailyRotateFileTransport(options));
-	}
+  if (options.enableFileTransport ?? true) {
+    transportsList.push(createDailyRotateFileTransport(options));
+  }
 
-	return transportsList;
+  return transportsList;
 };
 
 export const LOG_DIRECTORY = LOG_DIRECTORY_FALLBACK;

@@ -3,7 +3,7 @@ import { WindowApplication } from '@/types/window';
 import { TerminalApp } from '@/components/terminal/TerminalApp';
 
 const componentMap: Record<string, ComponentType<WindowApplication>> = {
-	terminal: TerminalApp,
+  terminal: TerminalApp,
 };
 
 /**
@@ -12,5 +12,5 @@ const componentMap: Record<string, ComponentType<WindowApplication>> = {
  * @returns 해당하는 React Component
  */
 export const getContentComponent = (appName: string): ComponentType<WindowApplication> => {
-	return componentMap[appName.toLowerCase()] || TerminalApp;
+  return componentMap[appName.toLowerCase()] || TerminalApp;
 };

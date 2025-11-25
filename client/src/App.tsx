@@ -8,9 +8,9 @@ import { handleGuiEvent } from '@/utils/sse/handleGuiEvent';
 import { useInitialWindows } from '@/hooks/windows/useInitialWindows';
 
 function App() {
-	useSseClient(sseUrl, handleGuiEvent);
-	useInitialWindows(userName);
-	return <RouterProvider router={router} />;
+  useSseClient(sseUrl, handleGuiEvent);
+  useInitialWindows(userName);
+  return <RouterProvider router={router} />;
 }
 
 export default App;
