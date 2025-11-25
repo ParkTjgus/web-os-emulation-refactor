@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository, ObjectLiteral } from 'typeorm'; // ObjectLiteral 임포트 위치 정리
+import { ObjectLiteral, Repository } from 'typeorm'; // ObjectLiteral 임포트 위치 정리
 import { SystemCommandService } from './system-command.service';
 import { SystemStatus } from '@entities/system-status.entity';
 import { Process } from '@entities/process.entity';
@@ -166,7 +166,9 @@ describe('SystemCommandService', () => {
 
 			await service.bootSystem();
 
-			const saveCall = systemStatusRepo.save?.mock.calls[0]?.[0] as SystemStatus;
+			const mockCalls = systemStatusRepo.save?.mock.calls;
+			const firstCall = mockCalls?.[0] as unknown[];
+			const saveCall = firstCall?.[0] as SystemStatus;
 			expect(saveCall.kernelInfo).toEqual({
 				version: '0.1.0-sim',
 				uptime: 0,
@@ -291,7 +293,9 @@ describe('SystemCommandService', () => {
 			expect(processRepo.save).toHaveBeenCalledTimes(2);
 			expect(processRepo.remove).toHaveBeenCalledTimes(2);
 
-			const firstSaveCall = processRepo.save?.mock.calls[0]?.[0] as Process;
+			const processMockCalls = processRepo.save?.mock.calls;
+			const processFirstCall = processMockCalls?.[0] as unknown[];
+			const firstSaveCall = processFirstCall?.[0] as Process;
 			expect(firstSaveCall.status).toBe('stopped');
 
 			expect(result).toEqual({
@@ -376,7 +380,9 @@ describe('SystemCommandService', () => {
 
 			await service.shutdownSystem();
 
-			const saveCall = systemStatusRepo.save?.mock.calls[0]?.[0] as SystemStatus;
+			const mockCalls = systemStatusRepo.save?.mock.calls;
+			const firstCall = mockCalls?.[0] as unknown[];
+			const saveCall = firstCall?.[0] as SystemStatus;
 			expect(saveCall.isBooted).toBe(false);
 			expect(saveCall.isFileSystemMounted).toBe(false);
 			expect(saveCall.isNetworkOnline).toBe(false);
