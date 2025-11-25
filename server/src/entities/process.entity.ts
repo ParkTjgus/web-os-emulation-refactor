@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import type { User } from '@entities/user.entity';
 import type { Application } from '@entities/application.entity';
 import * as UserEntity from '@entities/user.entity';
@@ -25,7 +25,7 @@ export class Process {
 	pid?: number;
 
 	@Column('json', { nullable: true })
-	metadata?: any;
+	metadata?: Record<string, unknown>;
 
 	@CreateDateColumn()
 	createdAt: Date;
