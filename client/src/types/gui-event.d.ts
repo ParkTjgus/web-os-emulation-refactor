@@ -37,6 +37,18 @@ interface WindowDeletedEvent extends GuiEventBase {
   deletedWindowId: string;
 }
 
+interface WindowState {
+  id: string;
+  type: string;
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  zIndex: number;
+  isMinimized: boolean;
+  isMaximized: boolean;
+  isFocused: boolean;
+  title?: string;
+}
+
 interface WindowStateEvent extends GuiEventBase {
   type: 'window_state';
   status?: number;
@@ -56,7 +68,12 @@ interface LegacyEventData {
   timestamp?: number;
 }
 
-export type GuiEvent =
+interface LegacyEvent extends GuiEventBase {
+  type: 'legacy';
+  data?: LegacyEventData;
+}
+
+type GuiEvent =
   | ConnectedEvent
   | WindowCreatedEvent
   | WindowUpdatedEvent
@@ -65,4 +82,6 @@ export type GuiEvent =
   | LegacyEvent;
 
 type GuiEventWithWindow = Extract<GuiEvent, { window: unknown }>;
-export type GuiEventWindowPayload = GuiEventWithWindow['window'];
+type GuiEventWindowPayload = GuiEventWithWindow['window'];
+
+export type { GuiEvent, GuiEventWindowPayload };
