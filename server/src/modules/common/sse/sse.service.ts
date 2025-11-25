@@ -21,7 +21,8 @@ export class SseService {
 	 * @param res - Response 객체
 	 */
 	addSubscriber(userName: string, res: Response): void {
-		const sessionId = uuidv4();
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-call
+		const sessionId = String(uuidv4());
 
 		// 채널의 구독자 배열 가져오기
 		const userNameSubscribers = this.subscribers.get(userName) || [];
@@ -82,7 +83,7 @@ export class SseService {
 	 * @param data - 전송할 데이터 (JSON으로 직렬화됨)
 	 * @param excludeSessionId - 제외할 세션 ID (자신의 세션)
 	 */
-	broadcast(userName: string, data: any, excludeSessionId?: string): void {
+	broadcast(userName: string, data: unknown, excludeSessionId?: string): void {
 		const userNameSubscribers = this.subscribers.get(userName);
 		if (!userNameSubscribers || userNameSubscribers.length === 0) return;
 
