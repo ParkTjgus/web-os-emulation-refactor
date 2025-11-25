@@ -3,21 +3,35 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-	globalIgnores(['dist']),
+	{
+		ignores: ['dist/', 'node_modules/'],
+	},
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [
 			js.configs.recommended,
-			tseslint.configs.recommended,
+			...tseslint.configs.recommended,
 			reactHooks.configs['recommended-latest'],
 			reactRefresh.configs.vite,
+			eslintPluginPrettierRecommended,
 		],
 		languageOptions: {
 			ecmaVersion: 2020,
 			globals: globals.browser,
 		},
+		rules: {
+			'no-console': 'warn',
+			'@typescript-eslint/no-explicit-any': 'error',
+		}
 	},
+	{
+		files: ['**/*.spec.ts'],
+		rules: {
+			'@typescript-eslint/no-explicit-any': 'off',
+		},
+	}
 ]);
