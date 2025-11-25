@@ -10,6 +10,7 @@ import { useInitialWindows } from '@/hooks/windows/useInitialWindows';
 function App() {
   useSseClient(sseUrl, handleGuiEvent);
   useInitialWindows(userName);
+
   return <RouterProvider router={router} />;
 }
 

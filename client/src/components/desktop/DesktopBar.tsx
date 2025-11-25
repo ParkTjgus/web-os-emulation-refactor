@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import WindowCard from './WindowCard';
 import { useWindowStore } from '@/store/windowStore';
@@ -11,6 +11,7 @@ export function DesktopBar() {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000);
+
     return () => clearInterval(timer);
   }, []);
 

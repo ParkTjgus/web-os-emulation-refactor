@@ -1,4 +1,4 @@
-import { useRef, useMemo, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { sendClientEvent } from '@/apis/eventApi';
 import { GuiEventData } from '@/types/guiEventData';
 
@@ -26,7 +26,7 @@ export function useThrottledEventSender(throttleMs: number = 16) {
         }
 
         // sendClientEvent 호출 시, windowId와 data를 정확하게 전달
-        sendClientEvent(eventType, windowId, data);
+        void sendClientEvent(eventType, windowId, data);
         lastTimeRef.current = now;
       } else {
         // 이벤트 무시

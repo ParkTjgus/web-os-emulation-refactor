@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { X, Minus, Square, Copy } from 'lucide-react';
+import { Copy, Minus, Square, X } from 'lucide-react';
 import { WindowProps } from '@/types/window';
 import { useWindowHandlers } from '@/hooks/windows/useWindowHandlers';
 

@@ -48,6 +48,7 @@ export const formatWindowList = (apiResult: WindowListResponse): string[] => {
 
   if (windows.length === 0) {
     lines.push(`${COLOR_HEADER}No active windows found.${COLOR_RESET}`);
+
     return lines;
   }
 
@@ -67,6 +68,7 @@ export const formatWindowList = (apiResult: WindowListResponse): string[] => {
     .map((h) => {
       // 너비 맞춤 함수
       const pad = h.align === 'R' ? String.prototype.padStart : String.prototype.padEnd;
+
       return pad.call(h.name, h.width, ' ');
     })
     .join(' | ');
@@ -94,6 +96,7 @@ export const formatWindowList = (apiResult: WindowListResponse): string[] => {
     const dataLine = rowData
       .map((d, index) => {
         const pad = headers[index].align === 'R' ? String.prototype.padStart : String.prototype.padEnd;
+
         // 값에 색상 코드와 리셋 코드를 포함하여 출력
         return `${d.color}${pad.call(d.value, d.width + (d.value.length - d.value.toString().length), ' ')}${COLOR_RESET}`;
       })

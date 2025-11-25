@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconProps } from '@/types/desktop';
 
 export function Icon({ id, name, icon: IconComponent, x, y, isSelected, onSelect, onDoubleClick }: IconProps) {
@@ -9,12 +9,17 @@ export function Icon({ id, name, icon: IconComponent, x, y, isSelected, onSelect
   const lastUpdateTime = useRef(0);
 
   useEffect(() => {
-    if (!isDragging) return;
+    if (!isDragging) {
+      return;
+    }
 
     const handleMouseMove = (e: MouseEvent) => {
       const now = Date.now();
+
       // 16ms마다 업데이트 (약 60fps)
-      if (now - lastUpdateTime.current < 16) return;
+      if (now - lastUpdateTime.current < 16) {
+        return;
+      }
 
       lastUpdateTime.current = now;
       const newX = e.clientX - dragOffset.x;
@@ -39,10 +44,15 @@ export function Icon({ id, name, icon: IconComponent, x, y, isSelected, onSelect
   }, [isDragging, dragOffset]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0) {
+      return;
+    }
 
     const rect = iconRef.current?.getBoundingClientRect();
-    if (!rect) return;
+
+    if (!rect) {
+      return;
+    }
 
     setDragOffset({
       x: e.clientX - rect.left,

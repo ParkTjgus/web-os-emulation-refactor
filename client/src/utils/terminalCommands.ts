@@ -3,15 +3,15 @@ import { ExecuteFn } from '@/types/fetch';
 import type { PollingHelpers } from '@/types/polling';
 import { handleSyscallCommand } from './handle/handleSyscallCommand';
 import {
-  handleSystemStatusCommand,
   handleSystemBootCommand,
-  handleSystemShutdownCommand,
   handleSystemRestartCommand,
+  handleSystemShutdownCommand,
+  handleSystemStatusCommand,
 } from './handle/handleSystemCommand';
 import {
-  handleWindowOpenCommand,
-  handleWindowListCommand,
   handleWindowCloseCommand,
+  handleWindowListCommand,
+  handleWindowOpenCommand,
 } from './handle/handleWindowCommand';
 import { userName } from '@/constants/constants';
 
@@ -82,6 +82,7 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
     window_open: async (term, args) => {
       if (!args) {
         term.writeln('\x1b[1;31mUsage: window_open <terminal|notepad|settings>\x1b[0m');
+
         return;
       }
 
@@ -93,6 +94,7 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
     window_close: async (term, args) => {
       if (!args) {
         term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
+
         return;
       }
 
@@ -101,8 +103,10 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 
       if (!windowId || !username) {
         term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
+
         return;
       }
+
       await handleWindowCloseCommand(execute, term, windowId, username);
     },
   };

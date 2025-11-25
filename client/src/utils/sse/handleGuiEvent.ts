@@ -13,20 +13,25 @@ import { GuiEventWindowPayload } from '@/types/gui-event';
 async function syncWindowsFromServer() {
   try {
     const response = await windowListAPI();
+
     if (!(response instanceof Response)) {
       console.error('[SSE] windowListAPI 호출 결과가 Response가 아닙니다.', response);
+
       return;
     }
 
     const responseData = await response.json().catch((err) => {
       console.error('[SSE] windowListAPI 응답 JSON 파싱 실패', err);
+
       return null;
     });
 
     /* 응답 구조: { status, message, timestamp, data: { windows: [...] } } */
     const windows = responseData?.data?.windows;
+
     if (!Array.isArray(windows)) {
       console.error('[SSE] windowListAPI 응답에 windows가 없습니다.', responseData);
+
       return;
     }
 
@@ -42,7 +47,9 @@ async function syncWindowsFromServer() {
 function convertServerWindowToClient(
   serverWindow: GuiEventWindowPayload,
 ): ReturnType<typeof useWindowStore.getState>['windows'][0] | null {
-  if (!serverWindow) return null;
+  if (!serverWindow) {
+    return null;
+  }
 
   const windowId = String(serverWindow.id);
   const windowTitle = serverWindow.title || serverWindow.type;
@@ -72,6 +79,7 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
         useSessionStore.getState().setSessionId(event.sessionId);
         console.log(`[SSE] connected - session: ${event.sessionId}`);
       }
+
       break;
     }
 
@@ -83,8 +91,10 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
       if (!event.windows) {
         console.warn('[SSE] window_state 이벤트에 windows가 없어 REST 재조회합니다.');
         await syncWindowsFromServer();
+
         return;
       }
+
       store.setWindowsFromServer(event.windows);
       break;
     }
@@ -97,6 +107,7 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
       if (!event.openedWindowId) {
         console.warn('[SSE] window_created 이벤트에 openedWindowId가 없어 REST 재조회합니다.');
         await syncWindowsFromServer();
+
         return;
       }
 
@@ -105,9 +116,9 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
 
         /* zIndex가 있으면 diff 업데이트, 없으면 전체 재조회 */
         if (typeof firstWindow.zIndex === 'number') {
-          const windowData: GuiEvent['window'] = {
-            id: firstWindow.id,
-            type: firstWindow.type,
+          const windowData = {
+            id: String(firstWindow.id),
+            type: String(firstWindow.type),
             position: firstWindow.position,
             size: firstWindow.size,
             zIndex: firstWindow.zIndex,
@@ -117,10 +128,12 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
             title: firstWindow.content || firstWindow.type,
           };
 
-          const clientWindow = convertServerWindowToClient(windowData);
+          const clientWindow = convertServerWindowToClient(windowData as GuiEventWindowPayload);
+
           if (clientWindow) {
             const state = store;
             const exists = state.windows.some((w) => w.id === clientWindow.id);
+
             if (!exists) {
               store.createWindow(
                 clientWindow.id,
@@ -142,6 +155,7 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
         // window 배열이 없으면 전체 재조회
         await syncWindowsFromServer();
       }
+
       break;
     }
 
@@ -152,10 +166,12 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
       if (!event.window || !event.updatedWindowId) {
         console.warn('[SSE] window_updated 이벤트에 window 정보가 없어 REST 재조회합니다.');
         await syncWindowsFromServer();
+
         return;
       }
 
       const clientWindow = convertServerWindowToClient(event.window);
+
       if (clientWindow) {
         store.updateWindowFromServer({
           windowId: clientWindow.id,
@@ -168,6 +184,7 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
           isMaximized: clientWindow.isMaximized,
         });
       }
+
       break;
     }
 
@@ -178,6 +195,7 @@ export async function handleGuiEvent(event: GuiEvent): Promise<void> {
       if (!event.deletedWindowId) {
         console.warn('[SSE] window_deleted 이벤트에 deletedWindowId가 없어 REST 재조회합니다.');
         await syncWindowsFromServer();
+
         return;
       }
 

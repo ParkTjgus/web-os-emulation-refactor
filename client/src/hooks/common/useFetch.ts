@@ -11,6 +11,7 @@ export const useFetch = <T = unknown, P = unknown>() => {
 
     try {
       const result = params !== undefined ? await apiFn(params) : await apiFn();
+
       if (!(result instanceof Response)) {
         return { data: result as T, error: null };
       }
@@ -25,6 +26,7 @@ export const useFetch = <T = unknown, P = unknown>() => {
           error: data?.error ?? 'Error',
         };
         setError(error);
+
         return { data: null, error };
       }
 
@@ -36,6 +38,7 @@ export const useFetch = <T = unknown, P = unknown>() => {
         error: 'NetworkError',
       };
       setError(error);
+
       return { data: null, error };
     } finally {
       setLoading(false);

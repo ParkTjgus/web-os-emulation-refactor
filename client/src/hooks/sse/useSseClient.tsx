@@ -1,5 +1,5 @@
 import { GuiEvent } from '@/types/gui-event';
-import { useEffect, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 // 재연결 시도 간격 (밀리초)
 const RECONNECT_INTERVAL_MS = 2000;
@@ -24,8 +24,10 @@ export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) 
   const connect = useCallback(() => {
     if (eventSourceRef.current && eventSourceRef.current.readyState === EventSource.OPEN) {
       console.debug('[SSE] connection이 이미 열려있습니다. 새로운 연결을 시도하지 않습니다.');
+
       return;
     }
+
     // 기존 연결 정리
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
@@ -45,7 +47,7 @@ export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) 
         // 메시지가 정상적으로 수신되었으므로, 에러 카운트 리셋
         reconnectAttemptsRef.current = 0;
 
-        const payload = JSON.parse(e.data);
+        const payload = JSON.parse(String(e.data)) as GuiEvent;
         // 실제 이벤트 처리
         onMessage(payload);
       } catch (error) {
@@ -58,6 +60,7 @@ export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) 
     newEventSource.onopen = () => {
       //console.log('[SSE] Connection established successfully. Resetting attempts.');
       reconnectAttemptsRef.current = 0;
+
       // 성공 시, 재연결 타이머가 실행 중이었다면 취소
       if (reconnectTimerRef.current !== null) {
         clearTimeout(reconnectTimerRef.current);
@@ -92,6 +95,7 @@ export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) 
     return () => {
       //console.log('[SSE] Component unmounting. Closing connection.');
       eventSourceRef.current?.close();
+
       if (reconnectTimerRef.current !== null) {
         clearTimeout(reconnectTimerRef.current);
       }

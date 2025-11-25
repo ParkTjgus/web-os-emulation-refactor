@@ -1,10 +1,10 @@
 import type { Terminal as XTerm } from '@xterm/xterm';
-import { windowOpenAPI, windowListAPI, windowCloseAPI } from '@/apis/windowApi';
+import { windowCloseAPI, windowListAPI, windowOpenAPI } from '@/apis/windowApi';
 import { ExecuteFn } from '@/types/fetch';
 import { handleApiResult } from '@utils/handle/handleApi';
 import { formatWindowList } from '@/utils/formatFunctions';
 import { UseFetchResult } from '@/types/fetch';
-import type { WindowOpenResponse, WindowListResponse, WindowCloseResponse } from '@/types/response';
+import type { WindowCloseResponse, WindowListResponse, WindowOpenResponse } from '@/types/response';
 import { v4 as uuidv4 } from 'uuid';
 import { userName } from '@/constants/constants';
 import { useWindowStore } from '@/store/windowStore';
@@ -26,6 +26,7 @@ export const handleWindowOpenCommand = async (
 
     if (!username || !type) {
       term?.writeln(`\x1b[1;31mUsage: window_open <username> <terminal|notepad|settings>\x1b[0m`);
+
       return;
     }
 
@@ -51,7 +52,9 @@ export const handleWindowOpenCommand = async (
     const result = (await execute(windowOpenAPI, params)) as UseFetchResult<WindowOpenResponse> | undefined;
     const status = handleApiResult(result, term, 'Failed to open window at server');
 
-    if (!status) return;
+    if (!status) {
+      return;
+    }
 
     term?.writeln(`\x1b[1;38;2;96;165;250m${status.openedWindowId}번 윈도우가 열렸습니다.\x1b[0m`);
   } catch (error) {
@@ -69,7 +72,9 @@ export const handleWindowListCommand = async (execute: ExecuteFn, term: XTerm | 
     const result = (await execute(windowListAPI)) as UseFetchResult<WindowListResponse> | undefined;
     const apiResult = handleApiResult(result, term, 'Failed to fetch window list');
 
-    if (!apiResult) return;
+    if (!apiResult) {
+      return;
+    }
 
     const formattedLines = formatWindowList(apiResult);
     formattedLines.forEach((line) => {
@@ -97,7 +102,9 @@ export const handleWindowCloseCommand = async (
       | undefined;
     const status = handleApiResult(result, term, 'Failed to close window at server');
 
-    if (!status) return;
+    if (!status) {
+      return;
+    }
 
     term?.writeln(`\x1b[1;38;2;96;165;250m${status.deletedWindowId}번 윈도우를 닫습니다.\x1b[0m`);
   } catch (error) {

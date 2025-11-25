@@ -1,4 +1,4 @@
-import { Terminal, FileText, Settings, LucideIcon } from 'lucide-react';
+import { FileText, LucideIcon, Settings, Terminal } from 'lucide-react';
 
 const WINDOW_ICONS: Record<string, LucideIcon> = {
   terminal: Terminal,

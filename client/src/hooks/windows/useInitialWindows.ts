@@ -21,6 +21,7 @@ export const useInitialWindows = (username: string) => {
 
       if (error || !data) {
         console.error('윈도우 로딩 실패:', error);
+
         return;
       }
 
@@ -31,11 +32,13 @@ export const useInitialWindows = (username: string) => {
       if (!Array.isArray(windows)) {
         console.error('윈도우 로딩 실패: windows 배열이 없습니다.', data);
         setWindowsFromServer([]);
+
         return;
       }
+
       setWindowsFromServer(windows);
     };
 
-    loadWindows();
-  }, [username]);
+    void loadWindows();
+  }, [username, execute, setWindowsFromServer]);
 };

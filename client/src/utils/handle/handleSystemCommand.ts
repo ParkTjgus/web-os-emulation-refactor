@@ -1,10 +1,10 @@
 import type { Terminal as XTerm } from '@xterm/xterm';
-import { getSystemStatusAPI, bootSystemAPI, shutdownSystemAPI, restartSystemAPI } from '@/apis/api';
+import { bootSystemAPI, getSystemStatusAPI, restartSystemAPI, shutdownSystemAPI } from '@/apis/api';
 import { ExecuteFn } from '@/types/fetch';
 import { handleApiResult } from '@utils/handle/handleApi';
 import { formatSystemStatus } from '@/utils/formatFunctions';
 import { UseFetchResult } from '@/types/fetch';
-import type { SystemStatusResponse, SystemCommandResponse } from '@/types/response';
+import type { SystemCommandResponse, SystemStatusResponse } from '@/types/response';
 import { PollingHelpers } from '@/types/polling';
 import { parseCommandParams } from '@utils/parseCommandParams';
 
@@ -18,7 +18,9 @@ export const handleSystemStatusCommand = async (execute: ExecuteFn, term: XTerm 
     const result = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
     const status = handleApiResult(result, term, 'Failed to fetch system status');
 
-    if (!status) return;
+    if (!status) {
+      return;
+    }
 
     const formattedLines = formatSystemStatus(status).split('\n');
     formattedLines.forEach((line) => {
@@ -44,15 +46,20 @@ export const handleSystemBootCommand = async (
     const result = (await execute(bootSystemAPI)) as UseFetchResult<SystemCommandResponse> | undefined;
     const response = handleApiResult(result, term, 'Failed to boot system');
 
-    if (!response) return;
+    if (!response) {
+      return;
+    }
 
     const statusResult = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
     const currentStatus = handleApiResult(statusResult, term, 'Failed to fetch system status');
 
-    if (!currentStatus) return;
+    if (!currentStatus) {
+      return;
+    }
 
     if (currentStatus.isBooted) {
       term?.writeln(`\x1b[1;32m${response.message}\x1b[0m`);
+
       return;
     }
 
@@ -97,15 +104,20 @@ export const handleSystemShutdownCommand = async (
     const result = (await execute(shutdownSystemAPI, params)) as UseFetchResult<SystemCommandResponse> | undefined;
     const response = handleApiResult(result, term, 'Failed to shutdown system');
 
-    if (!response) return;
+    if (!response) {
+      return;
+    }
 
     const statusResult = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
     const currentStatus = handleApiResult(statusResult, term, 'Failed to fetch system status');
 
-    if (!currentStatus) return;
+    if (!currentStatus) {
+      return;
+    }
 
     if (!currentStatus.isBooted) {
       term?.writeln(`\x1b[1;32m${response.message}\x1b[0m`);
+
       return;
     }
 
@@ -148,15 +160,20 @@ export const handleSystemRestartCommand = async (
     const result = (await execute(restartSystemAPI, params)) as UseFetchResult<SystemCommandResponse> | undefined;
     const response = handleApiResult(result, term, 'Failed to restart system');
 
-    if (!response) return;
+    if (!response) {
+      return;
+    }
 
     const statusResult = (await execute(getSystemStatusAPI)) as UseFetchResult<SystemStatusResponse> | undefined;
     const currentStatus = handleApiResult(statusResult, term, 'Failed to fetch system status');
 
-    if (!currentStatus) return;
+    if (!currentStatus) {
+      return;
+    }
 
     if (currentStatus.isBooted) {
       term?.writeln(`\x1b[1;32m${response.message}\x1b[0m`);
+
       return;
     }
 

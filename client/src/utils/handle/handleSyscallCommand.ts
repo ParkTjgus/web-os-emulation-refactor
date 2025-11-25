@@ -26,12 +26,15 @@ export const handleSyscallCommand = async (
     const result = (await execute(executeSyscallAPI, request)) as UseFetchResult<SyscallResponse> | undefined;
     const response = handleApiResult(result, term, `Failed to execute ${command}`);
 
-    if (!response) return;
+    if (!response) {
+      return;
+    }
 
     if (response.output === 'CLEAR') {
       term?.clear();
       term?.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
       term?.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
+
       return;
     }
 

@@ -15,6 +15,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   setWindowsFromServer: (serverWindows: WindowListResponse['windows']) => {
     if (!Array.isArray(serverWindows)) {
       console.error('서버 윈도우 데이터가 배열이 아닙니다.', serverWindows);
+
       return;
     }
 
@@ -26,12 +27,14 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       const { id, type, position, size, zIndex, isMinimized, isMaximized, isFocused, content } = serverWindow;
 
       const windowId = String(id);
-      const windowTitle = typeof content === 'string' && content.length > 0 ? content : type;
+      const windowTitle = typeof content === 'string' && content.length > 0 ? content : String(type);
 
-      const contentComponent = getContentComponent(type);
-      maxZ = Math.max(maxZ, zIndex ?? 0);
+      const contentComponent = getContentComponent(String(type));
+      maxZ = Math.max(maxZ, Number(zIndex ?? 0));
 
-      if (isFocused) activeId = windowId;
+      if (isFocused) {
+        activeId = windowId;
+      }
 
       loadedWindows.push({
         id: windowId,
@@ -59,11 +62,13 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
     set((state) => ({
       windows: state.windows.map((w) => {
-        if (w.id !== windowId) return w;
+        if (w.id !== windowId) {
+          return w;
+        }
 
         return {
           ...w,
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
           ...Object.fromEntries(Object.entries(patch).filter(([_, value]) => value !== undefined)),
         };
       }),
@@ -89,6 +94,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 
     if (state.windows.some((w) => w.id === windowId)) {
       console.error('윈도우가 이미 존재합니다.', windowId);
+
       return windowId;
     }
 
@@ -141,7 +147,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   focusWindow: (id) =>
     set((state) => {
       const targetWindow = state.windows.find((w) => w.id === id);
-      if (!targetWindow) return state;
+
+      if (!targetWindow) {
+        return state;
+      }
 
       const newZIndex = state.maxZIndex + 1;
 
@@ -183,7 +192,9 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   maximizeWindow: (id) =>
     set((state) => ({
       windows: state.windows.map((w) => {
-        if (w.id !== id) return w;
+        if (w.id !== id) {
+          return w;
+        }
 
         if (w.isMaximized) {
           return {
@@ -220,7 +231,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   restoreWindow: (id) => {
     set((state) => {
       const targetWindow = state.windows.find((w) => w.id === id);
-      if (!targetWindow) return state;
+
+      if (!targetWindow) {
+        return state;
+      }
 
       const newZIndex = state.maxZIndex + 1;
 

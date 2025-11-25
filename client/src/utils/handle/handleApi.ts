@@ -15,16 +15,19 @@ export const handleApiResult = <T>(
 ): T | null => {
   if (!result) {
     term?.writeln(`\x1b[1;31mError: ${errorMessage}\x1b[0m`);
+
     return null;
   }
 
   if (result.error) {
     term?.writeln(`\x1b[1;31mError: ${result.error.message}\x1b[0m`);
+
     return null;
   }
 
   if (!result.data) {
     term?.writeln(`\x1b[1;31mError: ${errorMessage}\x1b[0m`);
+
     return null;
   }
 

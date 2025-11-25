@@ -1,5 +1,5 @@
 import { ApiFn } from '@/types/fetch';
-import { WindowOpenResponse, WindowListResponse, WindowCloseResponse } from '@/types/response';
+import { WindowCloseResponse, WindowListResponse, WindowOpenResponse } from '@/types/response';
 import { objectToQueryString } from '@/utils/objectToQueryString';
 import { API_BASE_URL } from '@/constants/constants';
 import { windowDto } from '@/types/response';

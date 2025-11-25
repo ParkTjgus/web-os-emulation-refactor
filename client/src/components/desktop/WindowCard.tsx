@@ -28,13 +28,15 @@ const WindowCard = ({ window }: WindowCardProps) => {
 
   const handleToggleMinimize = async (e: React.MouseEvent) => {
     e.stopPropagation();
+
     if (window.isMinimized) {
-      handleRestore();
+      void handleRestore();
     } else {
       const { focusWindow } = useWindowStore.getState();
       focusWindow(window.id);
 
       const currentWindow = useWindowStore.getState().windows.find((w) => w.id === window.id);
+
       if (currentWindow) {
         try {
           await executeWindowUpdate(windowUpdateAPI, {
@@ -52,7 +54,7 @@ const WindowCard = ({ window }: WindowCardProps) => {
 
   const handleCloseClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    handleClose(e);
+    void handleClose(e);
   };
 
   return (

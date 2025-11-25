@@ -8,6 +8,7 @@ export function WindowManager() {
     <div className="w-full h-full bg-transparent">
       {windows.map((window) => {
         const ContentComponent = window.content;
+
         return (
           <WindowComponent
             key={window.id}

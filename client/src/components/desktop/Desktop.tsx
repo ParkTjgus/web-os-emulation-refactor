@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Terminal, FileText, Folder } from 'lucide-react';
+import { FileText, Folder, Terminal } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Icon } from '@/components/commonComponents/Icon';
 import { IconData } from '@/types/desktop';
@@ -7,7 +7,7 @@ import { WindowManager } from '@/components/windowManager/WindowManager';
 import { userName } from '@/constants/constants';
 import { windowOpenAPI } from '@/apis/windowApi';
 import { useFetch } from '@/hooks/common/useFetch';
-import type { WindowOpenResponse, windowDto } from '@/types/response';
+import type { windowDto, WindowOpenResponse } from '@/types/response';
 
 const INITIAL_ICONS: IconData[] = [
   { id: '1', name: 'Terminal', icon: Terminal, x: 20, y: 20 },
@@ -30,7 +30,9 @@ export function Desktop() {
   };
 
   const openServerWindow = async (iconType: string) => {
-    if (isOpeningWindow) return;
+    if (isOpeningWindow) {
+      return;
+    }
 
     const windowTypeMap: Record<string, windowDto['type'] | undefined> = {
       Terminal: 'terminal',
@@ -39,8 +41,10 @@ export function Desktop() {
     };
 
     const normalizedType = windowTypeMap[iconType];
+
     if (!normalizedType) {
       console.warn(`지원되지 않는 아이콘 타입입니다: ${iconType}`);
+
       return;
     }
 
@@ -72,6 +76,7 @@ export function Desktop() {
 
       if (error || !data) {
         console.error('윈도우 생성 실패:', error ?? 'unknown error');
+
         return;
       }
 
@@ -90,6 +95,7 @@ export function Desktop() {
       // status가 200이 아니거나 openedWindowId가 없으면 에러 처리
       if (responseStatus !== 200 || !responseData.openedWindowId) {
         console.error('윈도우 생성 실패:', responseData.message ?? 'unknown error');
+
         return;
       }
 
