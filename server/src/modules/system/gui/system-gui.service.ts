@@ -14,13 +14,10 @@ export class SystemGuiService {
     if (data) {
       if (isMouseEventData(eventType, data)) {
         // data.x, data.y, data.button 사용 가능
-        console.log(`Mouse: x=${data.x}, y=${data.y}, button=${data?.button}`);
       } else if (isDragEventData(eventType, data)) {
         // data.deltaX, data.deltaY 사용 가능
-        console.log(`Drag: deltaX=${data.deltaX}, deltaY=${data.deltaY}`);
       } else if (isKeyEventData(eventType, data)) {
         // data.key 사용 가능
-        console.log(`Key: ${data.key}`);
       }
     }
 

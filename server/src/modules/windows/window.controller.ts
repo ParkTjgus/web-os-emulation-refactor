@@ -67,6 +67,7 @@ export class WindowController {
   })
   async getWindow(@Query('username') username: string, @Query('sessionId') sessionId?: string) {
     const result = await this.windowService.getWindowsByUsername(username);
+
     return this.handleServiceResult(result, sessionId);
   }
 
@@ -114,6 +115,7 @@ export class WindowController {
   })
   async createWindows(@Body() createWindowsDto: CreateWindowsDto) {
     const result = await this.windowService.createWindows(createWindowsDto);
+
     return this.handleServiceResult(result, createWindowsDto.sessionId);
   }
 
@@ -147,6 +149,7 @@ export class WindowController {
   })
   async updateWindow(@Body() updateWindowDto: UpdateWindowDto) {
     const result = await this.windowService.updateWindow(updateWindowDto);
+
     return this.handleServiceResult(result, updateWindowDto.sessionId);
   }
 
@@ -187,6 +190,7 @@ export class WindowController {
     @Query('sessionId') sessionId?: string,
   ) {
     const result = await this.windowService.deleteWindow(windowId, username);
+
     return this.handleServiceResult(result, sessionId);
   }
 }

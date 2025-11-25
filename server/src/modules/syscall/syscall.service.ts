@@ -27,6 +27,7 @@ export class SyscallService {
         if (this.commandMap.has(command)) {
           console.warn(`경고: 명령어 "${command}"가 여러 핸들러에 중복 등록되었습니다.`);
         }
+
         this.commandMap.set(command.toLowerCase(), handler);
       }
     }
@@ -50,6 +51,7 @@ export class SyscallService {
     // 2. 찾은 핸들러의 execute 메서드를 호출합니다.
     try {
       const result = await handler.execute(command, data);
+
       return result;
     } catch (error) {
       if (error instanceof Error) {

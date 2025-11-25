@@ -29,6 +29,7 @@ export class SystemStatusService {
    */
   async initializeSystemStatus(): Promise<SystemStatus> {
     const existing = await this.repo.findOne({ where: {} });
+
     if (!existing) {
       return this.repo.save({
         isBooted: false,
@@ -40,6 +41,7 @@ export class SystemStatusService {
         lastEvent: 'init',
       });
     }
+
     return existing;
   }
 
@@ -53,15 +55,19 @@ export class SystemStatusService {
    */
   async updatePartial(update: Partial<SystemStatus>): Promise<SystemStatus> {
     const status = await this.getStatus();
+
     if (!status) {
       throw new Error('SystemStatus가 초기화되지 않았습니다.');
     }
+
     await this.repo.update(status.id, update);
 
     const updated = await this.getStatus();
+
     if (!updated) {
       throw new Error('SystemStatus가 업데이트되지 않았습니다.');
     }
+
     return updated;
   }
 

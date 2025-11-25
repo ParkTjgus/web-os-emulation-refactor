@@ -551,6 +551,7 @@ describe('FileSystemHandler', () => {
       const mockRunInContext = jest.fn(function (this: any, context: any) {
         // scriptContent에 있는 console.log("hello world")를 실행하는 것을 시뮬레이션
         context.console.log('hello world');
+
         return undefined;
       });
 

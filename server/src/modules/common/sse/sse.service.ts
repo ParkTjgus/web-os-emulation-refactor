@@ -21,7 +21,6 @@ export class SseService {
    * @param res - Response 객체
    */
   addSubscriber(userName: string, res: Response): void {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     const sessionId = String(uuidv4());
 
     // 채널의 구독자 배열 가져오기
@@ -63,7 +62,10 @@ export class SseService {
    */
   removeSubscriber(userName: string, res: Response): void {
     const userNameSubscribers = this.subscribers.get(userName);
-    if (!userNameSubscribers) return;
+
+    if (!userNameSubscribers) {
+      return;
+    }
 
     const filtered = userNameSubscribers.filter((subscriber) => subscriber.res !== res);
 
@@ -85,7 +87,10 @@ export class SseService {
    */
   broadcast(userName: string, data: unknown, excludeSessionId?: string): void {
     const userNameSubscribers = this.subscribers.get(userName);
-    if (!userNameSubscribers || userNameSubscribers.length === 0) return;
+
+    if (!userNameSubscribers || userNameSubscribers.length === 0) {
+      return;
+    }
 
     const message = `data: ${JSON.stringify(data)}\n\n`;
 
@@ -93,6 +98,7 @@ export class SseService {
       // 자신의 세션은 제외
       if (excludeSessionId && sessionId === excludeSessionId) {
         console.log(`세션 ${sessionId} 제외 (송신자)\n`);
+
         return;
       }
 
@@ -100,6 +106,7 @@ export class SseService {
       if (res.socket?.destroyed || !res.socket?.writable) {
         console.log(`닫힌 소켓: ${sessionId}\n`);
         this.removeSubscriber(userName, res);
+
         return;
       }
 

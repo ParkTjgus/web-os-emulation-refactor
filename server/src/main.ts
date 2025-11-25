@@ -37,6 +37,7 @@ async function osEmulation() {
   SwaggerModule.setup('api', app, document);
 
   const systemStatusService = app.get(SystemStatusService);
+
   try {
     await systemStatusService.initializeSystemStatus();
   } catch (error) {

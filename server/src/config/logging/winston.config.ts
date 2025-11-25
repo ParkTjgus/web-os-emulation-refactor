@@ -1,5 +1,6 @@
 import os from 'node:os';
 import { addColors, format } from 'winston';
+import type { Logform } from 'winston';
 
 type LogFormatterOptions = {
   useColors?: boolean;
@@ -28,7 +29,7 @@ const levelColorizer = format.colorize();
  * @param options.useColors 컬러 사용 여부
  * @returns winston 포맷 컴바이너
  */
-export const createLogFormat = (options: LogFormatterOptions = {}) => {
+const createLogFormat = (options: LogFormatterOptions = {}): Logform.Format => {
   const { useColors = false } = options;
 
   return combine(
@@ -65,7 +66,7 @@ export const createLogFormat = (options: LogFormatterOptions = {}) => {
  *
  * @returns 로그 레벨 문자열 (개발 모드일 때는 debug(기본값), 운영 모드일 때는 info)
  */
-export const resolveLogLevel = (): string => {
+const resolveLogLevel = (): string => {
   return process.env.LOG_LEVEL ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');
 };
 
@@ -127,6 +128,7 @@ const normalizeLevel = (level: unknown): string => {
 
   if (typeof level === 'object' && 'toString' in level) {
     const value = (level as { toString: () => unknown }).toString();
+
     if (typeof value === 'string' && value.length > 0) {
       return value;
     }
@@ -147,8 +149,12 @@ const resolvePayload = (message: unknown, stack?: string): string => {
   if (typeof stack === 'string') {
     return stack;
   }
+
   if (typeof message === 'string') {
     return message;
   }
+
   return JSON.stringify(message);
 };
+
+export { createLogFormat, resolveLogLevel };

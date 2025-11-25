@@ -21,6 +21,7 @@ export class FileSystemHandler implements ICommandHandler {
       await fs.access(this.currentDirFile);
       const content = await fs.readFile(this.currentDirFile, 'utf-8');
       const directories: CurrentDirectories = JSON.parse(content) as CurrentDirectories;
+
       return directories[this.userId] || `/home/user1`;
     } catch {
       return `/home/user1`;
@@ -47,11 +48,13 @@ export class FileSystemHandler implements ICommandHandler {
   // ────────────────────────────────
   private virtualToRealPath(virtualPath: string): string {
     const relativePath = virtualPath.replace(`/home/user1`, '');
+
     return path.join(this.userDirectory, relativePath);
   }
 
   private realToVirtualPath(realPath: string): string {
     const relativePath = path.relative(this.userDirectory, realPath);
+
     return path.posix.join(`/home/user1`, relativePath);
   }
 
@@ -95,7 +98,10 @@ export class FileSystemHandler implements ICommandHandler {
           return `Error: 알 수 없는 명령어 - ${command}`;
       }
     } catch (error) {
-      if (error instanceof Error) return `Error: ${error.message}`;
+      if (error instanceof Error) {
+        return `Error: ${error.message}`;
+      }
+
       return 'Error: 알 수 없는 오류가 발생했습니다.';
     }
   } // ────────────────────────────────
@@ -103,24 +109,32 @@ export class FileSystemHandler implements ICommandHandler {
   // ────────────────────────────────
 
   private async handleCd(currentDir: string, data: string): Promise<string> {
-    if (!data.trim()) return 'Error: cd 명령어는 디렉토리 경로가 필요합니다.';
+    if (!data.trim()) {
+      return 'Error: cd 명령어는 디렉토리 경로가 필요합니다.';
+    }
 
     let newVirtualPath: string;
+
     try {
       newVirtualPath = this.normalizePath(currentDir, data);
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const newRealPath = this.virtualToRealPath(newVirtualPath);
 
     try {
       const stats = await fs.stat(newRealPath);
-      if (!stats.isDirectory()) return `Error: '${data}'는 디렉토리가 아닙니다.`;
+
+      if (!stats.isDirectory()) {
+        return `Error: '${data}'는 디렉토리가 아닙니다.`;
+      }
     } catch {
       return `Error: 디렉토리 '${data}'를 찾을 수 없습니다.`;
     }
 
     await this.saveCurrentDirectory(newVirtualPath);
+
     return `현재 디렉토리가 '${newVirtualPath}'로 변경되었습니다.`;
   }
 
@@ -130,59 +144,85 @@ export class FileSystemHandler implements ICommandHandler {
   }
 
   private async handleCat(currentDir: string, data: string): Promise<string> {
-    if (!data.trim()) return 'Error: cat 명령어는 파일명이 필요합니다.';
+    if (!data.trim()) {
+      return 'Error: cat 명령어는 파일명이 필요합니다.';
+    }
 
     let filePath: string;
+
     try {
       filePath = this.normalizePath(currentDir, data);
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const realPath = this.virtualToRealPath(filePath);
 
     try {
       return await fs.readFile(realPath, 'utf-8');
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT') return `Error: 파일 '${data}'를 찾을 수 없습니다.`;
-      if (code === 'EISDIR') return `Error: '${data}'는 디렉토리입니다.`;
+
+      if (code === 'ENOENT') {
+        return `Error: 파일 '${data}'를 찾을 수 없습니다.`;
+      }
+
+      if (code === 'EISDIR') {
+        return `Error: '${data}'는 디렉토리입니다.`;
+      }
+
       throw error;
     }
   }
 
   private async handleLs(currentDir: string, data: string): Promise<string> {
     let targetPath: string;
+
     try {
       targetPath = data.trim() ? this.normalizePath(currentDir, data) : currentDir;
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const realPath = this.virtualToRealPath(targetPath);
 
     try {
       const files = await fs.readdir(realPath, { withFileTypes: true });
-      if (files.length === 0) return '(빈 디렉토리)';
+
+      if (files.length === 0) {
+        return '(빈 디렉토리)';
+      }
+
       return files.map((f) => (f.isDirectory() ? `${f.name}/` : f.name)).join('\n');
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT') return `Error: 디렉토리 '${data || currentDir}'를 찾을 수 없습니다.`;
+
+      if (code === 'ENOENT') {
+        return `Error: 디렉토리 '${data || currentDir}'를 찾을 수 없습니다.`;
+      }
+
       throw error;
     }
   }
 
   private async handleMkdir(currentDir: string, data: string): Promise<string> {
-    if (!data.trim()) return 'Error: mkdir 명령어는 디렉토리명이 필요합니다.';
+    if (!data.trim()) {
+      return 'Error: mkdir 명령어는 디렉토리명이 필요합니다.';
+    }
 
     let newDirPath: string;
+
     try {
       newDirPath = this.normalizePath(currentDir, data);
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const realPath = this.virtualToRealPath(newDirPath);
 
     try {
       await fs.mkdir(realPath, { recursive: true });
+
       return `디렉토리 '${data}'를 생성했습니다.`;
     } catch (error) {
       return `Error: 디렉토리 생성 실패 - ${(error as Error).message}`;
@@ -190,51 +230,68 @@ export class FileSystemHandler implements ICommandHandler {
   }
 
   private async handleRm(currentDir: string, data: string): Promise<string> {
-    if (!data.trim()) return 'Error: rm 명령어는 파일 또는 디렉토리명이 필요합니다.';
+    if (!data.trim()) {
+      return 'Error: rm 명령어는 파일 또는 디렉토리명이 필요합니다.';
+    }
 
     let targetPath: string;
+
     try {
       targetPath = this.normalizePath(currentDir, data);
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const realPath = this.virtualToRealPath(targetPath);
 
     try {
       const stats = await fs.stat(realPath);
+
       if (stats.isDirectory()) {
         await fs.rm(realPath, { recursive: true, force: true });
+
         return `디렉토리 '${data}'를 삭제했습니다.`;
       } else {
         await fs.unlink(realPath);
+
         return `파일 '${data}'를 삭제했습니다.`;
       }
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT') return `Error: '${data}'를 찾을 수 없습니다.`;
+
+      if (code === 'ENOENT') {
+        return `Error: '${data}'를 찾을 수 없습니다.`;
+      }
+
       return `Error: 삭제 실패 - ${(error as Error).message}`;
     }
   }
 
   private async handleWrite(currentDir: string, data: string): Promise<string> {
     const parts = data.split(' ');
-    if (parts.length < 2) return 'Error: write 명령어는 "write [파일명] [내용]" 형식이 필요합니다.';
+
+    if (parts.length < 2) {
+      return 'Error: write 명령어는 "write [파일명] [내용]" 형식이 필요합니다.';
+    }
 
     const fileName = parts[0];
     const content = parts.slice(1).join(' ');
 
     let filePath: string;
+
     try {
       filePath = this.normalizePath(currentDir, fileName);
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const realPath = this.virtualToRealPath(filePath);
 
     try {
       await fs.mkdir(path.dirname(realPath), { recursive: true });
       // 디렉토리가 이미 있어도 문제 없음 → recursive: true 덕분에 아무런 영향을 주지 않고 그냥 넘어갑니다.
       await fs.writeFile(realPath, content, 'utf-8');
+
       return `파일 '${fileName}'에 내용을 작성했습니다.`;
     } catch (error) {
       return `Error: 파일 쓰기 실패 - ${(error as Error).message}`;
@@ -242,29 +299,38 @@ export class FileSystemHandler implements ICommandHandler {
   }
 
   private async handleExec(currentDir: string, data: string): Promise<string> {
-    if (!data.trim()) return 'Error: exec 명령어는 실행할 .js 또는 .ejs 파일 경로가 필요합니다.';
+    if (!data.trim()) {
+      return 'Error: exec 명령어는 실행할 .js 또는 .ejs 파일 경로가 필요합니다.';
+    }
 
     let targetPath = data.trim();
+
     if (!targetPath.endsWith('.ejs') && !targetPath.endsWith('.js')) {
       targetPath += '.js'; // 기본값은 js로 주기로 함
     }
 
     let virtualPath: string;
+
     try {
       virtualPath = this.normalizePath(currentDir, targetPath);
     } catch (err) {
       return `Error: ${(err as Error).message}`;
     }
+
     const realPath = this.virtualToRealPath(virtualPath);
 
     try {
       const stat = await fs.stat(realPath);
-      if (!stat.isFile()) return `Error: '${data}'는 실행 가능한 파일이 아닙니다.`;
+
+      if (!stat.isFile()) {
+        return `Error: '${data}'는 실행 가능한 파일이 아닙니다.`;
+      }
     } catch {
       return `Error: '${data}' 파일을 찾을 수 없습니다.`;
     }
 
     let scriptContent: string;
+
     try {
       scriptContent = await fs.readFile(realPath, 'utf-8');
     } catch (error) {
@@ -292,11 +358,15 @@ export class FileSystemHandler implements ICommandHandler {
       const context = vm.createContext(sandbox);
       await Promise.resolve(script.runInContext(context, { timeout: 2000 }));
 
-      if (sandbox.output.length > 0) return sandbox.output.join('\n');
+      if (sandbox.output.length > 0) {
+        return sandbox.output.join('\n');
+      }
+
       if (sandbox.result !== null) {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
         return typeof sandbox.result === 'object' ? JSON.stringify(sandbox.result, null, 2) : String(sandbox.result);
       }
+
       return '(출력 없음)';
     } catch (error) {
       return `Error: JS 실행 중 오류 발생 - ${(error as Error).message}`;

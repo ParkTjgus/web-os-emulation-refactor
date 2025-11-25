@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import type Transport from 'winston/lib/winston/transports';
 import { transports } from 'winston';
-import type Transport from 'winston-transport';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import { createLogFormat } from './winston.config';
 

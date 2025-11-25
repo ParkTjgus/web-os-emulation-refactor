@@ -79,6 +79,7 @@ export class WindowService {
 
     // 사용자 조회
     const user = await this.findUserByUsername(username);
+
     if (!user) {
       return this.getUserNotFoundResponse(username);
     }
@@ -173,6 +174,7 @@ export class WindowService {
 
     // 사용자 조회
     const user = await this.findUserByUsername(username);
+
     if (!user) {
       return this.getUserNotFoundResponse(username);
     }
@@ -239,6 +241,7 @@ export class WindowService {
   async deleteWindow(windowId: string, username: string) {
     // 사용자 조회
     const user = await this.findUserByUsername(username);
+
     if (!user) {
       return this.getUserNotFoundResponse(username);
     }

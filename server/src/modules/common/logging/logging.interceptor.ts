@@ -138,9 +138,11 @@ export class LoggingInterceptor implements NestInterceptor {
       if (typeof maybeWithStatus.status === 'number') {
         return maybeWithStatus.status;
       }
+
       if (typeof maybeWithStatus.statusCode === 'number') {
         return maybeWithStatus.statusCode;
       }
+
       if (typeof maybeWithStatus.getStatus === 'function') {
         return maybeWithStatus.getStatus();
       }
@@ -156,8 +158,14 @@ export class LoggingInterceptor implements NestInterceptor {
    * @returns 예외 메시지
    */
   private getErrorMessage(error: unknown): string {
-    if (error instanceof Error) return error.message;
-    if (typeof error === 'string') return error;
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    if (typeof error === 'string') {
+      return error;
+    }
+
     try {
       return JSON.stringify(error);
     } catch {

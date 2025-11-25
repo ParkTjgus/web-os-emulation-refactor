@@ -52,13 +52,19 @@ export class SystemCommandService {
 
   async shutdownSystem(username?: string) {
     const system = await this.systemStatusRepo.findOne({ where: {} });
-    if (!system || !system.isBooted) throw new HttpException('System not booted', HttpStatus.BAD_REQUEST);
+
+    if (!system || !system.isBooted) {
+      throw new HttpException('System not booted', HttpStatus.BAD_REQUEST);
+    }
 
     // 유저 프로세스 종료 + 삭제
     if (username) {
       const user = await this.userRepo.findOne({ where: { username } });
       console.log(user);
-      if (user) await this.terminateProcesses(user.id);
+
+      if (user) {
+        await this.terminateProcesses(user.id);
+      }
     }
 
     system.isBooted = false;
@@ -83,10 +89,16 @@ export class SystemCommandService {
 
   async restartSystem(username?: string) {
     const shutdownResult = await this.shutdownSystem(username);
-    if (shutdownResult.status !== 200) return shutdownResult;
+
+    if (shutdownResult.status !== 200) {
+      return shutdownResult;
+    }
 
     const bootingResult = await this.bootSystem();
-    if (bootingResult.status !== 200) return bootingResult;
+
+    if (bootingResult.status !== 200) {
+      return bootingResult;
+    }
 
     return {
       status: 200,

@@ -22,6 +22,7 @@ export class BuiltinCommandHandler implements ICommandHandler {
       case 'shutdown':
         // 비동기적으로 restart 호출
         void this.systemCommandService.restartSystem();
+
         return 'restarting... you need to wait(poll) until server has booted';
 
       case 'date':

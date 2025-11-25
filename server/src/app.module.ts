@@ -9,6 +9,7 @@ import { SystemCommandModule } from '@/modules/system-command/system-command.mod
 import { SyscallModule } from '@/modules/syscall/syscall.module';
 import { SseModule } from './modules/common/sse/sse.module';
 import { WindowModule } from './modules/windows/window.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
