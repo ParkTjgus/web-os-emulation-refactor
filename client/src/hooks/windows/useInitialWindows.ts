@@ -26,7 +26,7 @@ export const useInitialWindows = (username: string) => {
 
 			// 응답 구조: { status, message, timestamp, data: { windows: [...] } }
 			const responseData = data as { data?: WindowListResponse } & WindowListResponse;
-			const windows = responseData?.data?.windows || responseData?.windows;
+			const windows = responseData?.data?.windows;
 
 			if (!Array.isArray(windows)) {
 				console.error('윈도우 로딩 실패: windows 배열이 없습니다.', data);

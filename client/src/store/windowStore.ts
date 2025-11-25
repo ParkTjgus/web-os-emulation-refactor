@@ -12,7 +12,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
 	 * 서버에서 윈도우 목록을 로드하여 FE store를 완전히 동기화
 	 * 초기 로딩 및 SSE 이벤트 후 전체 목록 재조회 시 사용
 	 */
-	setWindowsFromServer: (serverWindows: WindowListResponse['windows']) => {
+	setWindowsFromServer: (serverWindows: WindowListResponse['data']['windows']) => {
 		if (!Array.isArray(serverWindows)) {
 			console.error('서버 윈도우 데이터가 배열이 아닙니다.', serverWindows);
 			return;
