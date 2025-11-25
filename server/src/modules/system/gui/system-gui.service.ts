@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { GuiEventDto, isMouseEventData, isDragEventData, isKeyEventData } from './dto/gui-event.dto';
+import { GuiEventDto, isDragEventData, isKeyEventData, isMouseEventData } from './dto/gui-event.dto';
 import { GuiResponseDto } from './dto/gui-response.dto';
 
 @Injectable()
@@ -7,7 +7,7 @@ export class SystemGuiService {
 	/**
 	 * GUI 이벤트 처리 (이벤트 수집만)
 	 */
-	async handleGuiEvent(dto: GuiEventDto): Promise<GuiResponseDto> {
+	handleGuiEvent(dto: GuiEventDto): GuiResponseDto {
 		const { userName, eventType, windowId, data } = dto;
 
 		// 타입 가드 타입 체크만 하고 딱히 막지는 않음..
@@ -42,7 +42,7 @@ export class SystemGuiService {
 	/**
 	 * 이벤트 로그 조회 (TODO: 로깅 테이블 구현 후) -> 이거는 시스템 로그 구현할지 이벤트 로그 구현할지 아니면 구현 포기 할건지 얘기가 필요
 	 */
-	async getEventLogs(_userName: string, _eventType?: string, _limit: number = 100): Promise<Record<string, unknown>> {
+	getEventLogs(_userName: string, _eventType?: string, _limit: number = 100): Record<string, unknown> {
 		return {
 			status: 'success',
 			logs: [],
