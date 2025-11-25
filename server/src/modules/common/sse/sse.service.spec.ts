@@ -48,7 +48,7 @@ describe('SseService', () => {
 			service.addSubscriber('testUser', mockRes1);
 			service.addSubscriber('testUser', mockRes2);
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
 			const subscribers = (service as any).subscribers.get('testUser') as Response[];
 			expect(subscribers).toHaveLength(2);
 		});
@@ -64,7 +64,7 @@ describe('SseService', () => {
 			service.addSubscriber('testUser', mockRes);
 			service.removeSubscriber('testUser', mockRes);
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
 			const subscribers = (service as any).subscribers.get('testUser') as Response[] | undefined;
 			expect(subscribers).toBeUndefined();
 		});
@@ -129,7 +129,7 @@ describe('SseService', () => {
 			service.addSubscriber('testUser', mockRes);
 			service.broadcast('testUser', { test: 'data' });
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
 			const subscribers = (service as any).subscribers.get('testUser') as Response[] | undefined;
 			expect(subscribers).toBeUndefined();
 
@@ -156,7 +156,7 @@ describe('SseService', () => {
 				closeCallback();
 			}
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
 			const subscribers = (service as any).subscribers.get('testUser') as Response[] | undefined;
 			expect(subscribers).toBeUndefined();
 		});

@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsOptional, IsObject } from 'class-validator';
+import { IsEnum, IsObject, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 // 이벤트 타입별 데이터 인터페이스

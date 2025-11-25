@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ICommandHandler, CurrentDirectories } from '../interfaces/command-handler.interface';
+import { CurrentDirectories, ICommandHandler } from '../interfaces/command-handler.interface';
 
 import * as fs from 'fs/promises';
 import * as path from 'path';

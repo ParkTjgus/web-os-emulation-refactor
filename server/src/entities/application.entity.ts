@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import type { Process } from '@entities/process.entity';
 import type { Window } from '@entities/window.entity';
 import * as ProcessEntity from '@entities/process.entity';
