@@ -1,6 +1,5 @@
 import os from 'node:os';
-import type { TransformableInfo } from 'logform';
-import { format, addColors } from 'winston';
+import { addColors, format } from 'winston';
 
 type LogFormatterOptions = {
 	useColors?: boolean;
@@ -36,19 +35,28 @@ export const createLogFormat = (options: LogFormatterOptions = {}) => {
 		timestamp({ format: DEFAULT_TIMESTAMP_FORMAT }),
 		errors({ stack: true }),
 		splat() /* 추가 인수를 배열로 포맷팅 (...args) */,
-		printf((info: TransformableInfo & { context?: unknown; stack?: string }) => {
-			const { level, message, timestamp: time, stack, context, ...rest } = info;
+		printf(
+			(info: {
+				level: unknown;
+				message: unknown;
+				timestamp?: unknown;
+				stack?: string;
+				context?: unknown;
+				[key: string]: unknown;
+			}) => {
+				const { level, message, timestamp: time, stack, context, ...rest } = info;
 
-			const levelLabel = formatLevelLabel(level, useColors);
-			const timeLabel = resolveTimestamp(time);
-			const base = `[${levelLabel}] ${timeLabel}`;
+				const levelLabel = formatLevelLabel(level, useColors);
+				const timeLabel = resolveTimestamp(time);
+				const base = `[${levelLabel}] ${timeLabel}`;
 
-			const contextLabel = stringifyContext(context);
-			const payload = resolvePayload(message, stack);
-			const metadata = stringifyMetadata(rest as Record<string, unknown>);
+				const contextLabel = stringifyContext(context);
+				const payload = resolvePayload(message, stack);
+				const metadata = stringifyMetadata(rest as Record<string, unknown>);
 
-			return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}${os.EOL}${os.EOL}`;
-		}),
+				return `${base}${contextLabel ? ` ${contextLabel}` : ''} ${payload}${metadata}${os.EOL}${os.EOL}`;
+			},
+		),
 	);
 };
 
