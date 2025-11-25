@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import type Transport from 'winston/lib/winston/transports';
+import type * as winston from 'winston';
 import { transports } from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import { createLogFormat } from './winston.config';
@@ -80,9 +80,9 @@ const createDailyRotateFileTransport = ({
  * @param options 트랜스포트 생성 옵션
  * @returns 트랜스포트 배열
  */
-export const createTransports = (options: TransportFactoryOptions): Transport[] => {
+export const createTransports = (options: TransportFactoryOptions): winston.transport[] => {
   const consoleLevel = options.consoleLevel ?? options.level;
-  const transportsList: Transport[] = [createConsole(consoleLevel)];
+  const transportsList: winston.transport[] = [createConsole(consoleLevel)];
 
   if (options.enableFileTransport ?? true) {
     transportsList.push(createDailyRotateFileTransport(options));
