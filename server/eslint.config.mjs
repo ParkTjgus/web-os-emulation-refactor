@@ -26,10 +26,10 @@ export default tseslint.config(
 	},
 	{
 		rules: {
-			'@typescript-eslint/no-explicit-any': 'off',
+			'no-console': 'warn',
+			'@typescript-eslint/no-explicit-any': 'error',
 			'@typescript-eslint/no-floating-promises': 'warn',
 			'@typescript-eslint/no-unsafe-argument': 'warn',
-			'prettier/prettier': ['error', { endOfLine: 'auto' }],
 			'no-unused-vars': 'off', // 기본 ESLint 규칙 비활성화
 			'@typescript-eslint/no-unused-vars': [
 				'error', // 또는 "warn"
@@ -41,4 +41,10 @@ export default tseslint.config(
 			],
 		},
 	},
+	{
+		files: ['**/*.spec.ts'],
+		rules: {
+			'@typescript-eslint/no-explicit-any': 'off',
+		},
+	}
 );
