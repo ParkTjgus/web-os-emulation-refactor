@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Query, Body } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBody } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Post, Put, Query } from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { WindowService } from './window.service';
 import { CreateWindowsDto, UpdateWindowDto } from './dto/window.dto';
 import { SseService } from '@/modules/common/sse/sse.service';
@@ -9,7 +9,7 @@ interface ServiceResponse {
 	message?: string;
 	timeStamp?: string;
 	username?: string;
-	[key: string]: any;
+	[key: string]: unknown;
 }
 
 @ApiTags('Windows')
