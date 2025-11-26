@@ -44,9 +44,9 @@ export function TerminalApp({ width, height }: WindowApplication) {
     [execute, pollingHelpers],
   );
 
-  const writePrompt = useCallback((term: XTerm) => {
+  const writePrompt = (term: XTerm) => {
     term.write('\r\n\x1b[1;38;2;96;165;250m$\x1b[0m ');
-  }, []);
+  };
 
   const redrawLine = useCallback((term: XTerm) => {
     const line = currentLineRef.current;
@@ -225,10 +225,17 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
     term.open(terminalRef.current);
 
-    setTimeout(() => {
-      fitAddon.fit();
-      term.scrollToBottom();
-    }, 0);
+    // 터미널이 완전히 렌더링될 때까지 대기
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        try {
+          fitAddon.fit();
+          term.scrollToBottom();
+        } catch (error) {
+          console.error('[Terminal] Error fitting terminal:', error);
+        }
+      }, 100);
+    });
 
     xtermRef.current = term;
     fitAddonRef.current = fitAddon;
@@ -243,15 +250,23 @@ export function TerminalApp({ width, height }: WindowApplication) {
     });
 
     const handleResize = () => {
-      fitAddon.fit();
-      term.scrollToBottom();
+      try {
+        fitAddon.fit();
+        term.scrollToBottom();
+      } catch (error) {
+        console.error('[Terminal] Error on resize:', error);
+      }
     };
     window.addEventListener('resize', handleResize);
 
     // ResizeObserver를 사용하여 터미널 컨테이너 크기 변화 감지
     const resizeObserver = new ResizeObserver(() => {
-      fitAddon.fit();
-      term.scrollToBottom();
+      try {
+        fitAddon.fit();
+        term.scrollToBottom();
+      } catch (error) {
+        console.error('[Terminal] Error on ResizeObserver:', error);
+      }
     });
 
     if (terminalRef.current) {
@@ -264,7 +279,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
       term.dispose(); // xterm 객체 메모리 해제
       xtermRef.current = null;
     };
-  }, [handleTerminalInput, writePrompt]);
+  }, [handleTerminalInput]);
 
   return <div ref={terminalRef} style={{ padding: '0px', width: `${width}px`, height: `${height}px` }} />;
 }
