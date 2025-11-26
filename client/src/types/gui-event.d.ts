@@ -14,6 +14,7 @@ interface WindowCreatedEvent extends GuiEventBase {
   type: 'window_created';
   userId: string;
   openedWindowId: string;
+  window?: WindowState[];
 }
 
 interface WindowUpdatedEvent extends GuiEventBase {

@@ -1,38 +1,46 @@
-services:
-  web22-os-server:
-    build:
-      context: ./server # 빌드 기준 경로
-      dockerfile: Dockerfile # 도커파일 명시 (안 적어도 됨)
-    ports:
-      - '3000:3000'
-    env_file:
-      - .env
-    restart: unless-stopped # 도케 데몬 재시작 및 컨테이너 충돌 시, 컨테이너 재시작
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'node',
-          '-e',
-          "require('http').get('http://localhost:3000', (r) => process.exit(r.statusCode === 200 ? 0 : 1))",
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+name: web-os-prod
 
-  web22-os-client:
+services:
+  server:
+    container_name: prod-server
     build:
-      context: ./client # 빌드 기준 경로
-      dockerfile: Dockerfile # 도커파일 명시 (안 적어도 됨)
-      args:
-        - VITE_API_BASE_URL=${VITE_API_BASE_URL} # 빌드 시점에 환경변수 주입
-    ports:
-      - '80:80'
+      context: .
+      dockerfile: ./server/Dockerfile
+    env_file:
+      - .env.prod
+    restart: unless-stopped
     depends_on:
-      - web22-os-server
-    restart: unless-stopped # 도케 데몬 재시작 및 컨테이너 충돌 시, 컨테이너 재시작
+      db:
+        condition: service_healthy
+
+  client:
+    container_name: prod-client
+    build:
+      context: .
+      dockerfile: ./client/Dockerfile
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    depends_on:
+      - server
+
+  db:
+    container_name: prod-db
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+    volumes:
+      - db-data-prod:/var/lib/mysql
     healthcheck:
-      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost/']
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data-prod:

@@ -2,6 +2,7 @@
   "name": "web22-web-os-emulation",
   "private": true,
   "scripts": {
+    "docker:prod": "docker-compose --env-file .env.prod up --build",
     "docker:dev": "docker-compose --env-file .env.dev -f docker-compose-dev.yml up",
     "install:all": "pnpm -r install",
     "dev:client": "pnpm --filter client dev",
