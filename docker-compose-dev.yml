@@ -4,36 +4,43 @@ services:
   dev-server:
     container_name: dev-server
     build:
-      context: ./server
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: ./server/Dockerfile.dev
     env_file:
       - .env.dev
+    environment:
+      - CI=true
     ports:
       - '3000:3000'
     volumes:
-      - ./server:/app
-      - /app/node_modules
+      - .:/app
+      - node_modules:/app/node_modules
+    working_dir: /app
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    command: yarn start:dev
+    command: sh -c "pnpm install --shamefully-hoist && sleep 10 && pnpm dev:server"
 
   dev-client:
     container_name: dev-client
     build:
-      context: ./client
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: ./client/Dockerfile.dev
     ports:
       - '5173:5173'
     volumes:
-      - ./client:/app
-      - /app/node_modules
+      - .:/app
+      - node_modules:/app/node_modules
+    working_dir: /app
+    environment:
+      - CI=true
     env_file:
       - .env.dev
     restart: unless-stopped
     depends_on:
       - dev-server
+    command: sh -c "pnpm install --shamefully-hoist && pnpm dev:client --host"
 
   db:
     container_name: dev-db
@@ -46,7 +53,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_DATABASE}
     ports:
-      - '3306:3306'
+      - '3307:3306'
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
@@ -57,3 +64,4 @@ services:
 
 volumes:
   db-data:
+  node_modules: {}
