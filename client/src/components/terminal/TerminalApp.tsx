@@ -225,20 +225,28 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
     term.open(terminalRef.current);
 
-    // 터미널이 완전히 렌더링될 때까지 대기
-    requestAnimationFrame(() => {
-      setTimeout(() => {
+    xtermRef.current = term;
+    fitAddonRef.current = fitAddon;
+
+    // 터미널 DOM이 완전히 렌더링될 때까지 대기 후 fit 실행
+    const fitTerminal = () => {
+      if (!terminalRef.current) return;
+
+      const rect = terminalRef.current.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
         try {
           fitAddon.fit();
           term.scrollToBottom();
         } catch (error) {
           console.error('[Terminal] Error fitting terminal:', error);
         }
-      }, 100);
-    });
+      }
+    };
 
-    xtermRef.current = term;
-    fitAddonRef.current = fitAddon;
+    // 여러 단계로 fit 시도
+    requestAnimationFrame(() => {
+      setTimeout(fitTerminal, 0);
+    });
 
     term.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
     term.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
@@ -250,22 +258,32 @@ export function TerminalApp({ width, height }: WindowApplication) {
     });
 
     const handleResize = () => {
-      try {
-        fitAddon.fit();
-        term.scrollToBottom();
-      } catch (error) {
-        console.error('[Terminal] Error on resize:', error);
+      if (!terminalRef.current) return;
+
+      const rect = terminalRef.current.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        try {
+          fitAddon.fit();
+          term.scrollToBottom();
+        } catch (error) {
+          console.error('[Terminal] Error on resize:', error);
+        }
       }
     };
     window.addEventListener('resize', handleResize);
 
     // ResizeObserver를 사용하여 터미널 컨테이너 크기 변화 감지
-    const resizeObserver = new ResizeObserver(() => {
-      try {
-        fitAddon.fit();
-        term.scrollToBottom();
-      } catch (error) {
-        console.error('[Terminal] Error on ResizeObserver:', error);
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          try {
+            fitAddon.fit();
+            term.scrollToBottom();
+          } catch (error) {
+            console.error('[Terminal] Error on ResizeObserver:', error);
+          }
+        }
       }
     });
 
