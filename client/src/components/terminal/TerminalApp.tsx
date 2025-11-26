@@ -93,7 +93,10 @@ export function TerminalApp({ width, height }: WindowApplication) {
   const handleTerminalInput = useCallback(
     async (data: string) => {
       const term = xtermRef.current;
-      if (!term) return;
+
+      if (!term) {
+        return;
+      }
 
       const code = data.charCodeAt(0);
 
@@ -251,9 +254,12 @@ export function TerminalApp({ width, height }: WindowApplication) {
     });
 
     const handleResize = () => {
-      if (!terminalRef.current) return;
+      if (!terminalRef.current) {
+        return;
+      }
 
       const rect = terminalRef.current.getBoundingClientRect();
+
       if (rect.width > 0 && rect.height > 0) {
         try {
           fitAddon.fit();
@@ -269,6 +275,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
+
         if (width > 0 && height > 0) {
           try {
             fitAddon.fit();
