@@ -24,6 +24,7 @@ export const handleSyscallCommand = async (
     const request: SyscallRequest = { command, data };
 
     const result = (await execute(executeSyscallAPI, request)) as UseFetchResult<SyscallResponse> | undefined;
+
     const response = handleApiResult(result, term, `Failed to execute ${command}`);
 
     if (!response) {
@@ -39,6 +40,7 @@ export const handleSyscallCommand = async (
     }
 
     const lines = response.output.split('\n');
+
     lines.forEach((line) => {
       if (line.startsWith('Error:')) {
         term?.writeln(`\x1b[1;31m${line}\x1b[0m`);

@@ -91,7 +91,10 @@ export function TerminalApp({ width, height }: WindowApplication) {
   );
 
   const handleTerminalInput = useCallback(
-    async (term: XTerm, data: string) => {
+    async (data: string) => {
+      const term = xtermRef.current;
+      if (!term) return;
+
       const code = data.charCodeAt(0);
 
       switch (code) {
@@ -244,7 +247,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
     writePrompt(term);
 
     term.onData((data) => {
-      void handleTerminalInput(term, data);
+      void handleTerminalInput(data);
     });
 
     const handleResize = () => {
