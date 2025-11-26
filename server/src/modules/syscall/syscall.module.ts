@@ -6,8 +6,8 @@ import { BuiltinCommandHandler } from './handler/builtin-command.handler';
 import { SystemCommandModule } from '../system-command/system-command.module';
 
 @Module({
-	imports: [SystemCommandModule],
-	controllers: [SyscallController],
-	providers: [SyscallService, FileSystemHandler, BuiltinCommandHandler],
+  imports: [SystemCommandModule],
+  controllers: [SyscallController],
+  providers: [SyscallService, FileSystemHandler, BuiltinCommandHandler],
 })
 export class SyscallModule {}

@@ -12,30 +12,33 @@ import { useWindowStore } from '@/store/windowStore';
  * useInitialWindows('john');
  */
 export const useInitialWindows = (username: string) => {
-	const { execute } = useFetch<WindowListResponse, { username: string }>();
-	const setWindowsFromServer = useWindowStore((state) => state.setWindowsFromServer);
+  const { execute } = useFetch<WindowListResponse, { username: string }>();
+  const setWindowsFromServer = useWindowStore((state) => state.setWindowsFromServer);
 
-	useEffect(() => {
-		const loadWindows = async () => {
-			const { data, error } = await execute(windowListAPI, { username });
+  useEffect(() => {
+    const loadWindows = async () => {
+      const { data, error } = await execute(windowListAPI, { username });
 
-			if (error || !data) {
-				console.error('윈도우 로딩 실패:', error);
-				return;
-			}
+      if (error || !data) {
+        console.error('윈도우 로딩 실패:', error);
 
-			// 응답 구조: { status, message, timestamp, data: { windows: [...] } }
-			const responseData = data as { data?: WindowListResponse } & WindowListResponse;
-			const windows = responseData?.data?.windows || responseData?.windows;
+        return;
+      }
 
-			if (!Array.isArray(windows)) {
-				console.error('윈도우 로딩 실패: windows 배열이 없습니다.', data);
-				setWindowsFromServer([]);
-				return;
-			}
-			setWindowsFromServer(windows);
-		};
+      // 응답 구조: { status, message, timestamp, data: { windows: [...] } }
+      const responseData = data as { data?: WindowListResponse } & WindowListResponse;
+      const windows = responseData?.data?.windows || responseData?.windows;
 
-		loadWindows();
-	}, [username]);
+      if (!Array.isArray(windows)) {
+        console.error('윈도우 로딩 실패: windows 배열이 없습니다.', data);
+        setWindowsFromServer([]);
+
+        return;
+      }
+
+      setWindowsFromServer(windows);
+    };
+
+    void loadWindows();
+  }, [username, execute, setWindowsFromServer]);
 };

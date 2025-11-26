@@ -8,9 +8,9 @@ import { Process } from '@/entities/process.entity';
 import { Application } from '@/entities/application.entity';
 
 @Module({
-	imports: [TypeOrmModule.forFeature([Window, User, Application, Process])],
-	controllers: [WindowController],
-	providers: [WindowService],
-	exports: [WindowService],
+  imports: [TypeOrmModule.forFeature([Window, User, Application, Process])],
+  controllers: [WindowController],
+  providers: [WindowService],
+  exports: [WindowService],
 })
 export class WindowModule {}

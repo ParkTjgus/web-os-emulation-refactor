@@ -4,12 +4,12 @@
  * - 이벤트 타입에 따라 필요한 필드만 포함됩니다.
  */
 export interface GuiEventData {
-	x?: number;
-	y?: number;
-	key?: string;
-	deltaX?: number;
-	deltaY?: number;
-	width?: number;
-	height?: number;
-	// ... 필요한 다른 모든 이벤트 관련 데이터 필드 추가
+  x?: number;
+  y?: number;
+  key?: string;
+  deltaX?: number;
+  deltaY?: number;
+  width?: number;
+  height?: number;
+  // ... 필요한 다른 모든 이벤트 관련 데이터 필드 추가
 }

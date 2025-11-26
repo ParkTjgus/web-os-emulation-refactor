@@ -9,20 +9,21 @@ import { SystemCommandModule } from '@/modules/system-command/system-command.mod
 import { SyscallModule } from '@/modules/syscall/syscall.module';
 import { SseModule } from './modules/common/sse/sse.module';
 import { WindowModule } from './modules/windows/window.module';
+
 @Module({
-	imports: [
-		ConfigModule.forRoot({
-			isGlobal: true,
-		}),
-		LoggingModule,
-		DatabaseModule,
-		SseModule,
-		SystemModule,
-		SystemCommandModule,
-		SyscallModule,
-		WindowModule,
-	],
-	controllers: [AppController],
-	providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    LoggingModule,
+    DatabaseModule,
+    SseModule,
+    SystemModule,
+    SystemCommandModule,
+    SyscallModule,
+    WindowModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}

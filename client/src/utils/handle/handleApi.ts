@@ -9,24 +9,27 @@ import type { Terminal as XTerm } from '@xterm/xterm';
  * @returns 검증된 데이터 또는 null (에러 발생 시)
  */
 export const handleApiResult = <T>(
-	result: UseFetchResult<T> | undefined,
-	term: XTerm | undefined,
-	errorMessage: string,
+  result: UseFetchResult<T> | undefined,
+  term: XTerm | undefined,
+  errorMessage: string,
 ): T | null => {
-	if (!result) {
-		term?.writeln(`\x1b[1;31mError: ${errorMessage}\x1b[0m`);
-		return null;
-	}
+  if (!result) {
+    term?.writeln(`\x1b[1;31mError: ${errorMessage}\x1b[0m`);
 
-	if (result.error) {
-		term?.writeln(`\x1b[1;31mError: ${result.error.message}\x1b[0m`);
-		return null;
-	}
+    return null;
+  }
 
-	if (!result.data) {
-		term?.writeln(`\x1b[1;31mError: ${errorMessage}\x1b[0m`);
-		return null;
-	}
+  if (result.error) {
+    term?.writeln(`\x1b[1;31mError: ${result.error.message}\x1b[0m`);
 
-	return result.data;
+    return null;
+  }
+
+  if (!result.data) {
+    term?.writeln(`\x1b[1;31mError: ${errorMessage}\x1b[0m`);
+
+    return null;
+  }
+
+  return result.data;
 };

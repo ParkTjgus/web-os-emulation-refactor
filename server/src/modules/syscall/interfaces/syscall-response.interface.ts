@@ -3,5 +3,5 @@
  * { output: "처리 결과 문자열" }
  */
 export interface ISyscallResponse {
-	output: string;
+  output: string;
 }
