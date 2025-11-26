@@ -1,9 +1,9 @@
 export interface SyscallRequest {
-	command: string;
-	data?: string;
+  command: string;
+  data?: string;
 }
 
 export interface SystemCommandParams {
-	id?: string;
-	username?: string;
+  id?: string;
+  username?: string;
 }

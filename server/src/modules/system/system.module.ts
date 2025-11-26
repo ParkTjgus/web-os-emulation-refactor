@@ -7,9 +7,9 @@ import { SystemGuiController } from './system-gui.controller';
 import { SystemGuiService } from './gui/system-gui.service';
 
 @Module({
-	imports: [TypeOrmModule.forFeature([SystemStatus])],
-	controllers: [SystemStatusController, SystemGuiController],
-	providers: [SystemStatusService, SystemGuiService],
-	exports: [SystemStatusService],
+  imports: [TypeOrmModule.forFeature([SystemStatus])],
+  controllers: [SystemStatusController, SystemGuiController],
+  providers: [SystemStatusService, SystemGuiService],
+  exports: [SystemStatusService],
 })
 export class SystemModule {}

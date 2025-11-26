@@ -8,5 +8,5 @@ export const userName = 'root'; // TODO: 실제 사용자 ID 가져오는 로직
 export const sseUrl = `${API_BASE_URL}/system/gui/stream?userName=${userName}`;
 
 export const maxZIndexObj = {
-	zIndex: 0,
+  zIndex: 0,
 };

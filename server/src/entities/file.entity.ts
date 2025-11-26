@@ -1,34 +1,34 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import type { User } from '@entities/user.entity';
 import * as UserEntity from '@entities/user.entity';
 import type { Relation } from 'typeorm';
 
 @Entity('files')
 export class File {
-	@PrimaryGeneratedColumn('uuid')
-	id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-	@Column()
-	name: string;
+  @Column()
+  name: string;
 
-	@Column({ default: '/' })
-	path: string;
+  @Column({ default: '/' })
+  path: string;
 
-	@Column({ type: 'enum', enum: ['file', 'dir', 'app'], default: 'file' })
-	type: 'file' | 'dir' | 'app';
+  @Column({ type: 'enum', enum: ['file', 'dir', 'app'], default: 'file' })
+  type: 'file' | 'dir' | 'app';
 
-	@Column({ type: 'text', nullable: true })
-	content?: string;
+  @Column({ type: 'text', nullable: true })
+  content?: string;
 
-	@Column({ default: false })
-	isSystem: boolean;
+  @Column({ default: false })
+  isSystem: boolean;
 
-	@ManyToOne(() => UserEntity.User, (user: User) => user.files, { onDelete: 'CASCADE' })
-	owner: Relation<User>;
+  @ManyToOne(() => UserEntity.User, (user: User) => user.files, { onDelete: 'CASCADE' })
+  owner: Relation<User>;
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

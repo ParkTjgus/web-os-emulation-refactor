@@ -20,80 +20,88 @@ import { ApiFn, ServerError } from '@/types/fetch';
  * ```
  */
 export const createPolling = <T = unknown, P = unknown>(options: CreatePollingOptions<T, P>): PollingControl => {
-	const { execute, apiFn, params, interval = 1000, condition, onUpdate, onError, stopOnError = true } = options;
+  const { execute, apiFn, params, interval = 1000, condition, onUpdate, onError, stopOnError = true } = options;
 
-	let intervalId: NodeJS.Timeout | null = null;
-	let isPolling = false;
+  let intervalId: NodeJS.Timeout | null = null;
+  let isPolling = false;
 
-	const stop = () => {
-		isPolling = false;
-		if (intervalId) {
-			clearInterval(intervalId);
-			intervalId = null;
-		}
-	};
+  const stop = () => {
+    isPolling = false;
 
-	const executePolling = async () => {
-		if (!isPolling) return; /* 중지된 상태면 실행하지 않음 */
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  };
 
-		try {
-			const { data: resultData, error: fetchError } = await callApi();
+  const executePolling = async () => {
+    if (!isPolling) {
+      return;
+    } /* 중지된 상태면 실행하지 않음 */
 
-			if (fetchError) {
-				handleError(fetchError);
-				return;
-			}
+    try {
+      const { data: resultData, error: fetchError } = await callApi();
 
-			if (resultData) {
-				handleSuccess(resultData);
-				checkCondition(resultData);
-			}
-		} catch (err) {
-			handleException(err);
-		}
-	};
+      if (fetchError) {
+        handleError(fetchError);
 
-	const callApi = async () => {
-		const result = await execute(apiFn as ApiFn<unknown, unknown>, params);
-		return result as { data: T | null; error: ServerError | null };
-	};
+        return;
+      }
 
-	const handleError = (fetchError: ServerError) => {
-		const error = new Error(fetchError.message);
-		onError?.(error);
+      if (resultData) {
+        handleSuccess(resultData);
+        checkCondition(resultData);
+      }
+    } catch (err) {
+      handleException(err);
+    }
+  };
 
-		if (stopOnError) {
-			stop();
-		}
-	};
+  const callApi = async () => {
+    const result = await execute(apiFn as ApiFn<unknown, unknown>, params);
 
-	const handleSuccess = (resultData: T) => {
-		onUpdate?.(resultData);
-	};
+    return result as { data: T | null; error: ServerError | null };
+  };
 
-	const checkCondition = (resultData: T) => {
-		if (condition && !condition(resultData)) {
-			stop();
-		}
-	};
+  const handleError = (fetchError: ServerError) => {
+    const error = new Error(fetchError.message);
+    onError?.(error);
 
-	const handleException = (err: unknown) => {
-		const error = err instanceof Error ? err : new Error(String(err));
-		onError?.(error);
+    if (stopOnError) {
+      stop();
+    }
+  };
 
-		if (stopOnError) {
-			stop();
-		}
-	};
+  const handleSuccess = (resultData: T) => {
+    onUpdate?.(resultData);
+  };
 
-	const start = async () => {
-		if (isPolling) return; /* 이미 실행 중이면 중복 실행 방지 */
-		isPolling = true;
+  const checkCondition = (resultData: T) => {
+    if (condition && !condition(resultData)) {
+      stop();
+    }
+  };
 
-		intervalId = setInterval(() => {
-			executePolling();
-		}, interval);
-	};
+  const handleException = (err: unknown) => {
+    const error = err instanceof Error ? err : new Error(String(err));
+    onError?.(error);
 
-	return { start, stop };
+    if (stopOnError) {
+      stop();
+    }
+  };
+
+  const start = async () => {
+    if (isPolling) {
+      return;
+    } /* 이미 실행 중이면 중복 실행 방지 */
+
+    isPolling = true;
+
+    intervalId = setInterval(() => {
+      void executePolling();
+    }, interval);
+  };
+
+  return { start, stop };
 };

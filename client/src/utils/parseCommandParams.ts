@@ -6,11 +6,11 @@ import type { SystemCommandParams } from '@/types/request';
  * @returns 파싱된 명령어 파라미터 (username)
  */
 export const parseCommandParams = (args?: string[]): SystemCommandParams => {
-	if (!args || args.length === 0) {
-		return {};
-	}
+  if (!args || args.length === 0) {
+    return {};
+  }
 
-	return {
-		username: args[0],
-	};
+  return {
+    username: args[0],
+  };
 };
