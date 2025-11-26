@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -183,7 +183,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
     [executeCommand, writePrompt, redrawLine],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!terminalRef.current || xtermRef.current) {
       return;
     }
@@ -219,34 +219,24 @@ export function TerminalApp({ width, height }: WindowApplication) {
       rows: 24,
     });
 
+    term.loadAddon(new WebLinksAddon());
+    term.open(terminalRef.current);
+
     const fitAddon = new FitAddon();
     term.loadAddon(fitAddon);
-    term.loadAddon(new WebLinksAddon());
-
-    term.open(terminalRef.current);
 
     xtermRef.current = term;
     fitAddonRef.current = fitAddon;
 
-    // 터미널 DOM이 완전히 렌더링될 때까지 대기 후 fit 실행
-    const fitTerminal = () => {
-      if (!terminalRef.current) return;
-
-      const rect = terminalRef.current.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        try {
-          fitAddon.fit();
-          term.scrollToBottom();
-        } catch (error) {
-          console.error('[Terminal] Error fitting terminal:', error);
-        }
+    // open() 후 FitAddon이 완전히 초기화될 때까지 대기
+    setTimeout(() => {
+      try {
+        fitAddon.fit();
+        term.scrollToBottom();
+      } catch (error) {
+        console.error('[Terminal] Error fitting terminal:', error);
       }
-    };
-
-    // 여러 단계로 fit 시도
-    requestAnimationFrame(() => {
-      setTimeout(fitTerminal, 0);
-    });
+    }, 10);
 
     term.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
     term.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
