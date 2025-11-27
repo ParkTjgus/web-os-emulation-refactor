@@ -6,13 +6,23 @@ const RECONNECT_INTERVAL_MS = 2000;
 // 최대 재연결 시도 횟수
 const MAX_RECONNECT_ATTEMPTS = 5;
 
+interface SseOptions {
+  enabled?: boolean;
+}
+
 /**
  * SSE 연결을 관리하고 자동 재연결 로직을 포함하는 Custom Hook
- * 서버로부터 어떤 메시지라도 수신되면 연결 상태가 양호하다고 판단하여 재연결 카운트를 리셋합니다.
+ * 서버로부터 어떤 메시지라도 수신되면 연결 상태가url: string, onMessage: (event: GuiEvent) => void, p0: { enabled: boolean; }
  * * @param url SSE 엔드포인트 URL
  * @param onMessage 서버에서 메시지 수신 시 실행될 콜백 함수
+ * @param options.enabled SSE 연결 활성화 여부 (기본값: true)
  */
-export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) => {
+export const useSseClient = (
+  url: string,
+  onMessage: (event: GuiEvent) => void,
+  options: SseOptions = { enabled: true },
+) => {
+  const { enabled } = options;
   // EventSource 인스턴스 저장
   const eventSourceRef = useRef<EventSource | null>(null);
   // 현재 재연결 시도 횟수
@@ -88,17 +98,19 @@ export const useSseClient = (url: string, onMessage: (event: GuiEvent) => void) 
     };
   }, [url, onMessage]);
 
-  // 컴포넌트 마운트/언마운트 시 연결 및 정리 로직
+  // 컴포넌트 마운트/언마운트 및 enabled 상태 변경 시 연결 및 정리 로직
   useEffect(() => {
-    connect();
+    if (enabled) {
+      connect();
 
-    return () => {
-      //console.log('[SSE] Component unmounting. Closing connection.');
-      eventSourceRef.current?.close();
+      return () => {
+        //console.log('[SSE] Component unmounting or disabled. Closing connection.');
+        eventSourceRef.current?.close();
 
-      if (reconnectTimerRef.current !== null) {
-        clearTimeout(reconnectTimerRef.current);
-      }
-    };
-  }, [connect]);
+        if (reconnectTimerRef.current !== null) {
+          clearTimeout(reconnectTimerRef.current);
+        }
+      };
+    }
+  }, [connect, enabled]);
 };
