@@ -4,7 +4,7 @@ import WindowCard from './WindowCard';
 import { useWindowStore } from '@/store/windowStore';
 import { useSystemStore } from '@/store/systemStore';
 import SystemMenu from '@/components/system/SystemMenu';
-import { shutdownSystemAPI, restartSystemAPI } from '@/apis/api';
+import { restartSystemAPI, shutdownSystemAPI } from '@/apis/api';
 import { useFetch } from '@/hooks/common/useFetch';
 import { SystemCommandResponse } from '@/types/response';
 import { userName } from '@/constants/constants';
