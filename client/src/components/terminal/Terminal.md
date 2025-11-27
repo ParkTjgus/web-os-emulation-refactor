@@ -11,60 +11,60 @@ import { FitAddon } from 'xterm-addon-fit';
 import 'xterm/css/xterm.css';
 
 const WebTerminal = () => {
-	const terminalRef = useRef(null);
-	const term = useRef(null);
+  const terminalRef = useRef(null);
+  const term = useRef(null);
 
-	useEffect(() => {
-		if (terminalRef.current) {
-			term.current = new Terminal({
-				// 터미널 테마 및 옵션 설정
-				fontSize: 14,
-				fontFamily: 'monospace',
-				theme: {
-					background: '#000000',
-					foreground: '#FFFFFF',
-					cursor: '#FFFFFF',
-				},
-			});
+  useEffect(() => {
+    if (terminalRef.current) {
+      term.current = new Terminal({
+        // 터미널 테마 및 옵션 설정
+        fontSize: 14,
+        fontFamily: 'monospace',
+        theme: {
+          background: '#000000',
+          foreground: '#FFFFFF',
+          cursor: '#FFFFFF',
+        },
+      });
 
-			const fitAddon = new FitAddon();
-			// FitAddon: 터미널의 크기를 해당 터미널이 포함된 컨테이너 요소의 크기에 맞게 자동으로 조정해주는 기능
-			term.current.loadAddon(fitAddon);
-			term.current.open(terminalRef.current);
-			fitAddon.fit();
+      const fitAddon = new FitAddon();
+      // FitAddon: 터미널의 크기를 해당 터미널이 포함된 컨테이너 요소의 크기에 맞게 자동으로 조정해주는 기능
+      term.current.loadAddon(fitAddon);
+      term.current.open(terminalRef.current);
+      fitAddon.fit();
 
-			// 예시: 터미널에 텍스트 쓰기
-			term.current.writeln('Welcome to xterm.js!');
-			term.current.writeln('This is a web-based terminal emulator.');
-			term.current.write('$ ');
+      // 예시: 터미널에 텍스트 쓰기
+      term.current.writeln('Welcome to xterm.js!');
+      term.current.writeln('This is a web-based terminal emulator.');
+      term.current.write('$ ');
 
-			// 예시: 사용자 입력 처리 (실제로는 백엔드와 통신)
-			term.current.onData((data) => {
-				// 사용자가 입력한 데이터를 터미널에 다시 출력
-				term.current.write(data);
+      // 예시: 사용자 입력 처리 (실제로는 백엔드와 통신)
+      term.current.onData((data) => {
+        // 사용자가 입력한 데이터를 터미널에 다시 출력
+        term.current.write(data);
 
-				// 엔터 키 입력 시 (예시)
-				if (data === '\r') {
-					term.current.writeln(''); // 새 줄로 이동
-					term.current.writeln('You pressed Enter!');
-					term.current.write('$ ');
-				}
-			});
+        // 엔터 키 입력 시 (예시)
+        if (data === '\r') {
+          term.current.writeln(''); // 새 줄로 이동
+          term.current.writeln('You pressed Enter!');
+          term.current.write('$ ');
+        }
+      });
 
-			// 윈도우 리사이즈 시 터미널 크기 조절
-			const handleResize = () => {
-				fitAddon.fit();
-			};
-			window.addEventListener('resize', handleResize);
+      // 윈도우 리사이즈 시 터미널 크기 조절
+      const handleResize = () => {
+        fitAddon.fit();
+      };
+      window.addEventListener('resize', handleResize);
 
-			return () => {
-				window.removeEventListener('resize', handleResize);
-				term.current.dispose();
-			};
-		}
-	}, []);
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        term.current.dispose();
+      };
+    }
+  }, []);
 
-	return <div ref={terminalRef} style={{ width: '100%', height: '500px' }} />;
+  return <div ref={terminalRef} style={{ width: '100%', height: '500px' }} />;
 };
 
 export default WebTerminal;
@@ -74,7 +74,7 @@ xterm.js 인스턴스를 생성할 때 옵션을 통해 스크롤백(history) �
 
 ```js
 const term = new Terminal({
-	scrollback: 5000, // 히스토리(스크롤백) 라인 수를 5000으로 설정
+  scrollback: 5000, // 히스토리(스크롤백) 라인 수를 5000으로 설정
 });
 ```
 
