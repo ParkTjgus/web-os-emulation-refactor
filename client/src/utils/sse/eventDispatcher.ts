@@ -6,7 +6,7 @@ import { handleReceiveEvent } from './handleReceiveEvent';
  * @param parsedData SSE 스트림에서 받은 원본 이벤트 객체
  */
 export const sseEventDispatcher = (parsedData: any) => {
-  if (['MOUSE_DOWN', 'MOUSE_MOVE', 'MOUSE_UP'].includes(parsedData.eventType)) {
+  if (['MOUSE_DOWN', 'MOUSE_MOVE', 'MOUSE_UP', 'WINDOW_RESIZE'].includes(parsedData.eventType)) {
     handleReceiveEvent(parsedData);
   } else if (parsedData.type) {
     void handleGuiEvent(parsedData);

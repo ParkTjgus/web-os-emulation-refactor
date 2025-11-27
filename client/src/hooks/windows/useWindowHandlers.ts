@@ -36,7 +36,7 @@ export const useWindowHandlers = ({
 
   const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow, restoreWindow } =
     useWindowStore();
-  const { sendMouseDown, sendMouseMove, sendMouseUp } = useThrottledEventSender(16);
+  const { sendMouseDown, sendMouseMove, sendMouseUp, sendResize } = useThrottledEventSender(16);
   const sessionId = useSessionStore((state) => state.sessionId);
 
   const { execute: executeWindowUpdate } = useFetch<
@@ -145,8 +145,8 @@ export const useWindowHandlers = ({
       const newWidth = Math.max(300, resizeStart.width + deltaX);
       const newHeight = Math.max(200, resizeStart.height + deltaY);
 
-      sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
       resizeWindow(id, newWidth, newHeight);
+      sendResize(id.toString(), { width: newWidth, height: newHeight });
     };
 
     const handleMouseUp = async (e: MouseEvent) => {

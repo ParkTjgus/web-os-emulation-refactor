@@ -32,6 +32,31 @@ export function handleReceiveEvent(event: any): void {
       break;
     }
 
+    case 'WINDOW_RESIZE': {
+      const { windowId, width, height } = data || {};
+
+      if (!windowId || typeof width !== 'number' || typeof height !== 'number') {
+        return;
+      }
+
+      const store = useWindowStore.getState();
+      const windowState = store.windows.find((w) => w.id === windowId);
+
+      if (windowState) {
+        store.updateWindowFromServer({
+          windowId,
+          x: windowState.x,
+          y: windowState.y,
+          width,
+          height,
+          zIndex: windowState.zIndex,
+          isMinimized: windowState.isMinimized,
+          isMaximized: windowState.isMaximized,
+        });
+      }
+      break;
+    }
+
     default:
       break;
   }

@@ -65,6 +65,7 @@ export function useThrottledEventSender(throttleMs: number = 16) {
       sendKeyUp: (windowId: string, data: GuiEventData) => throttledSender('KEY_UP', windowId, data),
       sendMouseDown: (windowId: string, data: GuiEventData) => throttledSender('MOUSE_DOWN', windowId, data),
       sendMouseMove: (windowId: string, data: GuiEventData) => throttledSender('MOUSE_MOVE', windowId, data),
+      sendResize: (windowId: string, data: GuiEventData) => throttledSender('WINDOW_RESIZE', windowId, data),
       sendMouseUp: (windowId: string, data: GuiEventData) => throttledSender('MOUSE_UP', windowId, data),
     }),
     [throttledSender],
