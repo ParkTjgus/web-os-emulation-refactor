@@ -1,0 +1,25 @@
+.git
+.gitignore
+
+.dockerignore
+**/Dockerfile
+**/Dockerfile.*
+
+node_modules
+dist
+
+.env
+.env.*
+
+# test 폴더 제외
+test
+
+# 로그 파일
+logs
+*.log
+
+# 문서
+docs
+*.md
+*.sh
+docker-compose*.yml
