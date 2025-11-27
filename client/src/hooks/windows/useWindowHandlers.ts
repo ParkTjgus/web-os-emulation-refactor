@@ -80,7 +80,7 @@ export const useWindowHandlers = ({
       const newY = Math.max(0, e.clientY - dragOffset.y);
       moveWindow(id, newX, newY);
 
-      sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
+      sendMouseMove(id.toString(), { x: newX, y: newY });
     };
 
     const handleMouseUp = async (e: MouseEvent) => {
