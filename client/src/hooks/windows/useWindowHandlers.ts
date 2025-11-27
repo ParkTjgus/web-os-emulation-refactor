@@ -36,7 +36,7 @@ export const useWindowHandlers = ({
 
   const { closeWindow, focusWindow, moveWindow, minimizeWindow, maximizeWindow, resizeWindow, restoreWindow } =
     useWindowStore();
-  const { sendMouseDown, sendMouseMove, sendMouseUp } = useThrottledEventSender(16);
+  const { sendMouseDown, sendMouseMove, sendMouseUp, sendResize } = useThrottledEventSender(16);
   const sessionId = useSessionStore((state) => state.sessionId);
 
   const { execute: executeWindowUpdate } = useFetch<
@@ -80,7 +80,7 @@ export const useWindowHandlers = ({
       const newY = Math.max(0, e.clientY - dragOffset.y);
       moveWindow(id, newX, newY);
 
-      sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
+      sendMouseMove(id.toString(), { x: newX, y: newY });
     };
 
     const handleMouseUp = async (e: MouseEvent) => {
@@ -145,8 +145,8 @@ export const useWindowHandlers = ({
       const newWidth = Math.max(300, resizeStart.width + deltaX);
       const newHeight = Math.max(200, resizeStart.height + deltaY);
 
-      sendMouseMove(id.toString(), { x: e.clientX, y: e.clientY });
       resizeWindow(id, newWidth, newHeight);
+      sendResize(id.toString(), { width: newWidth, height: newHeight });
     };
 
     const handleMouseUp = async (e: MouseEvent) => {
@@ -337,11 +337,11 @@ export const useWindowHandlers = ({
           username: userName,
           windowId: id,
           sessionId,
-          isMaximized: !currentWindow.isMaximized,
-          position: currentWindow.isMaximized ? { x: currentWindow.x, y: currentWindow.y } : { x: 0, y: 0 },
+          isMaximized: currentWindow.isMaximized,
+          position: currentWindow.isMaximized ? { x: 0, y: 0 } : { x: currentWindow.x, y: currentWindow.y },
           size: currentWindow.isMaximized
-            ? { width: currentWindow.width, height: currentWindow.height }
-            : { width: window.innerWidth, height: window.innerHeight - 48 },
+            ? { width: window.innerWidth, height: window.innerHeight - 48 }
+            : { width: currentWindow.width, height: currentWindow.height },
         });
       } catch (error) {
         console.error('윈도우 최대화 업데이트 실패:', error);
