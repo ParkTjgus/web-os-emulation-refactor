@@ -337,11 +337,11 @@ export const useWindowHandlers = ({
           username: userName,
           windowId: id,
           sessionId,
-          isMaximized: !currentWindow.isMaximized,
-          position: currentWindow.isMaximized ? { x: currentWindow.x, y: currentWindow.y } : { x: 0, y: 0 },
+          isMaximized: currentWindow.isMaximized,
+          position: currentWindow.isMaximized ? { x: 0, y: 0 } : { x: currentWindow.x, y: currentWindow.y },
           size: currentWindow.isMaximized
-            ? { width: currentWindow.width, height: currentWindow.height }
-            : { width: window.innerWidth, height: window.innerHeight - 48 },
+            ? { width: window.innerWidth, height: window.innerHeight - 48 }
+            : { width: currentWindow.width, height: currentWindow.height },
         });
       } catch (error) {
         console.error('윈도우 최대화 업데이트 실패:', error);
