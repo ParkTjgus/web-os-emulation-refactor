@@ -72,28 +72,28 @@ import type { Logger } from 'winston';
 
 @Injectable()
 export class ExampleService {
-	constructor(
-		@Inject(WINSTON_MODULE_PROVIDER)
-		private readonly logger: Logger,
-	) {}
+  constructor(
+    @Inject(WINSTON_MODULE_PROVIDER)
+    private readonly logger: Logger,
+  ) {}
 
-	doSomething(): void {
-		this.logger.debug('Working in ExampleService', {
-			context: ExampleService.name,
-			action: 'doSomething',
-		});
+  doSomething(): void {
+    this.logger.debug('Working in ExampleService', {
+      context: ExampleService.name,
+      action: 'doSomething',
+    });
 
-		try {
-			// 업무 로직 수행
-		} catch (error) {
-			this.logger.error('Failed to complete doSomething', {
-				context: ExampleService.name,
-				action: 'doSomething',
-				error,
-			});
-			throw error;
-		}
-	}
+    try {
+      // 업무 로직 수행
+    } catch (error) {
+      this.logger.error('Failed to complete doSomething', {
+        context: ExampleService.name,
+        action: 'doSomething',
+        error,
+      });
+      throw error;
+    }
+  }
 }
 ```
 
@@ -106,9 +106,9 @@ export class ExampleService {
 >
 > ```js
 > this.logger.info('유저 프로필 로딩', {
-> 	context: 'UserService.getUser',
-> 	userId: 42,
-> 	cacheHit: true,
+>   context: 'UserService.getUser',
+>   userId: 42,
+>   cacheHit: true,
 > });
 > ```
 
@@ -120,12 +120,12 @@ import { ExampleService } from './example.service';
 
 @Controller('example')
 export class ExampleController {
-	constructor(private readonly exampleService: ExampleService) {}
+  constructor(private readonly exampleService: ExampleService) {}
 
-	@Get()
-	getExample() {
-		return this.exampleService.doSomething();
-	}
+  @Get()
+  getExample() {
+    return this.exampleService.doSomething();
+  }
 }
 ```
 
@@ -142,27 +142,27 @@ import type { Logger } from 'winston';
 
 @Controller('example')
 export class ExampleController {
-	constructor(
-		@Inject(WINSTON_MODULE_PROVIDER)
-		private readonly logger: Logger,
-	) {}
+  constructor(
+    @Inject(WINSTON_MODULE_PROVIDER)
+    private readonly logger: Logger,
+  ) {}
 
-	@Get()
-	getExample() {
-		this.logger.info('Handling example endpoint', {
-			context: ExampleController.name,
-			method: 'GET /example',
-		});
+  @Get()
+  getExample() {
+    this.logger.info('Handling example endpoint', {
+      context: ExampleController.name,
+      method: 'GET /example',
+    });
 
-		const response = { message: 'example' };
+    const response = { message: 'example' };
 
-		this.logger.debug('Response payload', {
-			context: ExampleController.name,
-			payload: response,
-		});
+    this.logger.debug('Response payload', {
+      context: ExampleController.name,
+      payload: response,
+    });
 
-		return response;
-	}
+    return response;
+  }
 }
 ```
 
@@ -184,11 +184,11 @@ import { WinstonModule } from 'nest-winston';
 import { createLoggerOptions } from '@/config/logging';
 
 WinstonModule.forRoot(
-	createLoggerOptions({
-		level: 'info',
-		consoleLevel: 'debug',
-		enableFileTransport: process.env.NODE_ENV !== 'test',
-	}),
+  createLoggerOptions({
+    level: 'info',
+    consoleLevel: 'debug',
+    enableFileTransport: process.env.NODE_ENV !== 'test',
+  }),
 );
 ```
 

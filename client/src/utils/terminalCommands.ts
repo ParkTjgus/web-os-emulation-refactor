@@ -80,6 +80,9 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
     },
     // window관련 터미널 명령 추가
     window_open: async (term, args) => {
+      if (!term) {
+        return;
+      }
       if (!args) {
         term.writeln('\x1b[1;31mUsage: window_open <terminal|notepad|settings>\x1b[0m');
 
@@ -92,6 +95,9 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
       await handleWindowListCommand(execute, term);
     },
     window_close: async (term, args) => {
+      if (!term) {
+        return;
+      }
       if (!args) {
         term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
 

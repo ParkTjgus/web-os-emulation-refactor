@@ -11,3 +11,6 @@ package-lock.json
 
 # infra information
 confidential/
+
+.env
+.env.*
