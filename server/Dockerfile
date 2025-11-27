@@ -8,20 +8,23 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY client/package.json ./client/package.json
 COPY server/package.json ./server/package.json
 
-RUN pnpm install --shamefully-hoist
+RUN pnpm install --frozen-lockfile --shamefully-hoist
 
 COPY . .
-
 RUN pnpm build:server
 
-FROM node:22-alpine
+RUN CI=true pnpm prune --prod
+
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 
-COPY --from=builder /app/server/dist ./dist
+RUN npm install -g pnpm
+
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/server/package.json ./package.json
+COPY --from=builder /app/server/dist ./server/dist
+COPY --from=builder /app/server/package.json ./server/package.json
 
 EXPOSE 3000
 
-CMD ["node", "dist/main"]
+CMD ["node", "server/dist/main"]

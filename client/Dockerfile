@@ -8,10 +8,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY client/package.json ./client/package.json
 COPY server/package.json ./server/package.json
 
-RUN pnpm install --shamefully-hoist
+RUN pnpm install --frozen-lockfile --shamefully-hoist
 
 COPY . .
-
 RUN pnpm build:client
 
 FROM nginx:stable-alpine
