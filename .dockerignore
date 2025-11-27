@@ -16,10 +16,10 @@ test
 
 # 로그 파일
 logs
-*.log
+**/*.log
 
 # 문서
 docs
-*.md
-*.sh
+**/*.md
+**/*.sh
 docker-compose*.yml
