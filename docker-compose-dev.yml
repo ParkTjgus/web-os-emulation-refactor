@@ -20,7 +20,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: sh -c "pnpm install --shamefully-hoist && sleep 10 && pnpm dev:server"
+    command: sh -c "pnpm install && pnpm dev:server"
 
   dev-client:
     container_name: dev-client
@@ -40,7 +40,7 @@ services:
     restart: unless-stopped
     depends_on:
       - dev-server
-    command: sh -c "pnpm install --shamefully-hoist && pnpm dev:client --host"
+    command: sh -c "pnpm dev:client --host"
 
   db:
     container_name: dev-db
