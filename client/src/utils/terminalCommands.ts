@@ -83,6 +83,7 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
       if (!term) {
         return;
       }
+
       if (!args) {
         term.writeln('\x1b[1;31mUsage: window_open <terminal|notepad|settings>\x1b[0m');
 
@@ -98,6 +99,7 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
       if (!term) {
         return;
       }
+
       if (!args) {
         term.writeln('\x1b[1;31mUsage: window_close <windowId> <username>\x1b[0m');
 
