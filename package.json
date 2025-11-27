@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "docker:prod": "docker-compose --env-file .env.prod up --build",
-    "docker:dev": "docker-compose --env-file .env.dev -f docker-compose-dev.yml up",
+    "docker:dev": "docker-compose --env-file .env.dev -f docker-compose-dev.yml up --build",
     "install:all": "pnpm -r install",
     "dev:client": "pnpm --filter client dev",
     "build:client": "pnpm --filter client build",
