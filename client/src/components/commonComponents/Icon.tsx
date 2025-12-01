@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { IconProps } from '@/types/desktop';
 
 export function Icon({ id, name, icon: IconComponent, x, y, isSelected, onSelect, onDoubleClick }: IconProps) {

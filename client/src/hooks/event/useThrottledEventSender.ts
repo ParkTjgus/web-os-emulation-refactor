@@ -16,7 +16,9 @@ export function useThrottledEventSender(throttleMs: number = 16) {
   useEffect(() => {
     return () => {
       throttleState.current.forEach((state) => {
-        if (state.timerId) clearTimeout(state.timerId);
+        if (state.timerId) {
+          clearTimeout(state.timerId);
+        }
       });
     };
   }, []);
@@ -44,6 +46,7 @@ export function useThrottledEventSender(throttleMs: number = 16) {
           clearTimeout(state.timerId);
           state.timerId = null;
         }
+
         execute();
       } else {
         if (state.timerId) {

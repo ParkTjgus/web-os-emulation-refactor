@@ -3,6 +3,7 @@ import { useWindowStore } from '@/store/windowStore';
 /**
  * @param event SSE 스트림에서 받은 원본 이벤트 객체
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function handleReceiveEvent(event: any): void {
   const { eventType, data } = event;
 
@@ -29,6 +30,7 @@ export function handleReceiveEvent(event: any): void {
           isMaximized: windowState.isMaximized,
         });
       }
+
       break;
     }
 
@@ -54,6 +56,7 @@ export function handleReceiveEvent(event: any): void {
           isMaximized: windowState.isMaximized,
         });
       }
+
       break;
     }
 
