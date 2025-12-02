@@ -7,251 +7,258 @@ import { WindowApplication } from '@/types/window';
 import { useFetch } from '@/hooks/common/useFetch';
 import { createCommandHandlers } from '@/utils/terminalCommands';
 import { createPolling } from '@/utils/polling';
-import { ExecuteFn, ApiFn } from '@/types/fetch';
+import { ApiFn, ExecuteFn } from '@/types/fetch';
 
 export function TerminalApp({ width, height }: WindowApplication) {
-	const terminalRef = useRef<HTMLDivElement>(null);
-	const xtermRef = useRef<XTerm | null>(null);
-	const fitAddonRef = useRef<FitAddon | null>(null);
-	const currentLineRef = useRef<string>('');
-	const cursorPositionRef = useRef<number>(0);
-	const commandHistoryRef = useRef<string[]>([]);
-	const historyIndexRef = useRef<number>(-1);
+  const terminalRef = useRef<HTMLDivElement>(null);
+  const xtermRef = useRef<XTerm | null>(null);
+  const fitAddonRef = useRef<FitAddon | null>(null);
+  const currentLineRef = useRef<string>('');
+  const cursorPositionRef = useRef<number>(0);
+  const commandHistoryRef = useRef<string[]>([]);
+  const historyIndexRef = useRef<number>(-1);
 
-	useEffect(() => {
-		if (!terminalRef.current || xtermRef.current) return;
+  useEffect(() => {
+    if (!terminalRef.current || xtermRef.current) {
+      return;
+    }
 
-		const term = new XTerm({
-			cursorBlink: true,
-			fontSize: 16,
-			fontWeight: 'bold',
-			fontFamily: '"Cascadia Code", "Courier New", monospace',
-			lineHeight: 1.2,
-			theme: {
-				background: '#000000',
-				foreground: '#60a5fa',
-				cursor: '#60a5fa',
-				black: '#000000',
-				red: '#ff0000',
-				green: '#00ff00',
-				yellow: '#ffff00',
-				blue: '#0000ff',
-				magenta: '#ff00ff',
-				cyan: '#00ffff',
-				white: '#ffffff',
-				brightBlack: '#666666',
-				brightRed: '#ff6666',
-				brightGreen: '#66ff66',
-				brightYellow: '#ffff66',
-				brightBlue: '#6666ff',
-				brightMagenta: '#ff66ff',
-				brightCyan: '#66ffff',
-				brightWhite: '#ffffff',
-			},
-			cols: 80,
-			rows: 24,
-		});
+    const term = new XTerm({
+      cursorBlink: true,
+      fontSize: 16,
+      fontWeight: 'bold',
+      fontFamily: '"Cascadia Code", "Courier New", monospace',
+      lineHeight: 1.2,
+      theme: {
+        background: '#000000',
+        foreground: '#60a5fa',
+        cursor: '#60a5fa',
+        black: '#000000',
+        red: '#ff0000',
+        green: '#00ff00',
+        yellow: '#ffff00',
+        blue: '#0000ff',
+        magenta: '#ff00ff',
+        cyan: '#00ffff',
+        white: '#ffffff',
+        brightBlack: '#666666',
+        brightRed: '#ff6666',
+        brightGreen: '#66ff66',
+        brightYellow: '#ffff66',
+        brightBlue: '#6666ff',
+        brightMagenta: '#ff66ff',
+        brightCyan: '#66ffff',
+        brightWhite: '#ffffff',
+      },
+      cols: 80,
+      rows: 24,
+    });
 
-		const fitAddon = new FitAddon();
-		term.loadAddon(fitAddon);
-		term.loadAddon(new WebLinksAddon());
+    const fitAddon = new FitAddon();
+    term.loadAddon(fitAddon);
+    term.loadAddon(new WebLinksAddon());
 
-		term.open(terminalRef.current);
+    term.open(terminalRef.current);
 
-		setTimeout(() => {
-			fitAddon.fit();
-			term.scrollToBottom();
-		}, 0);
+    setTimeout(() => {
+      fitAddon.fit();
+      term.scrollToBottom();
+    }, 0);
 
-		xtermRef.current = term;
-		fitAddonRef.current = fitAddon;
+    xtermRef.current = term;
+    fitAddonRef.current = fitAddon;
 
-		term.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
-		term.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
-		term.writeln('');
-		writePrompt(term);
+    term.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
+    term.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
+    term.writeln('');
+    writePrompt(term);
 
-		term.onData((data) => {
-			handleTerminalInput(term, data);
-		});
+    term.onData((data) => {
+      void handleTerminalInput(term, data);
+    });
 
-		const handleResize = () => {
-			fitAddon.fit();
-			term.scrollToBottom();
-		};
-		window.addEventListener('resize', handleResize);
+    const handleResize = () => {
+      fitAddon.fit();
+      term.scrollToBottom();
+    };
+    window.addEventListener('resize', handleResize);
 
-		// ResizeObserver를 사용하여 터미널 컨테이너 크기 변화 감지
-		const resizeObserver = new ResizeObserver(() => {
-			fitAddon.fit();
-			term.scrollToBottom();
-		});
+    // ResizeObserver를 사용하여 터미널 컨테이너 크기 변화 감지
+    const resizeObserver = new ResizeObserver(() => {
+      fitAddon.fit();
+      term.scrollToBottom();
+    });
 
-		if (terminalRef.current) {
-			resizeObserver.observe(terminalRef.current);
-		}
+    if (terminalRef.current) {
+      resizeObserver.observe(terminalRef.current);
+    }
 
-		return () => {
-			window.removeEventListener('resize', handleResize);
-			resizeObserver.disconnect(); // Unobserves all observed Element targets of a particular observer.
-			term.dispose(); // xterm 객체 메모리 해제
-			xtermRef.current = null;
-		};
-	}, []);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect(); // Unobserves all observed Element targets of a particular observer.
+      term.dispose(); // xterm 객체 메모리 해제
+      xtermRef.current = null;
+    };
+  }, []);
 
-	const writePrompt = (term: XTerm) => {
-		term.write('\r\n\x1b[1;38;2;96;165;250m$\x1b[0m ');
-	};
+  const writePrompt = (term: XTerm) => {
+    term.write('\r\n\x1b[1;38;2;96;165;250m$\x1b[0m ');
+  };
 
-	const redrawLine = (term: XTerm) => {
-		const line = currentLineRef.current;
-		const cursorPos = cursorPositionRef.current;
+  const redrawLine = (term: XTerm) => {
+    const line = currentLineRef.current;
+    const cursorPos = cursorPositionRef.current;
 
-		// 현재 줄을 완전히 지우고 다시 그리기
-		term.write('\r\x1b[K'); // 커서를 줄 시작으로 이동하고 줄 끝까지 지우기
-		term.write('\x1b[1;38;2;96;165;250m$\x1b[0m '); // 프롬프트 다시 그리기
-		term.write(line); // 전체 라인 다시 그리기
+    // 현재 줄을 완전히 지우고 다시 그리기
+    term.write('\r\x1b[K'); // 커서를 줄 시작으로 이동하고 줄 끝까지 지우기
+    term.write('\x1b[1;38;2;96;165;250m$\x1b[0m '); // 프롬프트 다시 그리기
+    term.write(line); // 전체 라인 다시 그리기
 
-		// 커서를 올바른 위치로 이동
-		const moveBack = line.length - cursorPos;
-		if (moveBack > 0) {
-			term.write(`\x1b[${moveBack}D`); // 커서를 왼쪽으로 이동
-		}
-	};
+    // 커서를 올바른 위치로 이동
+    const moveBack = line.length - cursorPos;
 
-	const handleTerminalInput = async (term: XTerm, data: string) => {
-		const code = data.charCodeAt(0);
+    if (moveBack > 0) {
+      term.write(`\x1b[${moveBack}D`); // 커서를 왼쪽으로 이동
+    }
+  };
 
-		switch (code) {
-			case 13: // Enter key
-				{
-					const command = currentLineRef.current.trim();
+  const handleTerminalInput = async (term: XTerm, data: string) => {
+    const code = data.charCodeAt(0);
 
-					if (command) {
-						commandHistoryRef.current.push(command);
-						historyIndexRef.current = commandHistoryRef.current.length;
-						term.write('\r\n');
-						await executeCommand(term, command);
-					} else {
-						writePrompt(term);
-					}
+    switch (code) {
+      case 13: // Enter key
+        {
+          const command = currentLineRef.current.trim();
 
-					currentLineRef.current = '';
-					cursorPositionRef.current = 0;
-				}
-				break;
+          if (command) {
+            commandHistoryRef.current.push(command);
+            historyIndexRef.current = commandHistoryRef.current.length;
+            term.write('\r\n');
+            await executeCommand(term, command);
+          } else {
+            writePrompt(term);
+          }
 
-			case 127: // Backspace
-				{
-					const line = currentLineRef.current;
-					const cursorPos = cursorPositionRef.current;
+          currentLineRef.current = '';
+          cursorPositionRef.current = 0;
+        }
+        break;
 
-					if (cursorPos > 0) {
-						// 커서 위치의 앞 문자 삭제
-						currentLineRef.current = line.slice(0, cursorPos - 1) + line.slice(cursorPos);
-						cursorPositionRef.current--;
-						redrawLine(term);
-					}
-				}
-				break;
+      case 127: // Backspace
+        {
+          const line = currentLineRef.current;
+          const cursorPos = cursorPositionRef.current;
 
-			case 27: // Escape sequences (arrow keys)
-				if (data === '\x1b[A') {
-					// Up arrow - 이전 명령
-					if (historyIndexRef.current > 0) {
-						historyIndexRef.current--;
-						currentLineRef.current = commandHistoryRef.current[historyIndexRef.current];
-						cursorPositionRef.current = currentLineRef.current.length;
-						redrawLine(term);
-					}
-				} else if (data === '\x1b[B') {
-					// Down arrow - 다음 명령
-					if (historyIndexRef.current < commandHistoryRef.current.length - 1) {
-						historyIndexRef.current++;
-						currentLineRef.current = commandHistoryRef.current[historyIndexRef.current];
-						cursorPositionRef.current = currentLineRef.current.length;
-						redrawLine(term);
-					} else if (historyIndexRef.current === commandHistoryRef.current.length - 1) {
-						historyIndexRef.current = commandHistoryRef.current.length;
-						currentLineRef.current = '';
-						cursorPositionRef.current = 0;
-						redrawLine(term);
-					}
-				} else if (data === '\x1b[C') {
-					// Right arrow - 커서 오른쪽 이동
-					if (cursorPositionRef.current < currentLineRef.current.length) {
-						cursorPositionRef.current++;
-						term.write('\x1b[C');
-					}
-				} else if (data === '\x1b[D') {
-					// Left arrow - 커서 왼쪽 이동
-					if (cursorPositionRef.current > 0) {
-						cursorPositionRef.current--;
-						term.write('\x1b[D');
-					}
-				}
-				break;
+          if (cursorPos > 0) {
+            // 커서 위치의 앞 문자 삭제
+            currentLineRef.current = line.slice(0, cursorPos - 1) + line.slice(cursorPos);
+            cursorPositionRef.current--;
+            redrawLine(term);
+          }
+        }
+        break;
 
-			default:
-				// Printable characters
-				if (code >= 32 && code < 127) {
-					const line = currentLineRef.current;
-					const cursorPos = cursorPositionRef.current;
+      case 27: // Escape sequences (arrow keys)
+        if (data === '\x1b[A') {
+          // Up arrow - 이전 명령
+          if (historyIndexRef.current > 0) {
+            historyIndexRef.current--;
+            currentLineRef.current = commandHistoryRef.current[historyIndexRef.current];
+            cursorPositionRef.current = currentLineRef.current.length;
+            redrawLine(term);
+          }
+        } else if (data === '\x1b[B') {
+          // Down arrow - 다음 명령
+          if (historyIndexRef.current < commandHistoryRef.current.length - 1) {
+            historyIndexRef.current++;
+            currentLineRef.current = commandHistoryRef.current[historyIndexRef.current];
+            cursorPositionRef.current = currentLineRef.current.length;
+            redrawLine(term);
+          } else if (historyIndexRef.current === commandHistoryRef.current.length - 1) {
+            historyIndexRef.current = commandHistoryRef.current.length;
+            currentLineRef.current = '';
+            cursorPositionRef.current = 0;
+            redrawLine(term);
+          }
+        } else if (data === '\x1b[C') {
+          // Right arrow - 커서 오른쪽 이동
+          if (cursorPositionRef.current < currentLineRef.current.length) {
+            cursorPositionRef.current++;
+            term.write('\x1b[C');
+          }
+        } else if (data === '\x1b[D') {
+          // Left arrow - 커서 왼쪽 이동
+          if (cursorPositionRef.current > 0) {
+            cursorPositionRef.current--;
+            term.write('\x1b[D');
+          }
+        }
 
-					// 커서 위치에 문자 삽입
-					currentLineRef.current = line.slice(0, cursorPos) + data + line.slice(cursorPos);
-					cursorPositionRef.current++;
-					redrawLine(term);
-				}
-				break;
-		}
-	};
+        break;
 
-	const { execute } = useFetch();
-	const pollingHelpers = useMemo(
-		() => ({
-			createPolling: <T, P = unknown>(
-				apiFn: ApiFn<T, P>,
-				condition: (data: T) => boolean,
-				onUpdate?: (data: T) => void,
-				onError?: (error: Error) => void,
-			) => {
-				return createPolling<T, P>({
-					execute: execute as ExecuteFn,
-					apiFn,
-					condition,
-					onUpdate,
-					onError,
-				});
-			},
-		}),
-		[execute],
-	);
+      default:
+        // Printable characters
+        if (code >= 32 && code < 127) {
+          const line = currentLineRef.current;
+          const cursorPos = cursorPositionRef.current;
 
-	const commandHandlers = useMemo(
-		() => createCommandHandlers(execute as ExecuteFn, pollingHelpers),
-		[execute, pollingHelpers],
-	);
+          // 커서 위치에 문자 삽입
+          currentLineRef.current = line.slice(0, cursorPos) + data + line.slice(cursorPos);
+          cursorPositionRef.current++;
+          redrawLine(term);
+        }
 
-	const executeCommand = async (term: XTerm, input: string) => {
-		try {
-			const [command, ...args] = input.split(' ');
+        break;
+    }
+  };
 
-			if (!command) return;
+  const { execute } = useFetch();
+  const pollingHelpers = useMemo(
+    () => ({
+      createPolling: <T, P = unknown>(
+        apiFn: ApiFn<T, P>,
+        condition: (data: T) => boolean,
+        onUpdate?: (data: T) => void,
+        onError?: (error: Error) => void,
+      ) => {
+        return createPolling<T, P>({
+          execute: execute as ExecuteFn,
+          apiFn,
+          condition,
+          onUpdate,
+          onError,
+        });
+      },
+    }),
+    [execute],
+  );
 
-			const handler = commandHandlers[command];
+  const commandHandlers = useMemo(
+    () => createCommandHandlers(execute as ExecuteFn, pollingHelpers),
+    [execute, pollingHelpers],
+  );
 
-			if (handler) {
-				await handler(term, args);
-			} else {
-				term.writeln(`\x1b[1;31m해당 명령어는 없습니다: ${command}\x1b[0m`);
-			}
-		} catch (error) {
-			term.writeln(`\x1b[1;31mError: ${error instanceof Error ? error.message : 'Unknown error'}\x1b[0m`);
-		}
+  const executeCommand = async (term: XTerm, input: string) => {
+    try {
+      const [command, ...args] = input.split(' ');
 
-		writePrompt(term);
-	};
+      if (!command) {
+        return;
+      }
 
-	return <div ref={terminalRef} style={{ padding: '0px', width: `${width}px`, height: `${height}px` }} />;
+      const handler = commandHandlers[command];
+
+      if (handler) {
+        await handler(term, args);
+      } else {
+        term.writeln(`\x1b[1;31m해당 명령어는 없습니다: ${command}\x1b[0m`);
+      }
+    } catch (error) {
+      term.writeln(`\x1b[1;31mError: ${error instanceof Error ? error.message : 'Unknown error'}\x1b[0m`);
+    }
+
+    writePrompt(term);
+  };
+
+  return <div ref={terminalRef} style={{ padding: '0px', width: `${width}px`, height: `${height}px` }} />;
 }

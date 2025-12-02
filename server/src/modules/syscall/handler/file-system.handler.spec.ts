@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
+
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 
 import { Test, TestingModule } from '@nestjs/testing';
@@ -519,7 +519,7 @@ describe('FileSystemHandler', () => {
         result: null,
         Promise,
       };
-      jest.spyOn(vm, 'createContext').mockReturnValue(mockContext as any);
+      jest.spyOn(vm, 'createContext').mockReturnValue(mockContext as vm.Context);
 
       // When
       const result = await handler.execute('exec', 'test.js');

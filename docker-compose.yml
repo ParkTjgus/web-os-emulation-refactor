@@ -3,9 +3,7 @@ name: web-os-prod
 services:
   server:
     container_name: prod-server
-    build:
-      context: .
-      dockerfile: ./server/Dockerfile
+    image: ${NCP_REGISTRY}/web-os-emulation-server:latest
     env_file:
       - .env.prod
     restart: unless-stopped
@@ -15,9 +13,7 @@ services:
 
   client:
     container_name: prod-client
-    build:
-      context: .
-      dockerfile: ./client/Dockerfile
+    image: ${NCP_REGISTRY}/web-os-emulation-client:latest
     ports:
       - '80:80'
     restart: unless-stopped

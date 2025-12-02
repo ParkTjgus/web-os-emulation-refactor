@@ -15,7 +15,11 @@ import {
 } from './handle/handleWindowCommand';
 import { userName } from '@/constants/constants';
 
-export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: PollingHelpers, terminalId?: string): CommandMap => {
+export const createCommandHandlers = (
+  execute: ExecuteFn,
+  pollingHelpers?: PollingHelpers,
+  terminalId?: string,
+): CommandMap => {
   return {
     '/system/status': async (term) => {
       await handleSystemStatusCommand(execute, term);

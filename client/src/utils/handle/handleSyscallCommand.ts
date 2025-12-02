@@ -11,16 +11,19 @@ import { executeSyscallAPI } from '@/apis/api';
  * @param execute - API 호출을 실행하는 함수.
  * @param command - 실행할 명령어.
  * @param args - 명령어에 전달할 인자 배열.
+ * @param terminalId - 터미널 고유 식별자 (선택적).
  */
 export const handleSyscallCommand = async (
   term: XTerm | undefined,
   execute: ExecuteFn,
   command: string,
   args?: string[],
+  _terminalId?: string,
 ): Promise<void> => {
   // 터미널 인스턴스가 없으면 아무것도 할 수 없습니다.
   if (!term) {
     console.error('[handleSyscallCommand] Terminal instance not provided.');
+
     return;
   }
 
@@ -44,11 +47,13 @@ export const handleSyscallCommand = async (
       term.clear();
       term.writeln('\x1b[38;2;96;165;240mWebOS Terminal v1.0.0\x1b[0m');
       term.writeln('\x1b[38;2;96;165;240mType "help" for available commands\x1b[0m');
+
       return;
     }
 
     // 응답 출력을 줄 단위로 나누어 터미널에 씁니다.
     const lines = response.output.split('\n');
+
     for (const line of lines) {
       if (line.startsWith('Error:')) {
         // 에러 메시지는 빨간색으로 표시합니다.

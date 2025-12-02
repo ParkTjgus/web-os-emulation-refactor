@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { AppModule } from '@/app.module';
 import { SseService } from '@/modules/common/sse/sse.service';
 import { FileLockService } from '@/modules/fileSystem/services/file-lock.service';
 import * as fs from 'fs/promises';
@@ -126,6 +126,8 @@ describe('FileSystem SSE (e2e)', () => {
         type: 'fs_file_created',
         username: 'user1',
       });
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       expect(lastCall[1].fileInfo).toMatchObject({
         name: 'test-sse.txt',
         type: 'file',
@@ -181,6 +183,8 @@ describe('FileSystem SSE (e2e)', () => {
         type: 'fs_file_deleted',
         username: 'user1',
       });
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       expect(lastCall[1].path).toContain('test-sse.txt');
 
       broadcastSpy.mockRestore();
@@ -204,6 +208,8 @@ describe('FileSystem SSE (e2e)', () => {
         type: 'fs_dir_created',
         username: 'user1',
       });
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       expect(lastCall[1].fileInfo?.path).toContain('test-sse-dir');
 
@@ -231,6 +237,8 @@ describe('FileSystem SSE (e2e)', () => {
         type: 'fs_dir_deleted',
         username: 'user1',
       });
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       expect(lastCall[1].path).toContain('test-sse-dir');
 
       broadcastSpy.mockRestore();
@@ -267,7 +275,11 @@ describe('FileSystem SSE (e2e)', () => {
         type: 'fs_dir_changed',
         username: 'user1',
       });
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       expect(lastCall[1].currentDir).toBeDefined();
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       expect(lastCall[1].currentDir).toContain('test-cd-dir');
 
       broadcastSpy.mockRestore();

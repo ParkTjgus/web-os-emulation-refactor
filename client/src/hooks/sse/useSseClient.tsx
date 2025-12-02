@@ -12,14 +12,14 @@ interface SseOptions {
 
 /**
  * SSE 연결을 관리하고 자동 재연결 로직을 포함하는 Custom Hook
- * 서버로부터 어떤 메시지라도 수신되면 연결 상태가url: string, onMessage: (event: GuiEvent) => void, p0: { enabled: boolean; }
- * * @param url SSE 엔드포인트 URL
+ * 서버로부터 어떤 메시지라도 수신되면 연결 상태가 유지됨
+ * @param url SSE 엔드포인트 URL
  * @param onMessage 서버에서 메시지 수신 시 실행될 콜백 함수
  * @param options.enabled SSE 연결 활성화 여부 (기본값: true)
  */
 export const useSseClient = (
   url: string,
-  onMessage: (event: GuiEvent) => void,
+  onMessage: (event: GuiEvent | Record<string, unknown>) => void,
   options: SseOptions = { enabled: true },
 ) => {
   const { enabled } = options;
@@ -57,7 +57,7 @@ export const useSseClient = (
         // 메시지가 정상적으로 수신되었으므로, 에러 카운트 리셋
         reconnectAttemptsRef.current = 0;
 
-        const payload = JSON.parse(String(e.data)) as GuiEvent;
+        const payload = JSON.parse(String(e.data)) as GuiEvent | Record<string, unknown>;
         // 실제 이벤트 처리
         onMessage(payload);
       } catch (error) {
