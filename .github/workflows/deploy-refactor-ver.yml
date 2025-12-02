@@ -70,10 +70,8 @@ jobs:
           script: |
             cd ~/refactor-web-os
 
-            docker login ${{ secrets.NCP_CONTAINER_REGISTRY }} \
-              -u ${{ secrets.NCP_ACCESS_KEY }} \
-              -p ${{ secrets.NCP_SECRET_ACCESS_KEY }}
+            echo "${{ secrets.NCP_SECRET_ACCESS_KEY }}" | docker login ${{ secrets.NCP_CONTAINER_REGISTRY }} -u ${{ secrets.NCP_ACCESS_KEY }} --password-stdin
 
-            docker-compose pull
-            docker-compose up -d --remove-orphans
+            docker compose pull
+            docker compose up -d --remove-orphans
             docker image prune -f
