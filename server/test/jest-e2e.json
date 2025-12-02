@@ -1,0 +1,16 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": ["@swc/jest"]
+  },
+  "cache": true,
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/../src/$1",
+    "^@entities/(.*)$": "<rootDir>/../src/entities/$1",
+    "^@modules/(.*)$": "<rootDir>/../src/modules/$1",
+    "^@system/(.*)$": "<rootDir>/../src/system/$1"
+  }
+}

@@ -1,0 +1,16 @@
+.vscode/*
+node_modules
+package-lock.json
+**/package-lock.json
+
+# Yarn
+.yarn/*
+.yarnrc.yml
+**/.yarn/*
+**/.yarnrc.yml
+
+# infra information
+confidential/
+
+.env
+.env.*

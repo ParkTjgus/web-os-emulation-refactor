@@ -1,0 +1,42 @@
+name: web-os-prod
+
+services:
+  server:
+    container_name: prod-server
+    image: ${NCP_REGISTRY}/web-os-emulation-server:latest
+    env_file:
+      - .env.prod
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  client:
+    container_name: prod-client
+    image: ${NCP_REGISTRY}/web-os-emulation-client:latest
+    ports:
+      - '80:80'
+    restart: unless-stopped
+    depends_on:
+      - server
+
+  db:
+    container_name: prod-db
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+    volumes:
+      - db-data-prod:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data-prod:
