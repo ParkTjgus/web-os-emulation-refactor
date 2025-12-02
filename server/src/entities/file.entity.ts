@@ -23,6 +23,15 @@ export class File {
   @Column({ default: false })
   isSystem: boolean;
 
+  @Column({ type: 'varchar', nullable: true })
+  lockedBy?: string; // 파일을 잠근 세션 ID
+
+  @Column({ type: 'timestamp', nullable: true })
+  lockedAt?: Date;
+
+  @Column({ default: 0 })
+  version: number; // CRDT 대비 버전 관리
+
   @ManyToOne(() => UserEntity.User, (user: User) => user.files, { onDelete: 'CASCADE' })
   owner: Relation<User>;
 

@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import type { FileLockService } from '../../fileSystem/services/file-lock.service';
 
 interface SubscriberInfo {
   sessionId: string;
@@ -9,7 +10,10 @@ interface SubscriberInfo {
 
 @Injectable()
 export class SseService {
-  private subscribers = new Map<string, SubscriberInfo[]>();
+  private readonly logger = new Logger(SseService.name);
+  private readonly subscribers = new Map<string, SubscriberInfo[]>();
+
+  constructor(@Optional() @Inject('FileLockService') private readonly fileLockService?: FileLockService) {}
 
   /**
    * SSE 채널에 구독자를 추가합니다.
@@ -44,8 +48,8 @@ export class SseService {
       })}\n\n`,
     );
 
-    console.log(`\n✅ SSE 구독자 추가: ${userName}, 세션: ${sessionId}`);
-    console.log(`✅ SSE 구독자 총 ${userNameSubscribers.length}명)\n`);
+    this.logger.log(`\n✅ SSE 구독자 추가: ${userName}, 세션: ${sessionId}`);
+    this.logger.log(`✅ SSE 구독자 총 ${userNameSubscribers.length}명)\n`);
 
     res.on('close', () => {
       this.removeSubscriber(userName, res);
@@ -56,6 +60,7 @@ export class SseService {
    * SSE 채널에서 구독자를 제거합니다.
    * - 해당 Response 객체만 필터링하여 제거합니다.
    * - 구독자가 없으면 채널 자체를 삭제합니다.
+   * - 세션 종료 시 파일 잠금을 자동으로 해제합니다.
    *
    * @param userName - 구독 해제할 유저명
    * @param res - 제거할 Express Response 객체
@@ -65,6 +70,19 @@ export class SseService {
 
     if (!userNameSubscribers) {
       return;
+    }
+
+    // 제거할 구독자의 sessionId 찾기
+    const removedSubscriber = userNameSubscribers.find((subscriber) => subscriber.res === res);
+
+    if (removedSubscriber && this.fileLockService) {
+      // 해당 세션의 모든 파일 잠금 해제
+      try {
+        this.fileLockService.releaseAllLocksForSession(removedSubscriber.sessionId);
+        this.logger.log(`🔓 세션 ${removedSubscriber.sessionId}의 모든 파일 잠금 해제`);
+      } catch (error) {
+        this.logger.error('파일 잠금 해제 실패:', error);
+      }
     }
 
     const filtered = userNameSubscribers.filter((subscriber) => subscriber.res !== res);
@@ -97,14 +115,14 @@ export class SseService {
     userNameSubscribers.forEach(({ sessionId, res }) => {
       // 자신의 세션은 제외
       if (excludeSessionId && sessionId === excludeSessionId) {
-        console.log(`세션 ${sessionId} 제외 (송신자)\n`);
+        this.logger.log(`세션 ${sessionId} 제외 (송신자)\n`);
 
         return;
       }
 
       // 소켓 상태 확인
       if (res.socket?.destroyed || !res.socket?.writable) {
-        console.log(`닫힌 소켓: ${sessionId}\n`);
+        this.logger.log(`닫힌 소켓: ${sessionId}\n`);
         this.removeSubscriber(userName, res);
 
         return;
@@ -113,7 +131,7 @@ export class SseService {
       try {
         res.write(message);
       } catch (error) {
-        console.error('SSE message 보내기에 실패했습니다.\n', error);
+        this.logger.error('SSE message 보내기에 실패했습니다.\n', error);
 
         // 전송 실패 시 구독자 제거
         this.removeSubscriber(userName, res);
