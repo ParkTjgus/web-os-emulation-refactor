@@ -63,14 +63,19 @@ jobs:
 
       - name: Deploy to NCP Server
         uses: appleboy/ssh-action@master
+        env:
+          NCP_REGISTRY: ${{ secrets.NCP_CONTAINER_REGISTRY }}
+          NCP_USER: ${{ secrets.NCP_ACCESS_KEY }}
+          NCP_PASSWORD: ${{ secrets.NCP_SECRET_ACCESS_KEY }}
         with:
           host: ${{ secrets.NCP_HOST }}
           username: ${{ secrets.NCP_USERNAME }}
           key: ${{ secrets.NCP_SSH_KEY }}
+          envs: NCP_REGISTRY,NCP_USER,NCP_PASSWORD
           script: |
             cd ~/refactor-web-os
 
-            echo "${{ secrets.NCP_SECRET_ACCESS_KEY }}" | docker login ${{ secrets.NCP_CONTAINER_REGISTRY }} -u ${{ secrets.NCP_ACCESS_KEY }} --password-stdin
+            echo "$NCP_PASSWORD" | docker login "$NCP_REGISTRY" -u "$NCP_USER" --password-stdin
 
             docker compose pull
             docker compose up -d --remove-orphans
