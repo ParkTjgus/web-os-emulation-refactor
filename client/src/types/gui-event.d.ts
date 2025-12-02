@@ -85,4 +85,27 @@ type GuiEvent =
 type GuiEventWithWindow = Extract<GuiEvent, { window: unknown }>;
 type GuiEventWindowPayload = GuiEventWithWindow['window'];
 
-export type { GuiEvent, GuiEventWindowPayload };
+interface FileInfo {
+  path: string;
+  content?: string;
+  isDirectory?: boolean;
+  size?: number;
+  modifiedAt?: Date;
+}
+
+interface FileSystemEvent {
+  type:
+    | 'fs_file_created'
+    | 'fs_file_updated'
+    | 'fs_file_deleted'
+    | 'fs_dir_created'
+    | 'fs_dir_deleted'
+    | 'fs_dir_changed'
+    | 'fs_state';
+  fileInfo?: FileInfo;
+  path?: string;
+  currentDir?: string;
+  files?: FileInfo[];
+}
+
+export type { GuiEvent, GuiEventWindowPayload, FileSystemEvent, FileInfo };
