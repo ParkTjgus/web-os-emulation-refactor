@@ -1,5 +1,5 @@
 // src/modules/system/system.service.ts
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SystemStatus } from '@/entities/system-status.entity';
@@ -9,6 +9,8 @@ import { User } from '@entities/user.entity';
 
 @Injectable()
 export class SystemCommandService {
+  private readonly logger = new Logger(SystemCommandService.name);
+
   constructor(
     @InjectRepository(SystemStatus)
     private readonly systemStatusRepo: Repository<SystemStatus>,
@@ -60,7 +62,7 @@ export class SystemCommandService {
     // 유저 프로세스 종료 + 삭제
     if (username) {
       const user = await this.userRepo.findOne({ where: { username } });
-      console.log(user);
+      this.logger.log(user);
 
       if (user) {
         await this.terminateProcesses(user.id);
@@ -108,7 +110,7 @@ export class SystemCommandService {
   }
 
   private async terminateProcesses(userId: string) {
-    console.log(userId);
+    this.logger.log(`프로세스 종료 시작: userId=${userId}`);
     const processes = await this.processRepo.find({
       where: { owner: { id: userId } },
     });

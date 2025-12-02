@@ -58,8 +58,11 @@ export class SyscallController {
   async executeSyscall(@Body() syscallData: SyscallRequestDto): Promise<ISyscallResponse> {
     const processedData = this.preprocessWriteCommand(syscallData);
 
+    // username 추출 (TODO: 실제 인증 미들웨어에서 추출)
+    const username = 'user1';
+
     // 전처리된 데이터를 서비스로 전달합니다.
-    const resultOutput = await this.syscallService.executeSyscall(processedData);
+    const resultOutput = await this.syscallService.executeSyscall(processedData, username, syscallData.sessionId);
 
     // 응답 객체를 반환합니다.
     return {

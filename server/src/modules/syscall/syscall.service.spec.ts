@@ -71,10 +71,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '', { username: 'user1', sessionId: undefined });
       expect(result).toBe(expectedResult);
     });
 
@@ -88,10 +88,13 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('cd', 'documents');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('cd', 'documents', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
 
@@ -105,10 +108,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('ls', '');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('ls', '', { username: 'user1', sessionId: undefined });
       expect(result).toBe(expectedResult);
     });
 
@@ -122,10 +125,13 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('cat', 'test.txt');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('cat', 'test.txt', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
 
@@ -139,10 +145,13 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('mkdir', 'newFolder');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('mkdir', 'newFolder', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
 
@@ -156,10 +165,13 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('rm', 'file.txt');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('rm', 'file.txt', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
 
@@ -173,10 +185,13 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: FileSystemHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('write', 'test.txt Hello World');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('write', 'test.txt Hello World', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
   });
@@ -192,10 +207,13 @@ describe('SyscallService', () => {
       builtinCommandHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: BuiltinCommandHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(builtinCommandHandler.execute).toHaveBeenCalledWith('echo', 'Hello');
+      expect(builtinCommandHandler.execute).toHaveBeenCalledWith('echo', 'Hello', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
 
@@ -209,10 +227,13 @@ describe('SyscallService', () => {
       builtinCommandHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: BuiltinCommandHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(builtinCommandHandler.execute).toHaveBeenCalledWith('clear', '');
+      expect(builtinCommandHandler.execute).toHaveBeenCalledWith('clear', '', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
 
@@ -226,10 +247,13 @@ describe('SyscallService', () => {
       builtinCommandHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: BuiltinCommandHandler의 execute가 호출되고 결과가 반환됩니다
-      expect(builtinCommandHandler.execute).toHaveBeenCalledWith('help', '');
+      expect(builtinCommandHandler.execute).toHaveBeenCalledWith('help', '', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
   });
@@ -245,10 +269,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: 소문자로 변환된 명령어로 execute가 호출됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '', { username: 'user1', sessionId: undefined });
       expect(result).toBe(expectedResult);
     });
 
@@ -262,10 +286,13 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: 소문자로 변환된 명령어로 execute가 호출됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('cat', 'test.txt');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('cat', 'test.txt', {
+        username: 'user1',
+        sessionId: undefined,
+      });
       expect(result).toBe(expectedResult);
     });
   });
@@ -281,10 +308,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: 공백이 제거된 명령어로 execute가 호출됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '', { username: 'user1', sessionId: undefined });
       expect(result).toBe(expectedResult);
     });
 
@@ -298,10 +325,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: 빈 문자열로 execute가 호출됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '', { username: 'user1', sessionId: undefined });
       expect(result).toBe(expectedResult);
     });
 
@@ -315,10 +342,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockResolvedValue(expectedResult);
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: 빈 문자열로 execute가 호출됩니다
-      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '');
+      expect(fileSystemHandler.execute).toHaveBeenCalledWith('pwd', '', { username: 'user1', sessionId: undefined });
       expect(result).toBe(expectedResult);
     });
   });
@@ -332,7 +359,7 @@ describe('SyscallService', () => {
       };
 
       // When: executeSyscall을 호출합니다
-      const result = await service.executeSyscall(request);
+      const result = await service.executeSyscall(request, 'user1');
 
       // Then: 에러 메시지가 반환됩니다
       expect(result).toBe('Error: Unknown command "unknown"');
@@ -350,8 +377,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockRejectedValue(new Error(errorMessage));
 
       // When/Then: executeSyscall을 호출하면 InternalServerErrorException이 발생합니다
-      await expect(service.executeSyscall(request)).rejects.toThrow(InternalServerErrorException);
-      await expect(service.executeSyscall(request)).rejects.toThrow(`Command execution failed: ${errorMessage}`);
+      await expect(service.executeSyscall(request, 'user1')).rejects.toThrow(InternalServerErrorException);
+      await expect(service.executeSyscall(request, 'user1')).rejects.toThrow(
+        `Command execution failed: ${errorMessage}`,
+      );
     });
 
     it('에러: 핸들러에서 알 수 없는 에러가 발생하면 InternalServerErrorException을 던져야 합니다', async () => {
@@ -363,8 +392,10 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockRejectedValue('Unknown error type');
 
       // When/Then: executeSyscall을 호출하면 InternalServerErrorException이 발생합니다
-      await expect(service.executeSyscall(request)).rejects.toThrow(InternalServerErrorException);
-      await expect(service.executeSyscall(request)).rejects.toThrow('syscall service 중 알 수 없는 오류 발생:');
+      await expect(service.executeSyscall(request, 'user1')).rejects.toThrow(InternalServerErrorException);
+      await expect(service.executeSyscall(request, 'user1')).rejects.toThrow(
+        'syscall service 중 알 수 없는 오류 발생:',
+      );
     });
 
     it('에러: 핸들러가 런타임 에러를 던지면 InternalServerErrorException으로 변환해야 합니다', async () => {
@@ -377,8 +408,8 @@ describe('SyscallService', () => {
       fileSystemHandler.execute.mockRejectedValue(runtimeError);
 
       // When/Then: InternalServerErrorException으로 변환되어야 합니다
-      await expect(service.executeSyscall(request)).rejects.toThrow(InternalServerErrorException);
-      await expect(service.executeSyscall(request)).rejects.toThrow('Command execution failed: Access denied');
+      await expect(service.executeSyscall(request, 'user1')).rejects.toThrow(InternalServerErrorException);
+      await expect(service.executeSyscall(request, 'user1')).rejects.toThrow('Command execution failed: Access denied');
     });
   });
 
@@ -390,7 +421,7 @@ describe('SyscallService', () => {
 
       // When: 각 명령어를 실행합니다
       for (const command of fileSystemCommands) {
-        await service.executeSyscall({ command, data: 'test' });
+        await service.executeSyscall({ command, data: 'test' }, 'user1');
       }
 
       // Then: FileSystemHandler의 execute가 각 명령어마다 호출됩니다
@@ -405,7 +436,7 @@ describe('SyscallService', () => {
 
       // When: 각 명령어를 실행합니다
       for (const command of builtinCommands) {
-        await service.executeSyscall({ command, data: 'test' });
+        await service.executeSyscall({ command, data: 'test' }, 'user1');
       }
 
       // Then: BuiltinCommandHandler의 execute가 각 명령어마다 호출됩니다
