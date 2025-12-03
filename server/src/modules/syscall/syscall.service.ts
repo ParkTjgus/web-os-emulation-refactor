@@ -1,15 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { SyscallRequestDto } from './dto/syscall-request.dto';
-import { ICommandHandler } from './interfaces/command-handler.interface';
-import { InternalServerErrorException } from '@nestjs/common';
+import { CommandContext, ICommandHandler } from './interfaces/command-handler.interface';
 
 import { FileSystemHandler } from './handler/file-system.handler';
 import { BuiltinCommandHandler } from './handler/builtin-command.handler';
 
 @Injectable()
 export class SyscallService {
+  private readonly logger = new Logger(SyscallService.name);
   // Map<명령어, 핸들러 인스턴스> 맵을 저장할 변수
-  private commandMap = new Map<string, ICommandHandler>();
+  private readonly commandMap = new Map<string, ICommandHandler>();
 
   // 필요한 모든 핸들러를 생성자에서 주입받습니다.
   constructor(
@@ -25,7 +25,7 @@ export class SyscallService {
     for (const handler of handlers) {
       for (const command of handler.commands) {
         if (this.commandMap.has(command)) {
-          console.warn(`경고: 명령어 "${command}"가 여러 핸들러에 중복 등록되었습니다.`);
+          this.logger.warn(`경고: 명령어 "${command}"가 여러 핸들러에 중복 등록되었습니다.`);
         }
 
         this.commandMap.set(command.toLowerCase(), handler);
@@ -36,7 +36,7 @@ export class SyscallService {
   /**
    * 요청 데이터를 파싱하여 적절한 핸들러를 호출하고 결과를 반환합니다.
    */
-  async executeSyscall(syscallData: SyscallRequestDto): Promise<string> {
+  async executeSyscall(syscallData: SyscallRequestDto, username: string, sessionId?: string): Promise<string> {
     const command = syscallData.command.toLowerCase().trim();
     const data = syscallData.data || ''; // data가 null/undefined인 경우 빈 문자열 처리
 
@@ -48,11 +48,12 @@ export class SyscallService {
       return `Error: Unknown command "${syscallData.command}"`;
     }
 
-    // 2. 찾은 핸들러의 execute 메서드를 호출합니다.
-    try {
-      const result = await handler.execute(command, data);
+    // 2. CommandContext 생성
+    const context: CommandContext = { username, sessionId };
 
-      return result;
+    // 3. 찾은 핸들러의 execute 메서드를 호출합니다.
+    try {
+      return await handler.execute(command, data, context);
     } catch (error) {
       if (error instanceof Error) {
         throw new InternalServerErrorException(`Command execution failed: ${error.message}`);

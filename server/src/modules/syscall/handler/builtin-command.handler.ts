@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ICommandHandler } from '../interfaces/command-handler.interface';
+import { CommandContext, ICommandHandler } from '../interfaces/command-handler.interface';
 
 import { SystemCommandService } from '../../system-command/system-command.service';
 
@@ -13,8 +13,8 @@ export class BuiltinCommandHandler implements ICommandHandler {
   // 이 핸들러가 처리할 명령어 목록을 정의합니다.
   readonly commands = ['echo', 'shutdown', 'date', 'help', 'uname', 'clear'];
 
-  // eslint-disable-next-line @typescript-eslint/require-await
-  async execute(command: string, data: string): Promise<string> {
+  // eslint-disable-next-line @typescript-eslint/require-await, @typescript-eslint/no-unused-vars
+  async execute(command: string, data: string, context?: CommandContext): Promise<string> {
     switch (command.toLowerCase()) {
       case 'echo':
         return data;

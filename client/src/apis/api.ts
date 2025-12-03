@@ -52,6 +52,10 @@ export const getSystemStatusAPI: ApiFn<SystemStatusResponse> = async () => {
 };
 
 export const executeSyscallAPI: ApiFn<SyscallResponse, SyscallRequest> = async (params) => {
+  // sessionId 가져오기
+  const { useSessionStore } = await import('@/store/sessionStore');
+  const sessionId = useSessionStore.getState().sessionId;
+
   const response = await fetch(`${API_BASE_URL}/syscall`, {
     method: 'POST',
     headers: {
@@ -60,6 +64,7 @@ export const executeSyscallAPI: ApiFn<SyscallResponse, SyscallRequest> = async (
     body: JSON.stringify({
       command: params?.command || '',
       data: params?.data,
+      sessionId, // sessionId 추가
     }),
   });
 

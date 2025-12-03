@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SystemStatusService } from '@/modules/system/system-status.service';
@@ -7,6 +8,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import 'reflect-metadata';
 
 async function osEmulation() {
+  const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
 
   // CORS 설정
@@ -41,15 +43,16 @@ async function osEmulation() {
   try {
     await systemStatusService.initializeSystemStatus();
   } catch (error) {
-    console.error('SystemStatus이 초기화되지 않았습니다.', error);
+    logger.error('SystemStatus이 초기화되지 않았습니다.', error);
   }
 
   await app.listen(process.env.PORT ?? 3000);
-  console.log(`🚀 Server running on http://localhost:${process.env.PORT ?? 3000}`);
-  console.log(`📚 Swagger UI: http://localhost:${process.env.PORT ?? 3000}/api`);
+  logger.log(`🚀 Server running on http://localhost:${process.env.PORT ?? 3000}`);
+  logger.log(`📚 Swagger UI: http://localhost:${process.env.PORT ?? 3000}/api`);
 }
 
 osEmulation().catch((err) => {
-  console.error('서버 실행 실패', err);
+  const logger = new Logger('Bootstrap');
+  logger.error('서버 실행 실패', err);
   process.exit(1);
 });

@@ -519,7 +519,7 @@ describe('FileSystemHandler', () => {
         result: null,
         Promise,
       };
-      jest.spyOn(vm, 'createContext').mockReturnValue(mockContext as any);
+      jest.spyOn(vm, 'createContext').mockReturnValue(mockContext as vm.Context);
 
       // When
       const result = await handler.execute('exec', 'test.js');

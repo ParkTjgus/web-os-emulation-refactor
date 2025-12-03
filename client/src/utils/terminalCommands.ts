@@ -15,7 +15,11 @@ import {
 } from './handle/handleWindowCommand';
 import { userName } from '@/constants/constants';
 
-export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: PollingHelpers): CommandMap => {
+export const createCommandHandlers = (
+  execute: ExecuteFn,
+  pollingHelpers?: PollingHelpers,
+  terminalId?: string,
+): CommandMap => {
   return {
     '/system/status': async (term) => {
       await handleSystemStatusCommand(execute, term);
@@ -35,7 +39,7 @@ export const createCommandHandlers = (execute: ExecuteFn, pollingHelpers?: Polli
 
     /* FileSystemHandler 명령어들 */
     cd: async (term, args) => {
-      await handleSyscallCommand(term, execute, 'cd', args);
+      await handleSyscallCommand(term, execute, 'cd', args, terminalId);
     },
     pwd: async (term) => {
       await handleSyscallCommand(term, execute, 'pwd');

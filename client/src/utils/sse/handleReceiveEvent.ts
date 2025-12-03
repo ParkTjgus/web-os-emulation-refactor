@@ -1,10 +1,22 @@
 import { useWindowStore } from '@/store/windowStore';
 
+interface ReceiveEventData {
+  windowId?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
+interface ReceiveEvent {
+  eventType: string;
+  data?: ReceiveEventData;
+}
+
 /**
  * @param event SSE 스트림에서 받은 원본 이벤트 객체
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function handleReceiveEvent(event: any): void {
+export function handleReceiveEvent(event: ReceiveEvent): void {
   const { eventType, data } = event;
 
   switch (eventType) {

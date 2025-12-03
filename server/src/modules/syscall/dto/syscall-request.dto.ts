@@ -24,4 +24,13 @@ export class SyscallRequestDto {
   @IsOptional()
   // data는 옵션일 수 있지만, 명확한 타입은 string으로 강제합니다.
   data: string; // 옵션 데이터
+
+  @ApiProperty({
+    description: 'SSE 세션 ID (파일 시스템 동기화용)',
+    example: 'abc123-def456-ghi789',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  sessionId?: string; // SSE 세션 ID (선택적)
 }

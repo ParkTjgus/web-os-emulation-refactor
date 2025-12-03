@@ -1,10 +1,10 @@
 import { useWindowStore } from '@/store/windowStore';
-import { GuiEvent } from '@/types/gui-event';
+import { GuiEvent, GuiEventWindowPayload } from '@/types/gui-event';
 import { useSessionStore } from '@/store/sessionStore';
 import { windowListAPI } from '@/apis/windowApi';
 import { getContentComponent } from '@/utils/windows/getContentComponent';
 import { WindowCreateResponse } from '@/types/response';
-import { GuiEventWindowPayload } from '@/types/gui-event';
+import { handleFileSystemEvent } from './handleFileSystemEvent';
 
 /**
  * SSE에서 받은 GUI 이벤트를 windowStore에 반영한다.
@@ -70,6 +70,25 @@ function convertServerWindowToClient(
 }
 
 export async function handleGuiEvent(event: GuiEvent): Promise<void> {
+  // 파일 시스템 이벤트 분기 처리
+  if (event.type.startsWith('fs_')) {
+    // FileSystemEvent로 타입 좁히기
+    if (
+      event.type === 'fs_file_created' ||
+      event.type === 'fs_file_updated' ||
+      event.type === 'fs_file_deleted' ||
+      event.type === 'fs_dir_created' ||
+      event.type === 'fs_dir_deleted' ||
+      event.type === 'fs_dir_changed' ||
+      event.type === 'fs_state'
+    ) {
+      await handleFileSystemEvent(event);
+
+      return;
+    }
+  }
+
+  // 기존 윈도우 이벤트 처리
   const store = useWindowStore.getState();
 
   switch (event.type) {

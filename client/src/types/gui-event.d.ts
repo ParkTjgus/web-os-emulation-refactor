@@ -74,15 +74,40 @@ interface LegacyEvent extends GuiEventBase {
   data?: LegacyEventData;
 }
 
+interface FileInfo {
+  name: string;
+  path: string;
+  type: 'file' | 'dir';
+  content?: string;
+  size?: number;
+  modifiedAt?: Date;
+}
+
+interface FileSystemEvent extends GuiEventBase {
+  type:
+    | 'fs_file_created'
+    | 'fs_file_updated'
+    | 'fs_file_deleted'
+    | 'fs_dir_created'
+    | 'fs_dir_deleted'
+    | 'fs_dir_changed'
+    | 'fs_state';
+  fileInfo?: FileInfo;
+  path?: string;
+  currentDir?: string;
+  files?: FileInfo[];
+}
+
 type GuiEvent =
   | ConnectedEvent
   | WindowCreatedEvent
   | WindowUpdatedEvent
   | WindowDeletedEvent
   | WindowStateEvent
-  | LegacyEvent;
+  | LegacyEvent
+  | FileSystemEvent;
 
 type GuiEventWithWindow = Extract<GuiEvent, { window: unknown }>;
 type GuiEventWindowPayload = GuiEventWithWindow['window'];
 
-export type { GuiEvent, GuiEventWindowPayload };
+export type { GuiEvent, GuiEventWindowPayload, FileSystemEvent, FileInfo };

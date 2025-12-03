@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { CurrentDirectories, ICommandHandler } from '../interfaces/command-handler.interface';
+import { CommandContext, CurrentDirectories, ICommandHandler } from '../interfaces/command-handler.interface';
 
-import * as fs from 'fs/promises';
-import * as path from 'path';
-import * as vm from 'vm';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import * as vm from 'node:vm';
+
+import { FileLockService } from '../../fileSystem/services/file-lock.service';
+import { SseService } from '../../common/sse/sse.service';
+import { FileSystemEventDto } from '../../fileSystem/dto/file-system-event.dto';
 
 @Injectable()
 export class FileSystemHandler implements ICommandHandler {
@@ -12,7 +16,14 @@ export class FileSystemHandler implements ICommandHandler {
   private readonly userId: string = '550e8400-e29b-41d4-a716-446655440000';
   private readonly userFilesRoot: string = path.join(process.cwd(), 'userFiles');
   private readonly userDirectory: string = path.join(this.userFilesRoot, this.userId);
-  private readonly currentDirFile: string = path.join(this.userFilesRoot, 'currentDirectories.json'); // ────────────────────────────────
+  private readonly currentDirFile: string = path.join(this.userFilesRoot, 'currentDirectories.json');
+
+  constructor(
+    private readonly fileLockService: FileLockService,
+    private readonly sseService: SseService,
+  ) {}
+
+  // ────────────────────────────────
   // 디렉토리 상태 관리
   // ────────────────────────────────
 
@@ -73,13 +84,13 @@ export class FileSystemHandler implements ICommandHandler {
   // 명령어 실행 엔트리
   // ────────────────────────────────
 
-  async execute(command: string, data: string): Promise<string> {
+  async execute(command: string, data: string, context?: CommandContext): Promise<string> {
     const currentDirectory = await this.getCurrentDirectory();
 
     try {
       switch (command.toLowerCase()) {
         case 'cd':
-          return this.handleCd(currentDirectory, data);
+          return this.handleCd(currentDirectory, data, context);
         case 'pwd':
           return this.handlePwd(currentDirectory);
         case 'cat':
@@ -87,11 +98,11 @@ export class FileSystemHandler implements ICommandHandler {
         case 'ls':
           return this.handleLs(currentDirectory, data);
         case 'mkdir':
-          return this.handleMkdir(currentDirectory, data);
+          return this.handleMkdir(currentDirectory, data, context);
         case 'rm':
-          return this.handleRm(currentDirectory, data);
+          return this.handleRm(currentDirectory, data, context);
         case 'write':
-          return this.handleWrite(currentDirectory, data);
+          return this.handleWrite(currentDirectory, data, context);
         case 'exec':
           return this.handleExec(currentDirectory, data);
         default:
@@ -108,7 +119,7 @@ export class FileSystemHandler implements ICommandHandler {
   // 개별 명령어 핸들러
   // ────────────────────────────────
 
-  private async handleCd(currentDir: string, data: string): Promise<string> {
+  private async handleCd(currentDir: string, data: string, context?: CommandContext): Promise<string> {
     if (!data.trim()) {
       return 'Error: cd 명령어는 디렉토리 경로가 필요합니다.';
     }
@@ -134,6 +145,13 @@ export class FileSystemHandler implements ICommandHandler {
     }
 
     await this.saveCurrentDirectory(newVirtualPath);
+
+    // SSE 이벤트 발행
+    if (context?.username) {
+      const event = FileSystemEventDto.dirChanged(context.username, newVirtualPath, context.sessionId);
+
+      this.sseService.broadcast(context.username, event, context.sessionId);
+    }
 
     return `현재 디렉토리가 '${newVirtualPath}'로 변경되었습니다.`;
   }
@@ -193,7 +211,18 @@ export class FileSystemHandler implements ICommandHandler {
         return '(빈 디렉토리)';
       }
 
-      return files.map((f) => (f.isDirectory() ? `${f.name}/` : f.name)).join('\n');
+      // 대용량 디렉토리 페이지네이션: 최대 100개 파일만 반환
+      const MAX_FILES = 100;
+      const displayFiles = files.slice(0, MAX_FILES);
+      const hasMore = files.length > MAX_FILES;
+
+      const output = displayFiles.map((f) => (f.isDirectory() ? `${f.name}/` : f.name)).join('\n');
+
+      if (hasMore) {
+        return `${output}\n\n... (${files.length - MAX_FILES}개 파일 더 있음. 전체: ${files.length}개)`;
+      }
+
+      return output;
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
 
@@ -205,7 +234,7 @@ export class FileSystemHandler implements ICommandHandler {
     }
   }
 
-  private async handleMkdir(currentDir: string, data: string): Promise<string> {
+  private async handleMkdir(currentDir: string, data: string, context?: CommandContext): Promise<string> {
     if (!data.trim()) {
       return 'Error: mkdir 명령어는 디렉토리명이 필요합니다.';
     }
@@ -223,13 +252,28 @@ export class FileSystemHandler implements ICommandHandler {
     try {
       await fs.mkdir(realPath, { recursive: true });
 
+      // SSE 이벤트 발행
+      if (context?.username) {
+        const event = FileSystemEventDto.dirCreated(
+          context.username,
+          {
+            name: data.trim(),
+            path: newDirPath,
+            type: 'dir',
+          },
+          context.sessionId,
+        );
+
+        this.sseService.broadcast(context.username, event, context.sessionId);
+      }
+
       return `디렉토리 '${data}'를 생성했습니다.`;
     } catch (error) {
       return `Error: 디렉토리 생성 실패 - ${(error as Error).message}`;
     }
   }
 
-  private async handleRm(currentDir: string, data: string): Promise<string> {
+  private async handleRm(currentDir: string, data: string, context?: CommandContext): Promise<string> {
     if (!data.trim()) {
       return 'Error: rm 명령어는 파일 또는 디렉토리명이 필요합니다.';
     }
@@ -246,16 +290,25 @@ export class FileSystemHandler implements ICommandHandler {
 
     try {
       const stats = await fs.stat(realPath);
+      const isDirectory = stats.isDirectory();
 
-      if (stats.isDirectory()) {
+      // 파일/디렉토리 삭제
+      if (isDirectory) {
         await fs.rm(realPath, { recursive: true, force: true });
-
-        return `디렉토리 '${data}'를 삭제했습니다.`;
       } else {
         await fs.unlink(realPath);
-
-        return `파일 '${data}'를 삭제했습니다.`;
       }
+
+      // SSE 이벤트 발행
+      if (context?.username) {
+        const event = isDirectory
+          ? FileSystemEventDto.dirDeleted(context.username, targetPath, context.sessionId)
+          : FileSystemEventDto.fileDeleted(context.username, targetPath, context.sessionId);
+
+        this.sseService.broadcast(context.username, event, context.sessionId);
+      }
+
+      return isDirectory ? `디렉토리 '${data}'를 삭제했습니다.` : `파일 '${data}'를 삭제했습니다.`;
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
 
@@ -267,7 +320,7 @@ export class FileSystemHandler implements ICommandHandler {
     }
   }
 
-  private async handleWrite(currentDir: string, data: string): Promise<string> {
+  private async handleWrite(currentDir: string, data: string, context?: CommandContext): Promise<string> {
     const parts = data.split(' ');
 
     if (parts.length < 2) {
@@ -287,14 +340,65 @@ export class FileSystemHandler implements ICommandHandler {
 
     const realPath = this.virtualToRealPath(filePath);
 
+    // 파일 잠금 획득
+    if (context?.sessionId) {
+      const locked = await this.fileLockService.acquireLock(filePath, context.sessionId, context.username);
+
+      if (!locked) {
+        const remainingTime = this.fileLockService.getRemainingTime(filePath);
+
+        return `Error: 파일이 다른 세션에 의해 잠겨있습니다.${remainingTime ? ` (잠금 만료: ${remainingTime}초 후)` : ''}`;
+      }
+    }
+
     try {
+      // 파일 존재 여부 확인
+      const fileExists = await fs
+        .access(realPath)
+        .then(() => true)
+        .catch(() => false);
+      const eventType = fileExists ? 'fs_file_updated' : 'fs_file_created';
+
+      // 파일 작업 수행
       await fs.mkdir(path.dirname(realPath), { recursive: true });
-      // 디렉토리가 이미 있어도 문제 없음 → recursive: true 덕분에 아무런 영향을 주지 않고 그냥 넘어갑니다.
       await fs.writeFile(realPath, content, 'utf-8');
+
+      // SSE 이벤트 발행
+      if (context?.username) {
+        const event =
+          eventType === 'fs_file_created'
+            ? FileSystemEventDto.fileCreated(
+                context.username,
+                {
+                  name: fileName,
+                  path: filePath,
+                  type: 'file',
+                  content,
+                },
+                context.sessionId,
+              )
+            : FileSystemEventDto.fileUpdated(
+                context.username,
+                {
+                  name: fileName,
+                  path: filePath,
+                  type: 'file',
+                  content,
+                },
+                context.sessionId,
+              );
+
+        this.sseService.broadcast(context.username, event, context.sessionId);
+      }
 
       return `파일 '${fileName}'에 내용을 작성했습니다.`;
     } catch (error) {
       return `Error: 파일 쓰기 실패 - ${(error as Error).message}`;
+    } finally {
+      // 잠금 해제
+      if (context?.sessionId) {
+        await this.fileLockService.releaseLock(filePath, context.sessionId);
+      }
     }
   }
 
