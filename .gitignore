@@ -16,3 +16,6 @@ confidential/
 .env.*
 
 .docs/
+
+# User generated files
+userFiles/
