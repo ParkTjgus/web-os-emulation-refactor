@@ -1,1 +1,23 @@
 @import 'tailwindcss';
+
+/*
+ * Optimizes the xterm.js cursor blinking animation.
+ *
+ * The default xterm.js animation uses 'background-color', which causes
+ * browsers to perform expensive repaints on every frame. This override
+ * changes the animation to use 'opacity', which can be hardware-accelerated
+ * by the GPU. This results in a smoother animation and better performance,
+ * resolving the "compositing failure" warnings in browser dev tools.
+ */
+@keyframes xterm-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.xterm-cursor-blink {
+  animation-name: xterm-cursor-blink !important;
+  animation-timing-function: cubic-bezier(1, 0, 0, 1) !important;
+  animation-duration: 1000ms !important;
+  animation-iteration-count: infinite !important;
+}

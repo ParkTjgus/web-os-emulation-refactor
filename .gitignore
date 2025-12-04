@@ -19,3 +19,5 @@ confidential/
 
 # User generated files
 userFiles/
+
+.pnpm-store
