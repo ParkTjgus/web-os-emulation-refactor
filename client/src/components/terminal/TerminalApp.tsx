@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
-import '@xterm/xterm/css/xterm.css';
 import { WindowApplication } from '@/types/window';
 import { useFetch } from '@/hooks/common/useFetch';
 import { createCommandHandlers } from '@/utils/terminalCommands';
@@ -83,7 +82,6 @@ export function TerminalApp({ width, height }: WindowApplication) {
     };
     window.addEventListener('resize', handleResize);
 
-    // ResizeObserver를 사용하여 터미널 컨테이너 크기 변화 감지
     const resizeObserver = new ResizeObserver(() => {
       fitAddon.fit();
       term.scrollToBottom();
@@ -95,8 +93,8 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      resizeObserver.disconnect(); // Unobserves all observed Element targets of a particular observer.
-      term.dispose(); // xterm 객체 메모리 해제
+      resizeObserver.disconnect();
+      term.dispose();
       xtermRef.current = null;
     };
   }, []);
@@ -109,16 +107,14 @@ export function TerminalApp({ width, height }: WindowApplication) {
     const line = currentLineRef.current;
     const cursorPos = cursorPositionRef.current;
 
-    // 현재 줄을 완전히 지우고 다시 그리기
-    term.write('\r\x1b[K'); // 커서를 줄 시작으로 이동하고 줄 끝까지 지우기
-    term.write('\x1b[1;38;2;96;165;250m$\x1b[0m '); // 프롬프트 다시 그리기
-    term.write(line); // 전체 라인 다시 그리기
+    term.write('\r\x1b[K');
+    term.write('\x1b[1;38;2;96;165;250m$\x1b[0m ');
+    term.write(line);
 
-    // 커서를 올바른 위치로 이동
     const moveBack = line.length - cursorPos;
 
     if (moveBack > 0) {
-      term.write(`\x1b[${moveBack}D`); // 커서를 왼쪽으로 이동
+      term.write(`\x1b[${moveBack}D`);
     }
   };
 
@@ -146,21 +142,20 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
       case 127: // Backspace
         {
-          const line = currentLineRef.current;
           const cursorPos = cursorPositionRef.current;
 
           if (cursorPos > 0) {
-            // 커서 위치의 앞 문자 삭제
+            const line = currentLineRef.current;
             currentLineRef.current = line.slice(0, cursorPos - 1) + line.slice(cursorPos);
             cursorPositionRef.current--;
-            redrawLine(term);
+
+            term.write('\b\x1b[P');
           }
         }
         break;
 
-      case 27: // Escape sequences (arrow keys)
+      case 27:
         if (data === '\x1b[A') {
-          // Up arrow - 이전 명령
           if (historyIndexRef.current > 0) {
             historyIndexRef.current--;
             currentLineRef.current = commandHistoryRef.current[historyIndexRef.current];
@@ -168,7 +163,6 @@ export function TerminalApp({ width, height }: WindowApplication) {
             redrawLine(term);
           }
         } else if (data === '\x1b[B') {
-          // Down arrow - 다음 명령
           if (historyIndexRef.current < commandHistoryRef.current.length - 1) {
             historyIndexRef.current++;
             currentLineRef.current = commandHistoryRef.current[historyIndexRef.current];
@@ -181,13 +175,11 @@ export function TerminalApp({ width, height }: WindowApplication) {
             redrawLine(term);
           }
         } else if (data === '\x1b[C') {
-          // Right arrow - 커서 오른쪽 이동
           if (cursorPositionRef.current < currentLineRef.current.length) {
             cursorPositionRef.current++;
             term.write('\x1b[C');
           }
         } else if (data === '\x1b[D') {
-          // Left arrow - 커서 왼쪽 이동
           if (cursorPositionRef.current > 0) {
             cursorPositionRef.current--;
             term.write('\x1b[D');
@@ -197,15 +189,20 @@ export function TerminalApp({ width, height }: WindowApplication) {
         break;
 
       default:
-        // Printable characters
         if (code >= 32 && code < 127) {
           const line = currentLineRef.current;
           const cursorPos = cursorPositionRef.current;
+          const restOfLine = line.slice(cursorPos);
 
-          // 커서 위치에 문자 삽입
-          currentLineRef.current = line.slice(0, cursorPos) + data + line.slice(cursorPos);
+          currentLineRef.current = line.slice(0, cursorPos) + data + restOfLine;
           cursorPositionRef.current++;
-          redrawLine(term);
+
+          if (cursorPos < line.length) {
+            term.write('\x1b[@');
+            term.write(data);
+          } else {
+            term.write(data);
+          }
         }
 
         break;

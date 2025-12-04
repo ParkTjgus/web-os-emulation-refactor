@@ -82,7 +82,7 @@ describe('SseService', () => {
   });
 
   describe('broadcast', () => {
-    it('채널의 모든 구독자에게 메시지를 전송해야 함', () => {
+    it('채널의 모든 구독자에게 메시지를 전송해야 함', async () => {
       const writeMock1 = jest.fn();
       const writeMock2 = jest.fn();
       const mockRes1 = {
@@ -101,7 +101,7 @@ describe('SseService', () => {
       service.addSubscriber('testUser', mockRes2);
 
       const testData = { type: 'window_update', data: { x: 100 } };
-      service.broadcast('testUser', testData);
+      await service.broadcast('testUser', testData);
 
       const expectedMessage = `data: ${JSON.stringify(testData)}\n\n`;
       expect(writeMock1).toHaveBeenCalledWith(expectedMessage);
@@ -109,12 +109,12 @@ describe('SseService', () => {
     });
 
     it('존재하지 않는 채널에 브로드캐스트해도 에러가 발생하지 않아야 함', () => {
-      expect(() => {
-        service.broadcast('nonexistentUserID', { test: 'data' });
+      expect(async () => {
+        await service.broadcast('nonexistentUserID', { test: 'data' });
       }).not.toThrow();
     });
 
-    it('전송 실패 시 구독자를 제거해야 함', () => {
+    it('전송 실패 시 구독자를 제거해야 함', async () => {
       // console.error 모킹
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
@@ -127,7 +127,8 @@ describe('SseService', () => {
       } as unknown as Response;
 
       service.addSubscriber('testUser', mockRes);
-      service.broadcast('testUser', { test: 'data' });
+
+      await service.broadcast('testUser', { test: 'data' });
 
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
       const subscribers = (service as any).subscribers.get('testUser') as Response[] | undefined;

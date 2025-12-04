@@ -125,6 +125,7 @@ export class SseService implements OnModuleInit, OnModuleDestroy {
    *
    * @private
    */
+  // eslint-disable-next-line @typescript-eslint/require-await
   private async sendToSubscriber(
     userName: string,
     sessionId: string,
