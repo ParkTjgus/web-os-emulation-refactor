@@ -150,10 +150,17 @@ export function TerminalApp({ width, height }: WindowApplication) {
           const cursorPos = cursorPositionRef.current;
 
           if (cursorPos > 0) {
-            // 커서 위치의 앞 문자 삭제
+            const isAtEndOfLine = cursorPos === line.length;
             currentLineRef.current = line.slice(0, cursorPos - 1) + line.slice(cursorPos);
             cursorPositionRef.current--;
-            redrawLine(term);
+
+            if (isAtEndOfLine) {
+              // 커서가 맨 뒤에 있을 때: 간단히 한 글자 지움 (깜빡임 없음)
+              term.write('\b \b');
+            } else {
+              // 중간에서 지울 때: 전체 라인 다시 그림
+              redrawLine(term);
+            }
           }
         }
         break;
@@ -201,11 +208,18 @@ export function TerminalApp({ width, height }: WindowApplication) {
         if (code >= 32 && code < 127) {
           const line = currentLineRef.current;
           const cursorPos = cursorPositionRef.current;
+          const isAtEndOfLine = cursorPos === line.length;
 
-          // 커서 위치에 문자 삽입
           currentLineRef.current = line.slice(0, cursorPos) + data + line.slice(cursorPos);
           cursorPositionRef.current++;
-          redrawLine(term);
+
+          if (isAtEndOfLine) {
+            // 커서가 맨 뒤에 있을 때: 한 글자만 씀 (깜빡임 없음)
+            term.write(data);
+          } else {
+            // 중간에 삽입할 때: 전체 라인 다시 그림
+            redrawLine(term);
+          }
         }
 
         break;
