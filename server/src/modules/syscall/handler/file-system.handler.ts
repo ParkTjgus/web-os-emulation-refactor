@@ -150,7 +150,7 @@ export class FileSystemHandler implements ICommandHandler {
     if (context?.username) {
       const event = FileSystemEventDto.dirChanged(context.username, newVirtualPath, context.sessionId);
 
-      this.sseService.broadcast(context.username, event, context.sessionId);
+      await this.sseService.broadcast(context.username, event, context.sessionId);
     }
 
     return `현재 디렉토리가 '${newVirtualPath}'로 변경되었습니다.`;
@@ -264,7 +264,7 @@ export class FileSystemHandler implements ICommandHandler {
           context.sessionId,
         );
 
-        this.sseService.broadcast(context.username, event, context.sessionId);
+        await this.sseService.broadcast(context.username, event, context.sessionId);
       }
 
       return `디렉토리 '${data}'를 생성했습니다.`;
@@ -305,7 +305,7 @@ export class FileSystemHandler implements ICommandHandler {
           ? FileSystemEventDto.dirDeleted(context.username, targetPath, context.sessionId)
           : FileSystemEventDto.fileDeleted(context.username, targetPath, context.sessionId);
 
-        this.sseService.broadcast(context.username, event, context.sessionId);
+        await this.sseService.broadcast(context.username, event, context.sessionId);
       }
 
       return isDirectory ? `디렉토리 '${data}'를 삭제했습니다.` : `파일 '${data}'를 삭제했습니다.`;
@@ -388,7 +388,7 @@ export class FileSystemHandler implements ICommandHandler {
                 context.sessionId,
               );
 
-        this.sseService.broadcast(context.username, event, context.sessionId);
+        await this.sseService.broadcast(context.username, event, context.sessionId);
       }
 
       return `파일 '${fileName}'에 내용을 작성했습니다.`;

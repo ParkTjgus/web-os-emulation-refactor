@@ -20,9 +20,17 @@ export class WindowController {
     private readonly sseService: SseService,
   ) {}
 
-  private handleServiceResult(result: ServiceResponse, sessionId?: string) {
+  private async handleServiceResult(
+    result: ServiceResponse,
+    sessionId?: string,
+  ): Promise<{
+    status: number;
+    message: string;
+    timestamp: string;
+    data: ServiceResponse;
+  }> {
     if (result.status < 400 && result.username) {
-      this.sseService.broadcast(result.username, result, sessionId);
+      await this.sseService.broadcast(result.username, result, sessionId);
     }
 
     return {
@@ -68,7 +76,7 @@ export class WindowController {
   async getWindow(@Query('username') username: string, @Query('sessionId') sessionId?: string) {
     const result = await this.windowService.getWindowsByUsername(username);
 
-    return this.handleServiceResult(result, sessionId);
+    return await this.handleServiceResult(result, sessionId);
   }
 
   @Post()
@@ -116,7 +124,7 @@ export class WindowController {
   async createWindows(@Body() createWindowsDto: CreateWindowsDto) {
     const result = await this.windowService.createWindows(createWindowsDto);
 
-    return this.handleServiceResult(result, createWindowsDto.sessionId);
+    return await this.handleServiceResult(result, createWindowsDto.sessionId);
   }
 
   @Put()
@@ -150,7 +158,7 @@ export class WindowController {
   async updateWindow(@Body() updateWindowDto: UpdateWindowDto) {
     const result = await this.windowService.updateWindow(updateWindowDto);
 
-    return this.handleServiceResult(result, updateWindowDto.sessionId);
+    return await this.handleServiceResult(result, updateWindowDto.sessionId);
   }
 
   @Delete()
@@ -191,6 +199,6 @@ export class WindowController {
   ) {
     const result = await this.windowService.deleteWindow(windowId, username);
 
-    return this.handleServiceResult(result, sessionId);
+    return await this.handleServiceResult(result, sessionId);
   }
 }

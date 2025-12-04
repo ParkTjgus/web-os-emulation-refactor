@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import type { User } from '@entities/user.entity';
 import type { Application } from '@entities/application.entity';
 import * as UserEntity from '@entities/user.entity';
@@ -6,6 +6,7 @@ import * as ApplicationEntity from '@entities/application.entity';
 import type { Relation } from 'typeorm';
 
 @Entity('windows')
+@Index(['owner', 'zIndex'])
 export class Window {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -28,6 +29,7 @@ export class Window {
   isFocused: boolean;
 
   @Column({ type: 'int', default: 0 })
+  @Index()
   zIndex: number;
 
   @CreateDateColumn()
