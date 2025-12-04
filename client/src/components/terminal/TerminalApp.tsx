@@ -146,21 +146,17 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
       case 127: // Backspace
         {
-          const line = currentLineRef.current;
           const cursorPos = cursorPositionRef.current;
 
           if (cursorPos > 0) {
-            const isAtEndOfLine = cursorPos === line.length;
-            currentLineRef.current = line.slice(0, cursorPos - 1) + line.slice(cursorPos);
+            const line = currentLineRef.current;
+            currentLineRef.current =
+              line.slice(0, cursorPos - 1) + line.slice(cursorPos);
             cursorPositionRef.current--;
 
-            if (isAtEndOfLine) {
-              // 커서가 맨 뒤에 있을 때: 간단히 한 글자 지움 (깜빡임 없음)
-              term.write('\b \b');
-            } else {
-              // 중간에서 지울 때: 전체 라인 다시 그림
-              redrawLine(term);
-            }
+            // 4단계 개선: VT100 'Delete Character' 시퀀스(`\x1b[P`)를 사용하여,
+            // 복잡한 렌더링 트릭 없이 문자를 효율적으로 삭제합니다.
+            term.write('\b\x1b[P');
           }
         }
         break;
@@ -208,17 +204,18 @@ export function TerminalApp({ width, height }: WindowApplication) {
         if (code >= 32 && code < 127) {
           const line = currentLineRef.current;
           const cursorPos = cursorPositionRef.current;
-          const isAtEndOfLine = cursorPos === line.length;
+          const restOfLine = line.slice(cursorPos);
 
-          currentLineRef.current = line.slice(0, cursorPos) + data + line.slice(cursorPos);
+          currentLineRef.current = line.slice(0, cursorPos) + data + restOfLine;
           cursorPositionRef.current++;
 
-          if (isAtEndOfLine) {
-            // 커서가 맨 뒤에 있을 때: 한 글자만 씀 (깜빡임 없음)
+          // 4단계 개선: VT100 'Insert Character' 시퀀스(`\x1b[@`)를 사용하여,
+          // 덮어쓰기나 커서 위치 저장/복원 없이 문자를 효율적으로 삽입합니다.
+          if (cursorPos < line.length) {
+            term.write('\x1b[@');
             term.write(data);
           } else {
-            // 중간에 삽입할 때: 전체 라인 다시 그림
-            redrawLine(term);
+            term.write(data);
           }
         }
 
