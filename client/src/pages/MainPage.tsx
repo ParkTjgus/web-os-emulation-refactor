@@ -31,6 +31,7 @@ const MainPage = () => {
     if (didCheckStatus.current) {
       return;
     }
+
     didCheckStatus.current = true;
     const checkBootStatus = async () => {
       try {
