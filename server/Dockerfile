@@ -1,3 +1,5 @@
+ARG DB_POOL_SIZE
+
 FROM node:22-alpine AS builder
 
 WORKDIR /app
@@ -9,6 +11,8 @@ COPY client/package.json ./client/package.json
 COPY server/package.json ./server/package.json
 
 RUN pnpm install --frozen-lockfile --shamefully-hoist
+
+ENV DB_POOL_SIZE=$DB_POOL_SIZE
 
 COPY . .
 RUN pnpm build:server
@@ -24,6 +28,8 @@ RUN npm install -g pnpm
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/server/dist ./server/dist
 COPY --from=builder /app/server/package.json ./server/package.json
+
+ENV DB_POOL_SIZE=$DB_POOL_SIZE
 
 EXPOSE 3000
 

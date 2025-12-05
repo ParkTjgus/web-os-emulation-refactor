@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { Desktop } from '@/components/desktop/Desktop';
 import { DesktopBar } from '@/components/desktop/DesktopBar';
 import ScreenInitial from '@/components/screen-initial/ScreenInitial';
@@ -16,6 +16,7 @@ const MainPage = () => {
   const [isBooting, startBooting] = useTransition();
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const didCheckStatus = useRef(false);
 
   // 전역 상태에서 isBooted 읽기 및 설정
   const isBooted = useSystemStore((state) => state.isBooted);
@@ -27,6 +28,11 @@ const MainPage = () => {
 
   // 초기 마운트 시 부팅 상태 확인
   useEffect(() => {
+    if (didCheckStatus.current) {
+      return;
+    }
+
+    didCheckStatus.current = true;
     const checkBootStatus = async () => {
       try {
         const { data, error } = await executeGetSystemStatus(getSystemStatusAPI);
