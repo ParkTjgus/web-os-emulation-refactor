@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Window as WindowEntity } from '../../entities/window.entity'; // 별칭 사용
 import { User } from '../../entities/user.entity';
 import { Application } from '../../entities/application.entity';
@@ -37,11 +37,15 @@ export class WindowService {
   }
 
   async getWindowsByUsername(username: string) {
-    // 사용자 조회 (windows 관계 포함)
-    const user = await this.userRepository.findOne({
-      where: { username },
-      relations: ['windows', 'windows.application'],
-    });
+    // === 성능 최적화: DB에서 정렬 ===
+    // QueryBuilder를 사용하여 DB에서 정렬된 결과를 가져옴
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.windows', 'window')
+      .leftJoinAndSelect('window.application', 'application')
+      .where('user.username = :username', { username })
+      .orderBy('window.zIndex', 'ASC')
+      .getOne();
 
     if (!user) {
       return this.getUserNotFoundResponse(username);
@@ -52,25 +56,23 @@ export class WindowService {
       username: user.username,
       status: 200,
       type: 'window_state',
-      windows: user.windows
-        .sort((a, b) => a.zIndex - b.zIndex)
-        .map((w) => ({
-          id: w.id,
-          type: w.application?.name || 'unknown',
-          position: {
-            x: w.geometry.x,
-            y: w.geometry.y,
-          },
-          size: {
-            width: w.geometry.width,
-            height: w.geometry.height,
-          },
-          zIndex: w.zIndex,
-          isMinimized: false,
-          isMaximized: false,
-          isFocused: w.isFocused,
-          ...(w.title && { content: w.title }),
-        })),
+      windows: user.windows.map((w) => ({
+        id: w.id,
+        type: w.application?.name || 'unknown',
+        position: {
+          x: w.geometry.x,
+          y: w.geometry.y,
+        },
+        size: {
+          width: w.geometry.width,
+          height: w.geometry.height,
+        },
+        zIndex: w.zIndex,
+        isMinimized: false,
+        isMaximized: false,
+        isFocused: w.isFocused,
+        ...(w.title && { content: w.title }),
+      })),
     };
   }
 
@@ -94,52 +96,80 @@ export class WindowService {
     // 다음 zIndex 계산 (기존 윈도우가 없으면 1부터 시작)
     let nextZIndex = existingWindows.length > 0 ? existingWindows[0].zIndex + 1 : 1;
 
-    // 각 윈도우 저장 (윈도우마다 프로세스 1개 생성)
-    const savedWindows = await Promise.all(
-      windows.map(async (windowData) => {
-        // application 조회 또는 생성
-        let application = await this.applicationRepository.findOne({
-          where: { name: windowData.type },
-        });
+    // === N+1 쿼리 해결: 일괄 처리 ===
+    // 1. 모든 type을 수집하여 한 번에 조회 (IN 쿼리)
+    const types = [...new Set(windows.map((w) => w.type))];
+    const existingApps = await this.applicationRepository.find({
+      where: { name: In(types) },
+    });
 
-        if (!application) {
-          application = this.applicationRepository.create({
-            name: windowData.type,
-            description: `${windowData.type} application`,
-            isSystemApp: true,
-          });
-          await this.applicationRepository.save(application);
-        }
+    // 2. 없는 애플리케이션만 생성
+    const existingAppNames = new Set(existingApps.map((app) => app.name));
+    const newApps = types
+      .filter((type) => !existingAppNames.has(type))
+      .map((type) =>
+        this.applicationRepository.create({
+          name: type,
+          description: `${type} application`,
+          isSystemApp: true,
+        }),
+      );
 
-        // 윈도우마다 새로운 프로세스 생성
-        const process = new Process();
-        process.owner = user;
-        process.application = application;
-        process.status = 'running';
-        process.pid = Math.floor(Math.random() * 65535) + 1000;
-        process.metadata = {
-          applicationName: windowData.type,
-          createdBy: 'window-service',
-        };
-        await this.processRepository.save(process);
+    // 새 애플리케이션 일괄 저장
+    let savedNewApps: Application[] = [];
 
-        // 윈도우 생성
-        const window = new WindowEntity();
-        window.owner = user;
-        window.application = application;
-        window.title = windowData.content || windowData.type;
-        window.geometry = {
-          x: windowData.position.x,
-          y: windowData.position.y,
-          width: windowData.size.width,
-          height: windowData.size.height,
-        };
-        window.zIndex = nextZIndex++; // 자동으로 zIndex 할당 및 증가
-        window.isFocused = false;
+    if (newApps.length > 0) {
+      savedNewApps = await this.applicationRepository.save(newApps);
+    }
 
-        return await this.windowRepository.save(window);
-      }),
-    );
+    // 3. 모든 애플리케이션을 Map으로 구성
+    const appMap = new Map<string, Application>();
+    [...existingApps, ...savedNewApps].forEach((app) => {
+      appMap.set(app.name, app);
+    });
+
+    // 4. Process와 Window 객체를 배열로 수집
+    const processes: Process[] = [];
+    const windowsToCreate: WindowEntity[] = [];
+
+    for (const windowData of windows) {
+      const application = appMap.get(windowData.type);
+
+      if (!application) {
+        continue;
+      }
+
+      // 프로세스 생성 (저장 안함, 수집만)
+      const process = new Process();
+      process.owner = user;
+      process.application = application;
+      process.status = 'running';
+      process.pid = Math.floor(Math.random() * 65535) + 1000;
+      process.metadata = {
+        applicationName: windowData.type,
+        createdBy: 'window-service',
+      };
+      processes.push(process);
+
+      // 윈도우 생성 (저장 안함, 수집만)
+      const window = new WindowEntity();
+      window.owner = user;
+      window.application = application;
+      window.title = windowData.content || windowData.type;
+      window.geometry = {
+        x: windowData.position.x,
+        y: windowData.position.y,
+        width: windowData.size.width,
+        height: windowData.size.height,
+      };
+      window.zIndex = nextZIndex++;
+      window.isFocused = false;
+      windowsToCreate.push(window);
+    }
+
+    // 5. 일괄 저장
+    await this.processRepository.save(processes);
+    const savedWindows = await this.windowRepository.save(windowsToCreate);
 
     return {
       username: user.username,
@@ -265,15 +295,17 @@ export class WindowService {
     // 윈도우 삭제
     await this.windowRepository.remove(window);
 
-    // 해당 윈도우와 연결된 프로세스를 종료
+    // === 성능 최적화: WHERE 조건 구체화로 인덱스 활용 ===
     const process = await this.processRepository.findOne({
       where: {
+        owner: { id: user.id },
+        application: { id: applicationId },
         status: 'running',
       },
       relations: ['owner', 'application'],
     });
 
-    if (process && process.owner.id === user.id && process.application.id === applicationId) {
+    if (process) {
       process.status = 'stopped';
       await this.processRepository.save(process);
     }

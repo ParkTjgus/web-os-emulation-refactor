@@ -93,8 +93,8 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      resizeObserver.disconnect(); 
-      term.dispose(); 
+      resizeObserver.disconnect();
+      term.dispose();
       xtermRef.current = null;
     };
   }, []);
@@ -107,9 +107,9 @@ export function TerminalApp({ width, height }: WindowApplication) {
     const line = currentLineRef.current;
     const cursorPos = cursorPositionRef.current;
 
-    term.write('\r\x1b[K'); 
+    term.write('\r\x1b[K');
     term.write('\x1b[1;38;2;96;165;250m$\x1b[0m ');
-    term.write(line); 
+    term.write(line);
 
     const moveBack = line.length - cursorPos;
 
@@ -146,8 +146,7 @@ export function TerminalApp({ width, height }: WindowApplication) {
 
           if (cursorPos > 0) {
             const line = currentLineRef.current;
-            currentLineRef.current =
-              line.slice(0, cursorPos - 1) + line.slice(cursorPos);
+            currentLineRef.current = line.slice(0, cursorPos - 1) + line.slice(cursorPos);
             cursorPositionRef.current--;
 
             term.write('\b\x1b[P');
