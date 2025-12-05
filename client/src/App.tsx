@@ -15,7 +15,7 @@ function App() {
   // isBooted 상태에 따라 SSE 연결을 제어
   useSseClient(sseUrl, sseEventDispatcher, { enabled: isBooted });
 
-  useInitialWindows(userName);
+  useInitialWindows(userName, { enabled: isBooted });
 
   return <RouterProvider router={router} />;
 }

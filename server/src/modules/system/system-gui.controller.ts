@@ -175,12 +175,12 @@ export class SystemGuiController {
     status: 400,
     description: '잘못된 요청 (eventType 불일치, 필수 data 누락)',
   })
-  handleGuiEvent(@Body() dto: GuiEventDto): GuiResponseDto {
+  async handleGuiEvent(@Body() dto: GuiEventDto): Promise<GuiResponseDto> {
     const result = this.guiService.handleGuiEvent(dto);
 
     // 성공(2xx)일 때만 브로드캐스트
     if (result.status >= 200 && result.status < 300) {
-      this.sseService.broadcast(
+      await this.sseService.broadcast(
         dto.userName,
         {
           status: result.status,

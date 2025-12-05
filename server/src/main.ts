@@ -4,12 +4,30 @@ import { AppModule } from './app.module';
 import { SystemStatusService } from '@/modules/system/system-status.service';
 import { AllExceptionsFilter } from './common/AllExceptionFilter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import compression from 'compression';
 
 import 'reflect-metadata';
 
 async function osEmulation() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
+
+  // === 성능 최적화: HTTP 압축 미들웨어 ===
+  // 네트워크 오버헤드 20-30% 감소, RPS 5-10% 향상 예상
+  // SSE 스트리밍은 제외 (실시간 전송 지연 방지)
+  app.use(
+    compression({
+      filter: (req, res) => {
+        // SSE 엔드포인트는 압축 제외
+        if (req.path === '/system/gui/stream') {
+          return false;
+        }
+
+        return compression.filter(req, res);
+      },
+      threshold: 1024, // 1KB 이상만 압축
+    }),
+  );
 
   // CORS 설정
   app.enableCors({
@@ -20,6 +38,7 @@ async function osEmulation() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 86400, // Preflight 캐싱 24시간
   });
 
   app.useGlobalFilters(new AllExceptionsFilter());

@@ -25,6 +25,18 @@ import { ConfigService } from '@nestjs/config';
         entities: [User, File, Window, Application, Process, SystemStatus], // 실제 엔티티 목록
         synchronize: configService.get<string>('NODE_ENV') !== 'production',
         logging: configService.get<string>('NODE_ENV') === 'development',
+
+        // === 성능 최적화: 커넥션 풀 튜닝 ===
+        // RPS 병목의 주요 원인인 커넥션 풀 부족 문제 해결
+        // 기본값 10 → 50으로 증가하여 동시 처리 능력 향상
+        extra: {
+          connectionLimit: configService.get<number>('DB_POOL_SIZE', 50),
+          queueLimit: 0, // 무제한 큐 (대기 중인 요청 제한 없음)
+          waitForConnections: true, // 커넥션 대기 허용
+          acquireTimeout: 30000, // 커넥션 획득 타임아웃 30초
+          timeout: 60000, // 쿼리 타임아웃 60초
+        },
+        poolSize: configService.get<number>('DB_POOL_SIZE', 50),
       }),
     }),
   ],
